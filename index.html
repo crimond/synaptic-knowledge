@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="./icon-512.svg" />
   <link rel="apple-touch-icon" href="./icon-512.svg" />
-  <title>연지 v0.8.8 · Connecting Knowledge</title>
+  <title>연지 v0.9.0 · Connecting Knowledge</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -538,7 +538,7 @@
     <div class="splash-logo logo-mark" style="width:96px; height:96px;">
       <img src="./icon-512.svg" alt="연지 로고" width="76" height="76" style="width:76px;height:76px;border-radius:18px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;76&quot; height=&quot;76&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
     </div>
-    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.8.8</span></div>
+    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.0</span></div>
     <div class="splash-sub">Connecting Knowledge · 지식을 잇는 환승역</div>
     <button class="btn btn-primary" style="margin-top:8px;" onclick="dismissSplash()">시작하기</button>
   </div>
@@ -549,7 +549,7 @@
 <img src="./icon-512.svg" alt="연지 로고" width="28" height="28" style="width:28px;height:28px;border-radius:7px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
         <canvas id="headerLogoCanvas" width="26" height="26" style="display:none;"></canvas>
         <span>연지</span>
-        <span class="badge">v0.8.8</span>
+        <span class="badge">v0.9.0</span>
       </div>
       <nav id="navTabs">
         <button class="tab-btn active" data-view="quiz">퀴즈</button>
@@ -576,6 +576,8 @@
       </div>
       <div class="route-controls">
         <button class="btn btn-primary" onclick="openAddModal()">+ CK 등록</button>
+        <span id="sbStatusBadge" class="pill unverified" title="Supabase 연결 상태">DB: 로컬모드</span>
+        <button class="btn" onclick="syncFromSupabase()" title="Supabase에서 최신 데이터 불러오기">DB 동기화</button>
         <button class="btn" onclick="exportDataJson()" title="이메일 등 개인정보를 제외한 공유용 data.json 다운로드">JSON 저장</button>
         <button class="btn" id="policyToggle" onclick="togglePolicy()">초기: 무조건 지급</button>
         <button class="btn btn-danger" onclick="resetLocalData()">초기화</button>
@@ -846,8 +848,220 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "yeonji_ck_state_v0_8_8";
-    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_8_7";
+
+    // --- Supabase 연동 설정 (v0.9.0) ---
+    // Supabase 대시보드 > Project Settings > API 에서 Project URL과 anon(public) key를 입력하세요.
+    const SUPABASE_CONFIG = {
+      url: window.YEONJI_SUPABASE_URL || localStorage.getItem("yeonji_sb_url") || "",
+      anonKey: window.YEONJI_SUPABASE_ANON_KEY || localStorage.getItem("yeonji_sb_anon_key") || ""
+    };
+    let supabaseConnected = false;
+
+    function hasSupabaseConfig() {
+      return Boolean(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);
+    }
+
+    function setSupabaseStatus(connected, label) {
+      supabaseConnected = connected;
+      const el = document.getElementById("sbStatusBadge");
+      if (!el) return;
+      el.className = "pill " + (connected ? "verified" : "unverified");
+      el.textContent = label || (connected ? "DB: Supabase 연결됨" : "DB: 로컬모드");
+    }
+
+    async function sbFetch(path, options = {}) {
+      if (!hasSupabaseConfig()) return null;
+      const baseUrl = SUPABASE_CONFIG.url.replace(/\/+$/, "");
+      const headers = {
+        apikey: SUPABASE_CONFIG.anonKey,
+        Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      };
+      const res = await fetch(`${baseUrl}/rest/v1/${path}`, { ...options, headers });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        throw new Error(`Supabase ${res.status}: ${errText}`);
+      }
+      if (res.status === 204) return null;
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
+    }
+
+    async function syncFromSupabase(showToast = false) {
+      if (!hasSupabaseConfig()) {
+        setSupabaseStatus(false, "DB: 로컬모드");
+        if (showToast) toast("Supabase URL/anon 키가 아직 설정되지 않아 로컬 모드로 동작 중입니다.");
+        return false;
+      }
+      try {
+        const [nodesRows, ckRows, commentRows] = await Promise.all([
+          sbFetch("nodes?select=id,origin_lang,disambiguation,aliases,labels"),
+          sbFetch("ck_entries?select=id,a_node,m_node,b_node,hook,hint,story,author_id,author,author_level,likes,dislikes&order=created_at.asc"),
+          sbFetch("ck_comments?select=id,ck_id,author_id,author,author_level,verified,text,created_at&order=created_at.asc")
+        ]);
+
+        if (Array.isArray(nodesRows) && nodesRows.length) {
+          const nextRegistry = {};
+          for (const r of nodesRows) {
+            nextRegistry[r.id] = {
+              origin_lang: r.origin_lang || "ko",
+              disambiguation: r.disambiguation || "",
+              aliases: Array.isArray(r.aliases) ? r.aliases : [],
+              labels: r.labels || { ko: { disp: r.id } }
+            };
+          }
+          nodeRegistry = nextRegistry;
+        }
+
+        if (Array.isArray(ckRows) && ckRows.length) {
+          const commentsByCk = {};
+          for (const cm of (commentRows || [])) {
+            if (!commentsByCk[cm.ck_id]) commentsByCk[cm.ck_id] = [];
+            commentsByCk[cm.ck_id].push({
+              author_id: cm.author_id,
+              author: cm.author,
+              author_level: cm.author_level || 1,
+              verified: Boolean(cm.verified),
+              text: cm.text,
+              created_at: cm.created_at
+            });
+          }
+          ckData = ckRows.map(r => ({
+            id: r.id,
+            a: r.a_node,
+            m: r.m_node,
+            b: r.b_node,
+            hook: r.hook || "",
+            hint: r.hint || "",
+            story: r.story || "",
+            author_id: r.author_id,
+            author: r.author || "익명",
+            author_level: r.author_level || 1,
+            likes: r.likes || 0,
+            dislikes: r.dislikes || 0,
+            comments: commentsByCk[r.id] || []
+          }));
+          currentIdx = Math.min(Math.max(0, currentIdx), ckData.length - 1);
+        }
+
+        // Vault sync if logged in
+        const u = getCurrentUser();
+        if (u) {
+          const vaultRows = await sbFetch(`vault_items?user_key=eq.${encodeURIComponent(u.user_id)}&select=ck_id`);
+          if (Array.isArray(vaultRows)) {
+            vaultIds = new Set(vaultRows.map(v => v.ck_id));
+          }
+        }
+
+        saveState();
+        setSupabaseStatus(true, "DB: Supabase 연결됨");
+        renderAll();
+        if (showToast) toast("Supabase에서 최신 데이터를 동기화했습니다.");
+        return true;
+      } catch (err) {
+        console.warn("Supabase 동기화 실패:", err);
+        setSupabaseStatus(false, "DB: 연결오류");
+        if (showToast) toast("Supabase 연결에 실패해 로컬 캐시를 사용합니다.");
+        return false;
+      }
+    }
+
+    async function upsertCkToSupabase(ck) {
+      if (!hasSupabaseConfig()) return;
+      try {
+        const nodeIds = [ck.a, ck.m, ck.b].filter(Boolean);
+        const nodePayload = nodeIds.map(id => {
+          const n = nodeRegistry[id] || { origin_lang: "ko", disambiguation: "", aliases: [], labels: { ko: { disp: id } } };
+          return {
+            id,
+            origin_lang: n.origin_lang || "ko",
+            disambiguation: n.disambiguation || "",
+            aliases: n.aliases || [],
+            labels: n.labels || { ko: { disp: id } }
+          };
+        });
+        await sbFetch("nodes?on_conflict=id", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify(nodePayload)
+        });
+        await sbFetch("ck_entries?on_conflict=id", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify([{
+            id: ck.id,
+            a_node: ck.a,
+            m_node: ck.m,
+            b_node: ck.b,
+            hook: ck.hook || "",
+            hint: ck.hint || "",
+            story: ck.story || "",
+            author_id: ck.author_id || null,
+            author: ck.author || "익명",
+            author_level: ck.author_level || 1,
+            likes: ck.likes || 0,
+            dislikes: ck.dislikes || 0
+          }])
+        });
+        setSupabaseStatus(true, "DB: Supabase 연결됨");
+      } catch (err) {
+        console.warn("Supabase CK 저장 실패:", err);
+        setSupabaseStatus(false, "DB: 연결오류");
+      }
+    }
+
+    async function deleteCkFromSupabase(id) {
+      if (!hasSupabaseConfig()) return;
+      try {
+        await sbFetch(`ck_entries?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" });
+      } catch (err) {
+        console.warn("Supabase CK 삭제 실패:", err);
+      }
+    }
+
+    async function pushCommentToSupabase(ckId, comment) {
+      if (!hasSupabaseConfig()) return;
+      try {
+        await sbFetch("ck_comments", {
+          method: "POST",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify([{
+            ck_id: ckId,
+            author_id: comment.author_id,
+            author: comment.author,
+            author_level: comment.author_level || 1,
+            verified: Boolean(comment.verified),
+            text: comment.text
+          }])
+        });
+      } catch (err) {
+        console.warn("Supabase 댓글 저장 실패:", err);
+      }
+    }
+
+    async function pushVaultToSupabase(ckId, add) {
+      const u = getCurrentUser();
+      if (!hasSupabaseConfig() || !u) return;
+      try {
+        if (add) {
+          await sbFetch("vault_items?on_conflict=user_key,ck_id", {
+            method: "POST",
+            headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+            body: JSON.stringify([{ user_key: u.user_id, ck_id: ckId }])
+          });
+        } else {
+          await sbFetch(`vault_items?user_key=eq.${encodeURIComponent(u.user_id)}&ck_id=eq.${encodeURIComponent(ckId)}`, {
+            method: "DELETE"
+          });
+        }
+      } catch (err) {
+        console.warn("Supabase 창고 동기화 실패:", err);
+      }
+    }
+
+    const STORAGE_KEY = "yeonji_ck_state_v0_9_0";
+    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_8_8";
     const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6"; // Compatible with v0.7.6 profiles
 
     const LEVEL_LABELS = {
@@ -1086,7 +1300,7 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        version: "0.8.8",
+        version: "0.9.0",
         ckData,
         nodeRegistry,
         currentLang,
@@ -1246,7 +1460,9 @@
       }
       editingCkId = null;
       ensureGlobalPositions();
+      const savedCk = ckData[currentIdx];
       saveState();
+      if (savedCk) upsertCkToSupabase(savedCk);
       closeModal("addModal");
       renderAll();
       toast("CK가 저장되었습니다.");
@@ -1257,16 +1473,17 @@
       ckData = ckData.filter(c => c.id !== id);
       vaultIds.delete(id);
       currentIdx = Math.max(0, Math.min(currentIdx, ckData.length - 1));
-      saveState(); renderAll(); toast("CK가 삭제되었습니다.");
+      saveState(); deleteCkFromSupabase(id); renderAll(); toast("CK가 삭제되었습니다.");
     }
     function voteCk(id, delta) {
       const ck = ckData.find(c => c.id === id); if (!ck) return;
       if (delta > 0) ck.likes = (ck.likes || 0) + 1; else ck.dislikes = (ck.dislikes || 0) + 1;
-      saveState(); renderAll();
+      saveState(); upsertCkToSupabase(ck); renderAll();
     }
     function toggleVault(id) {
-      if (vaultIds.has(id)) vaultIds.delete(id); else vaultIds.add(id);
-      saveState(); renderAll();
+      const added = !vaultIds.has(id);
+      if (added) vaultIds.add(id); else vaultIds.delete(id);
+      saveState(); pushVaultToSupabase(id, added); renderAll();
     }
     function addComment() {
       const ck = ckData[currentIdx]; if (!ck) return;
@@ -1275,12 +1492,13 @@
       const text = input.value.trim(); if (!text) return;
       ck.comments = ck.comments || [];
       ck.comments.push({ author_id: u ? u.user_id : null, author: u ? u.nickname : "방문자", author_level: u ? (u.level || 1) : 1, verified: u ? u.verified : false, text, created_at: new Date().toISOString() });
-      input.value = ""; saveState(); renderStory();
+      const lastComment = ck.comments[ck.comments.length - 1];
+      input.value = ""; saveState(); if (lastComment) pushCommentToSupabase(ck.id, lastComment); renderStory();
     }
 
     function exportDataJson() {
       const payload = {
-        version: "0.8.8",
+        version: "0.9.0",
         exported_at: new Date().toISOString(),
         privacy_note: "Excludes private user emails and profile maps.",
         nodeRegistry,
@@ -2165,6 +2383,10 @@
       renderBrandLogos();
       renderAuthHeader();
       renderAll();
+      setSupabaseStatus(false, hasSupabaseConfig() ? "DB: 연결중..." : "DB: 로컬모드");
+      if (hasSupabaseConfig()) {
+        syncFromSupabase(false);
+      }
       setTimeout(dismissSplash, 1400);
     })();
   </script>
