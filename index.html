@@ -3,636 +3,842 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>연지 v0.7.5 · Connecting Knowledge</title>
+  <link rel="icon" type="image/svg+xml" href="./icon-512.svg" />
+  <link rel="apple-touch-icon" href="./icon-512.svg" />
+  <title>연지 v0.8.8 · Connecting Knowledge</title>
   <style>
     :root {
-      --bg: #0b0f19;
-      --surface: #131a2a;
-      --surface-2: #1b2438;
-      --border: #283552;
+      --bg: #0b1020;
+      --panel: #131b33;
+      --panel-2: #192342;
       --text: #eef2ff;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #a78bfa;
-      --gold: #fbbf24;
-      --green: #34d399;
-      --rose: #fb7185;
+      --muted: #9fb0d9;
+      --accent: #60a5fa;
+      --accent-2: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --border: rgba(148, 163, 184, 0.24);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
     body {
+      margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-      background: radial-gradient(circle at top, #131d35 0%, var(--bg) 55%);
+      background: linear-gradient(180deg, #090d1a 0%, var(--bg) 100%);
       color: var(--text);
       min-height: 100vh;
+    }
+
+    /* Splash Screen (restored from v0.6.3 style) */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at 50% 42%, #172554 0%, #090d1a 70%);
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
+    #splashScreen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo {
+      width: 96px;
+      height: 96px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(96, 165, 250, 0.24), rgba(52, 211, 153, 0.24));
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .splash-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .splash-sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
     header {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 20px; background: rgba(11, 15, 25, 0.9); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 16, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
     }
-    .brand { display: flex; align-items: center; gap: 8px; }
-    .brand-dot {
-      width: 11px; height: 11px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      box-shadow: 0 0 10px var(--accent);
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .brand h1 { font-size: 1rem; font-weight: 800; }
-    .brand span {
-      font-size: 0.7rem; padding: 2px 7px; border-radius: 999px;
-      background: rgba(52, 211, 153, 0.16); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.35);
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
     }
-    .nav-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .tab-group { display: flex; background: var(--surface); padding: 3px; border-radius: 10px; border: 1px solid var(--border); flex-wrap: wrap; }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(96, 165, 250, 0.18);
+      color: #93c5fd;
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      font-weight: 600;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
     .tab-btn {
-      border: none; background: transparent; color: var(--muted); padding: 6px 10px;
-      border-radius: 7px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      transition: all 0.15s ease;
     }
-    .tab-btn.active { background: var(--surface-2); color: var(--text); }
-    .score-pill {
-      padding: 6px 10px; border-radius: 999px; background: rgba(251, 191, 36, 0.12);
-      border: 1px solid rgba(251, 191, 36, 0.35); color: var(--gold); font-size: 0.8rem; font-weight: 700;
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #081124;
+      font-weight: 700;
+      border-color: var(--accent);
     }
-    .btn-primary {
-      background: linear-gradient(135deg, #0ea5e9, #6366f1); color: white; border: none;
-      padding: 7px 12px; border-radius: 9px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
-    }
-    .btn-secondary {
-      background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      padding: 6px 10px; border-radius: 9px; font-size: 0.79rem; font-weight: 600; cursor: pointer;
-    }
-    .btn-secondary:hover { background: var(--surface-2); }
-    .btn-secondary.active-mode { border-color: var(--gold); color: var(--gold); background: rgba(251,191,36,0.12); }
-
-    /* Splash Overlay (Shows every visit for testing) */
-    #splashOverlay {
-      position: fixed; inset: 0; z-index: 250; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 14px; cursor: pointer;
-      background: radial-gradient(circle at center, #172544 0%, #070b14 75%);
-      transition: opacity 0.45s ease;
-    }
-
-    .intro-overlay {
-      position: fixed; inset: 0; background: rgba(6, 9, 17, 0.88); backdrop-filter: blur(8px);
-      display: flex; align-items: center; justify-content: center; z-index: 120; padding: 18px;
-    }
-    .intro-overlay.hidden { display: none; }
-    .intro-card {
-      max-width: 660px; width: 100%; background: linear-gradient(160deg, var(--surface), #0d1424);
-      border: 1px solid var(--border); border-radius: 22px; padding: 28px; box-shadow: 0 24px 70px rgba(0,0,0,0.65);
-    }
-
-    main { flex: 1; max-width: 1220px; width: 100%; margin: 0 auto; padding: 18px; display: flex; flex-direction: column; }
-    .view-section { display: none; flex: 1; flex-direction: column; gap: 14px; }
-    .view-section.active { display: flex; }
-
     .route-bar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
     }
-    .route-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .route-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-right: 4px; }
-
+    .route-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    button, select, input, textarea { font-family: inherit; }
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      color: #071022;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.16);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .pill.unverified {
+      color: var(--warn);
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+    .pill.verified {
+      color: var(--accent-2);
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+    .pill.level {
+      color: #c4b5fd;
+      background: rgba(167, 139, 250, 0.14);
+      border-color: rgba(167, 139, 250, 0.35);
+    }
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 16px 56px;
+    }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
     .card-panel {
-      background: linear-gradient(160deg, var(--surface) 0%, #0f172a 100%);
-      border: 1px solid var(--border); border-radius: 18px; padding: 22px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
     }
-    .badge { font-size: 0.72rem; padding: 3px 9px; border-radius: 999px; font-weight: 600; border: 1px solid transparent; }
-    .badge-type { background: rgba(167,139,250,0.14); color: var(--accent-2); border-color: rgba(167,139,250,0.35); }
-    .badge-verified { background: rgba(52,211,153,0.14); color: var(--green); border-color: rgba(52,211,153,0.35); }
-    .badge-reward { background: rgba(251,191,36,0.14); color: var(--gold); border-color: rgba(251,191,36,0.35); }
-    .badge-count { background: rgba(56,189,248,0.14); color: var(--accent); border-color: rgba(56,189,248,0.35); font-weight: 800; }
-
-    .concept-grid {
-      display: grid; grid-template-columns: 1.5fr 240px; gap: 14px; align-items: center;
-    }
-    @media (max-width: 768px) {
-      .concept-grid { grid-template-columns: 1fr; }
-    }
-
-    .quiz-stage { perspective: 1200px; max-width: 680px; margin: 18px auto 14px; }
-    .quiz-flip-card {
-      position: relative; min-height: 250px; transform-style: preserve-3d;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer;
-    }
-    .quiz-flip-card.flipped { transform: rotateY(180deg); }
-    .quiz-face {
-      width: 100%; min-height: 250px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-      background: linear-gradient(155deg, #162036, #0d1424); border: 1px solid rgba(56,189,248,0.42);
-      border-radius: 22px; padding: 28px 22px; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 14px; box-shadow: 0 18px 45px rgba(0,0,0,0.45);
-    }
-    .quiz-face.back {
-      position: absolute; top: 0; left: 0; transform: rotateY(180deg);
-      border-color: rgba(52,211,153,0.55); background: linear-gradient(155deg, #102432, #0c1724);
-    }
-    .quiz-triad { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 8px 0; flex-wrap: wrap; }
-    .quiz-box { padding: 14px 22px; border-radius: 16px; background: var(--surface-2); border: 1px solid rgba(56,189,248,0.45); font-size: 1.35rem; font-weight: 800; }
-    .quiz-blank {
-      width: 66px; height: 66px; border-radius: 50%; border: 2px dashed var(--accent-2);
-      display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; color: var(--accent-2);
-      background: rgba(167,139,250,0.14);
-    }
-    .quiz-hint-box {
-      min-height: 24px; color: var(--gold); font-size: 0.92rem; font-weight: 600;
-      padding: 6px 14px; border-radius: 999px; background: rgba(251,191,36,0.1);
-      border: 1px solid rgba(251,191,36,0.3); display: none;
-    }
-    .quiz-hint-box.show { display: inline-block; }
-
-    .story-layout { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; }
-    @media (max-width: 900px) { .story-layout { grid-template-columns: 1fr; } }
-    .triad-chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 14px 0; }
-    .chip { padding: 8px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-weight: 700; font-size: 0.9rem; }
-    .chip.bridge { border-color: var(--accent-2); background: rgba(167,139,250,0.16); }
-    .chip-sub { display: block; font-size: 0.7rem; color: var(--muted); font-weight: 500; margin-top: 2px; }
-    .wiki-link { font-size: 0.72rem; color: var(--accent); text-decoration: none; margin-left: 4px; }
-    .shorts-hook {
-      font-size: 1.18rem; font-weight: 800; color: #f8fafc;
-      padding: 12px 14px; border-radius: 12px;
-      background: linear-gradient(90deg, rgba(56,189,248,0.14), rgba(167,139,250,0.14));
-      border: 1px solid rgba(167,139,250,0.35); margin: 10px 0 12px; line-height: 1.45;
-    }
-    .char-counter {
-      font-size: 0.76rem; color: var(--muted); text-align: right; margin-top: 4px;
-    }
-    .char-counter.ok { color: var(--green); }
-    .char-counter.warn { color: var(--gold); }
-    .char-counter.over { color: var(--rose); }
-    .story-box { padding: 14px 16px; border-radius: 12px; background: rgba(255,255,255,0.03); border-left: 3px solid var(--accent); line-height: 1.7; margin-bottom: 14px; }
-    .knowledge-meta {
-      padding: 12px 14px; border-radius: 12px; background: rgba(15, 23, 42, 0.7);
-      border: 1px solid var(--border); font-size: 0.83rem; color: #cbd5e1; margin-bottom: 14px; line-height: 1.6;
-    }
-    .reaction-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-    .comment-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; margin-bottom: 10px; }
-    .comment-item { padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.84rem; }
-    .comment-meta { font-size: 0.73rem; color: var(--muted); margin-bottom: 4px; }
-
-    .map-grid { display: grid; grid-template-columns: 1fr 310px; gap: 14px; min-height: 520px; }
-    @media (max-width: 880px) { .map-grid { grid-template-columns: 1fr; } }
-    .canvas-box {
-      position: relative; min-height: 500px; border-radius: 16px; border: 1px solid var(--border); overflow: hidden;
-      background: radial-gradient(circle at center, #111b31 0%, #080c14 100%);
-    }
-    canvas { width: 100%; height: 100%; display: block; cursor: grab; }
-    canvas.dragging { cursor: grabbing; }
-    .inspector { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-
-    .list-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
-    .ck-list { display: flex; flex-direction: column; gap: 6px; }
-    .ck-item {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 10px 14px;
-      display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px;
-      min-height: 48px;
-    }
-    .ck-item:hover { border-color: var(--accent); background: var(--surface-2); }
-    .ck-row-main { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; overflow: hidden; }
-    .ck-item-title { font-weight: 800; font-size: 0.88rem; color: #f8fafc; white-space: nowrap; flex-shrink: 0; }
-    .ck-item-hook { font-size: 0.84rem; color: #bae6fd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
-    .ck-item-story { display: none; }
-    .ck-item-foot { display: flex; align-items: center; gap: 6px; flex-shrink: 0; padding-top: 0; border-top: none; }
-    @media (max-width: 768px) {
-      .ck-item { flex-direction: column; align-items: flex-start; gap: 6px; }
-      .ck-row-main { width: 100%; flex-wrap: wrap; }
-      .ck-item-hook { white-space: normal; }
+    .intro-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(96, 165, 250, 0.16), rgba(52, 211, 153, 0.12));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
     }
 
-    .domain-table, .hof-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    .domain-table th, .domain-table td, .hof-table th, .hof-table td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-    .domain-table th, .hof-table th { color: var(--muted); font-size: 0.78rem; }
-    .domain-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .quiz-banner-card {
+      background: linear-gradient(180deg, rgba(25, 35, 66, 0.92), rgba(15, 23, 42, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 14px;
+    }
+    .quiz-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .quiz-pill-title {
+      font-size: 0.85rem;
+      color: #93c5fd;
+      background: rgba(96, 165, 250, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .flip-scene {
+      perspective: 1100px;
+      margin: 10px auto 14px;
+      max-width: 720px;
+    }
+    .flip-card {
+      position: relative;
+      width: 100%;
+      min-height: 158px;
+      transform-style: preserve-3d;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .flip-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 14px;
+      padding: 22px 18px;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background: rgba(11, 16, 32, 0.88);
+    }
+    .flip-face.back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(37, 99, 235, 0.18));
+      border-color: rgba(52, 211, 153, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .quiz-route-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 26px 12px;
+      cursor: pointer;
+      user-select: none;
+      flex-wrap: wrap;
+    }
+    .quiz-station {
+      min-width: 118px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: rgba(11, 16, 32, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+    .quiz-station.bridge-slot {
+      min-width: 72px;
+      height: 54px;
+      padding: 0 20px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed #60a5fa;
+      background: rgba(96, 165, 250, 0.12);
+      color: #93c5fd;
+      font-size: 1.25rem;
+      white-space: nowrap;
+      width: auto;
+    }
+    .quiz-station.bridge-slot.revealed {
+      border-style: solid;
+      border-color: #34d399;
+      background: rgba(52, 211, 153, 0.22);
+      color: #6ee7b7;
+    }
+    .quiz-dash { color: var(--muted); font-weight: 700; font-size: 1.2rem; }
+    .logo-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(96, 165, 250, 0.28), rgba(52, 211, 153, 0.28));
+      border: 1px solid rgba(148, 163, 184, 0.45);
+    }
+
+    .quiz-card {
+      perspective: 1000px;
+      margin: 12px 0;
+    }
+    .quiz-stage {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+    .node-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 12px;
+      text-align: center;
+    }
+    .node-box.bridge {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: linear-gradient(180deg, rgba(52, 211, 153, 0.08), var(--panel-2));
+    }
+    .node-role { font-size: 0.76rem; color: var(--muted); margin-bottom: 6px; }
+    .node-label { font-size: 1.2rem; font-weight: 800; }
+    .node-sub { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .list-row {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .list-main {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .list-hook {
+      color: var(--muted);
+      font-size: 0.84rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+
+    .story-route-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .story-node-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .story-node-pill.bridge {
+      border-color: rgba(52, 211, 153, 0.65);
+      background: rgba(16, 185, 129, 0.16);
+      color: #a7f3d0;
+    }
+    .wiki-link {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #93c5fd;
+      text-decoration: none;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(96, 165, 250, 0.16);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      transition: all 0.15s ease;
+    }
+    .wiki-link:hover {
+      background: rgba(96, 165, 250, 0.32);
+      color: #ffffff;
+    }
+    .story-conclusion-box {
+      margin: 14px 0 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(96, 165, 250, 0.18), rgba(167, 139, 250, 0.18));
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      border-left: 4px solid var(--warn);
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: #fefce8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .story-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      line-height: 1.6;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    canvas {
+      width: 100%;
+      height: 400px;
+      background: radial-gradient(circle at 50% 45%, #111c36 0%, #0a1020 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas:active { cursor: grabbing; }
+
+    .map-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 14px;
+      align-items: start;
+    }
+    .map-side {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .map-side h4 { margin: 0 0 8px; font-size: 0.94rem; }
+    .map-hover-card {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(11, 16, 32, 0.72);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+    }
+    @media (max-width: 900px) {
+      .map-split { grid-template-columns: 1fr; }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.74);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
     .modal-backdrop.open { display: flex; }
-    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; padding: 22px; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
     .field input, .field textarea, .field select {
-      width: 100%; background: #0c1220; border: 1px solid var(--border); color: var(--text);
-      padding: 8px 10px; border-radius: 8px; font-size: 0.86rem; font-family: inherit;
-    }
-    .candidate-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
-    .candidate-btn {
-      text-align: left; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface-2); color: var(--text); cursor: pointer; font-size: 0.84rem;
-    }
-    .candidate-btn.selected { border-color: var(--accent); background: rgba(56,189,248,0.16); }
-    @media (max-width: 768px) {
-      header { padding: 10px 12px; }
-      .tab-group { width: 100%; overflow-x: auto; flex-wrap: nowrap; }
-      .tab-btn { white-space: nowrap; flex-shrink: 0; }
-      .canvas-box { min-height: 360px; }
-      .card-panel { padding: 16px; }
-      .intro-card { padding: 20px; }
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
     }
     .toast {
-      position: fixed; bottom: 20px; right: 20px; background: #10203a; border: 1px solid var(--gold);
-      color: #fef3c7; padding: 11px 16px; border-radius: 12px; font-size: 0.85rem; font-weight: 600;
-      opacity: 0; transform: translateY(40px); transition: all 0.25s; z-index: 200;
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      z-index: 80;
+      display: none;
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.show { display: block; }
+    @media (max-width: 720px) {
+      .quiz-stage { grid-template-columns: 1fr; }
+      .list-main { flex-direction: column; align-items: flex-start; gap: 3px; }
+      .list-hook { white-space: normal; }
+    }
   </style>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0b0f19" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="apple-touch-icon" href="./icon-512.svg" />
 </head>
 <body>
-  <!-- Splash Screen (Shows on every visit for testing) -->
-  <div id="splashOverlay" onclick="hideSplash()">
-    <img src="./icon-512.svg" alt="연지 로고" style="width:136px; height:136px; border-radius:28px; box-shadow:0 0 40px rgba(56,189,248,0.35);" />
-    <div style="font-size:1.35rem; font-weight:800; letter-spacing:0.06em;">연지 · YEONJI</div>
-    <div style="font-size:0.84rem; color:var(--muted);">Connecting Knowledge · 클릭하면 바로 시작</div>
-  </div>
-
-  <!-- Intro: Today's Quiz Card (3D Flip Version) -->
-  <div class="intro-overlay" id="introOverlay">
-    <div class="intro-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <span class="badge badge-reward">🎯 오늘의 퀴즈카드 · 클릭해서 뒤집기</span>
-        <span style="color:var(--muted); font-size:0.8rem;">연지 · Connecting Knowledge (CK)</span>
-      </div>
-
-      <div class="quiz-stage" style="margin:14px auto;">
-        <div class="quiz-flip-card" id="introFlipCard" onclick="flipIntroToStory()">
-          <div class="quiz-face front">
-            <div class="quiz-triad">
-              <div class="quiz-box" id="introA"></div>
-              <span style="color:var(--muted)">—</span>
-              <div class="quiz-blank" id="introBlank">?</div>
-              <span style="color:var(--muted)">—</span>
-              <div class="quiz-box" id="introB"></div>
-            </div>
-            <div class="quiz-hint-box" id="introHint"></div>
-            <div style="font-size:0.8rem; color:var(--muted);">카드를 클릭하면 환승역이 공개되며 스토리뷰로 이동합니다</div>
-          </div>
-          <div class="quiz-face back">
-            <span class="badge badge-verified">★ 환승역 공개</span>
-            <div style="font-size:1.45rem; font-weight:800; color:#a7f3d0;" id="introBackAnswer"></div>
-            <div style="font-size:0.94rem; color:#e2e8f0; max-width:520px;" id="introBackHook"></div>
-            <div style="font-size:0.8rem; color:var(--accent);">스토리뷰로 이동 중...</div>
-          </div>
-        </div>
-      </div>
-
-      <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
-        <button class="btn-secondary" id="btnIntroHint" onclick="toggleIntroHint()">💡 힌트 보기</button>
-        <button class="btn-secondary" onclick="closeIntro('quiz')">퀴즈뷰로 이동</button>
-        <button class="btn-primary" onclick="flipIntroToStory()">뒤집고 스토리 보기 →</button>
-      </div>
+  <!-- Splash Screen (v0.6.3 style restored) -->
+  <div id="splashScreen" onclick="dismissSplash()">
+    <div class="splash-logo logo-mark" style="width:96px; height:96px;">
+      <img src="./icon-512.svg" alt="연지 로고" width="76" height="76" style="width:76px;height:76px;border-radius:18px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;76&quot; height=&quot;76&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
     </div>
+    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.8.8</span></div>
+    <div class="splash-sub">Connecting Knowledge · 지식을 잇는 환승역</div>
+    <button class="btn btn-primary" style="margin-top:8px;" onclick="dismissSplash()">시작하기</button>
   </div>
 
   <header>
-    <div class="brand">
-      <div class="brand-dot"></div>
-      <h1>연지</h1>
-      <span>v0.7.5</span>
-    </div>
-    <div class="nav-controls">
-      <div class="tab-group">
-        <button class="tab-btn active" data-view="quiz" onclick="switchView('quiz')">퀴즈</button>
-        <button class="tab-btn" data-view="story" onclick="switchView('story')">스토리</button>
-        <button class="tab-btn" data-view="map" onclick="switchView('map')">지도</button>
-        <button class="tab-btn" data-view="global" onclick="switchView('global')">전체지도</button>
-        <button class="tab-btn" data-view="list" onclick="switchView('list')">리스트</button>
-        <button class="tab-btn" data-view="domain" onclick="switchView('domain')">역 목록</button>
-        <button class="tab-btn" data-view="guide" onclick="switchView('guide')">소개</button>
+    <div class="top-row">
+      <div class="brand">
+<img src="./icon-512.svg" alt="연지 로고" width="28" height="28" style="width:28px;height:28px;border-radius:7px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
+        <canvas id="headerLogoCanvas" width="26" height="26" style="display:none;"></canvas>
+        <span>연지</span>
+        <span class="badge">v0.8.8</span>
       </div>
-      <button class="btn-secondary" onclick="switchView('vault')">창고 <span id="vaultCount">0</span></button>
-      <button class="btn-secondary" onclick="switchView('hof')">랭킹</button>
-      <div class="score-pill">⚡ <span id="myScore">0</span></div>
-      <button class="btn-primary" onclick="openAddModal()">+ 등록</button>
+      <nav id="navTabs">
+        <button class="tab-btn active" data-view="quiz">퀴즈</button>
+        <button class="tab-btn" data-view="story">스토리</button>
+        <button class="tab-btn" data-view="map">지도</button>
+        <button class="tab-btn" data-view="global">전체지도</button>
+        <button class="tab-btn" data-view="list">리스트</button>
+        <button class="tab-btn" data-view="domains">역 목록</button>
+        <button class="tab-btn" data-view="vault">내 창고 (<span id="vaultCount">0</span>)</button>
+        <button class="tab-btn" data-view="hof">명예의 전당</button>
+        <button class="tab-btn" data-view="guide">소개</button>
+      </nav>
     </div>
-  </header>
-
-  <main>
-    <div class="route-bar" id="routeBar">
-      <div class="route-links" id="routeLinks"></div>
-      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-        <select id="langSelect" onchange="setLang(this.value)" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); padding:5px 7px; border-radius:7px; font-size:0.76rem;">
+    <div class="route-bar">
+      <div class="route-controls">
+        <select id="langSelect" title="표시 언어">
           <option value="ko">KO</option>
           <option value="en">EN</option>
           <option value="ja">JA</option>
         </select>
-        <button class="btn-secondary" onclick="openAuthModal()" id="authBtn" style="padding:5px 8px; font-size:0.75rem;">로그인</button>
-        <span style="font-size:0.74rem; color:var(--muted); display:none;" id="sessionUserLabel">게스트</span>
-        <button class="btn-secondary" onclick="openIntro()" style="padding:5px 8px; font-size:0.75rem;">오늘의 퀴즈</button>
-        <button class="btn-secondary" onclick="resetLocalData()" style="padding:5px 8px; font-size:0.75rem;" title="저장된 브라우저 데이터 초기화">초기화</button>
-        <button class="btn-secondary" onclick="exportDataJson()" style="padding:5px 8px; font-size:0.75rem;" title="현재 노드·CK 데이터를 data.json으로 다운로드">JSON 저장</button>
+        <button class="btn" id="authBtn" onclick="openAuthModal()">✉️ 계정 등록/로그인</button>
+        <span id="sessionLevelBadge" class="pill level" style="display:none;">Lv.1 입문</span>
+        <span id="sessionUserBadge" class="pill unverified" style="display:none;">미인증</span>
+      </div>
+      <div class="route-controls">
+        <button class="btn btn-primary" onclick="openAddModal()">+ CK 등록</button>
+        <button class="btn" onclick="exportDataJson()" title="이메일 등 개인정보를 제외한 공유용 data.json 다운로드">JSON 저장</button>
+        <button class="btn" id="policyToggle" onclick="togglePolicy()">초기: 무조건 지급</button>
+        <button class="btn btn-danger" onclick="resetLocalData()">초기화</button>
       </div>
     </div>
+  </header>
 
-    <!-- 1. Quiz View -->
+  <main>
     <section class="view-section active" id="view-quiz">
-      <div class="card-panel" style="text-align:center;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span class="badge badge-type">🚇 노선 퀴즈카드 · 클릭해서 뒤집기</span>
-          <span style="color:var(--muted); font-size:0.85rem;" id="quizCounter">1 / 11</span>
+      <div class="quiz-banner-card">
+        <div class="quiz-top-meta">
+          <span class="quiz-pill-title">▣ 오늘의 노선 퀴즈카드 · 클릭해서 플립</span>
+          <span class="muted" id="quizCounter">0 / 0</span>
         </div>
-
-        <div class="quiz-stage">
-          <div class="quiz-flip-card" id="quizFlipCard" onclick="flipQuizToStory()">
-            <div class="quiz-face front">
-              <div class="quiz-triad">
-                <div class="quiz-box" id="quizA"></div>
-                <span style="color:var(--muted)">—</span>
-                <div class="quiz-blank" id="quizBlank">?</div>
-                <span style="color:var(--muted)">—</span>
-                <div class="quiz-box" id="quizB"></div>
+        <div class="flip-scene">
+          <div class="flip-card" id="quizFlipCard" onclick="flipQuizBridge()" title="클릭하면 카드가 뒤집힙니다">
+            <div class="flip-face front">
+              <div class="quiz-route-stage" style="padding:10px 4px;">
+                <div class="quiz-station" id="quizA">-</div>
+                <span class="quiz-dash">—</span>
+                <div class="quiz-station bridge-slot" id="quizM">?</div>
+                <span class="quiz-dash">—</span>
+                <div class="quiz-station" id="quizB">-</div>
               </div>
-              <div class="quiz-hint-box" id="quizHint"></div>
-              <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">카드를 클릭하면 환승역이 공개되며 스토리뷰로 이동합니다</div>
+              <div style="text-align:center; margin-top:6px;">
+                <span class="muted" id="introText">카드를 클릭하면 환승역이 공개됩니다</span>
+              </div>
             </div>
-            <div class="quiz-face back">
-              <span class="badge badge-verified">★ 환승역 공개</span>
-              <div style="font-size:1.5rem; font-weight:800; color:#a7f3d0;" id="quizBackAnswer"></div>
-              <div style="font-size:0.95rem; color:#e2e8f0; max-width:520px;" id="quizBackHook"></div>
-              <div style="font-size:0.8rem; color:var(--accent);">스토리뷰로 이동 중...</div>
+            <div class="flip-face back">
+              <div style="font-size:0.84rem; color:#6ee7b7; font-weight:700;">★ 환승역 공개 완료</div>
+              <div id="quizBackRoute" style="font-size:1.35rem; font-weight:800;">-</div>
+              <div id="quizBackHook" class="muted" style="text-align:center;"></div>
+              <button class="btn btn-primary" style="margin-top:6px;" onclick="event.stopPropagation(); switchView('story'); renderStory();">스토리뷰로 이동 →</button>
             </div>
           </div>
         </div>
-
-        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:8px;">
-          <button class="btn-secondary" onclick="prevCard()">← 이전</button>
-          <button class="btn-secondary" id="btnShowHint" onclick="toggleQuizHint()">💡 힌트 보기</button>
-          <button class="btn-primary" onclick="flipQuizToStory()">카드 뒤집고 스토리 보기 →</button>
-          <button class="btn-secondary" onclick="nextCard()">다음 →</button>
+        <div id="quizHintBox" class="story-box muted" style="display:none; margin-bottom:12px;"></div>
+        <div class="row-actions" style="justify-content:center;">
+          <button class="btn" onclick="prevCk()">← 이전</button>
+          <button class="btn" onclick="toggleHint()">💡 힌트 보기</button>
+          <button class="btn btn-primary" onclick="flipQuizBridge()">카드 뒤집기</button>
+          <button class="btn" onclick="switchView('story'); renderStory();">스토리 보기 →</button>
+          <button class="btn" onclick="nextCk()">다음 →</button>
         </div>
       </div>
     </section>
 
-    <!-- 2. Story View -->
     <section class="view-section" id="view-story">
-      <div class="story-layout">
-        <div class="card-panel">
-          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-            <span class="badge badge-type" id="storyType"></span>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <span class="badge badge-verified" id="storyVerified"></span>
-              <span class="badge badge-reward" id="storyReward"></span>
-            </div>
-          </div>
-          <div class="triad-chips" id="storyTriad"></div>
-          <div class="shorts-hook" id="storyHook"></div>
-          <div class="story-box" id="storyText"></div>
-          <div class="knowledge-meta" id="knowledgeMeta"></div>
-          <div class="reaction-bar">
-            <button class="btn-secondary" onclick="voteCard(currentIdx, 'like')">👍 좋아요 <span id="likeCount">0</span></button>
-            <button class="btn-secondary" onclick="voteCard(currentIdx, 'dislike')">👎 별로 <span id="dislikeCount">0</span></button>
-            <button class="btn-secondary" id="storyEditBtn" style="padding:4px 8px; font-size:0.75rem;">수정</button>
-            <button class="btn-secondary" id="storyDeleteBtn" style="padding:4px 8px; font-size:0.75rem; color:#d9534f;">삭제</button>
-            <button class="btn-secondary" id="btnVault" onclick="toggleVault(currentIdx)">🗄️ 창고에 담기</button>
-            <button class="btn-secondary" onclick="switchView('map')">🗺️ 지도뷰로</button>
-            <button class="btn-secondary" onclick="switchView('list')">📋 리스트뷰로</button>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <button class="btn-secondary" onclick="prevCard()">← 이전</button>
-            <button class="btn-secondary" onclick="nextCard()">다음 →</button>
-          </div>
-        </div>
-
-        <div class="card-panel">
-          <h3 style="font-size:1rem; margin-bottom:10px;">💬 스토리 댓글 (<span id="commentCount">0</span>)</h3>
-          <div class="comment-list" id="commentList"></div>
-          <div class="field"><input type="text" id="commentAuthor" placeholder="닉네임 (기본: 탐험가)" /></div>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="commentInput" placeholder="댓글을 입력하세요..." style="flex:1; background:#0c1220; border:1px solid var(--border); color:var(--text); padding:8px 10px; border-radius:8px;" />
-            <button class="btn-primary" onclick="addComment()">등록</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Single Map View -->
-    <section class="view-section" id="view-map">
-      <div class="map-grid">
-        <div class="canvas-box">
-          <canvas id="singleCanvas"></canvas>
-          <div style="position:absolute; top:12px; left:12px; display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn-secondary" onclick="resetSingleMap()">단일 구간 초기화</button>
-            <button class="btn-secondary" onclick="releasePins(sNodes)">핀 고정 해제</button>
-            <button class="btn-primary" onclick="switchView('global')">🌐 전체 지도뷰 →</button>
-          </div>
-        </div>
-        <aside class="inspector">
-          <h3 style="font-size:0.98rem;">🚇 단일 연결 지도뷰</h3>
-          <p style="font-size:0.84rem; color:var(--muted); line-height:1.55;">
-            <strong>노드 드래그:</strong> 겹친 캡슐을 떼어내며 위치 고정(핀 📌).<br/>
-            <strong>환승역(<code>+N ↗</code>) 클릭:</strong> 노선 확장.<br/>
-            <strong>솜방망이 캡슐 클릭:</strong> 스토리뷰로 이동.
-          </p>
-          <div id="singleInspector" style="font-size:0.85rem;"></div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- 4. Global Map View -->
-    <section class="view-section" id="view-global">
-      <div class="map-grid">
-        <div class="canvas-box">
-          <canvas id="globalCanvas"></canvas>
-          <div style="position:absolute; top:12px; left:12px; display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn-secondary" onclick="releasePins(gNodes)">핀 고정 해제</button>
-            <button class="btn-secondary" onclick="switchView('map')">🗺️ 단일 지도뷰</button>
-          </div>
-        </div>
-        <aside class="inspector">
-          <h3 style="font-size:0.98rem;">🌐 전체 지식지도 (Obsidian)</h3>
-          <p style="font-size:0.84rem; color:var(--muted); line-height:1.55;">
-            허브 노드를 드래그해 배치할 수 있습니다. 중의어(예: 차[자동차] vs 차[음료])가 분리되어 표시됩니다.
-          </p>
-          <div id="globalInspector" style="font-size:0.85rem;"></div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- 5. List View -->
-    <section class="view-section" id="view-list">
-      <div class="list-toolbar">
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <button class="btn-secondary active-mode" id="sortPop" onclick="setSort('popular')">🔥 인기순 (좋아요-별로)</button>
-          <button class="btn-secondary" id="sortDate" onclick="setSort('date')">🕒 등록일자순</button>
-          <span id="listFilterBadge" class="badge badge-count" style="display:none;"></span>
-          <button class="btn-secondary" id="clearFilterBtn" style="display:none;" onclick="clearNodeFilter()">필터 해제</button>
-        </div>
-        <button class="btn-secondary" onclick="switchView('domain')">🏷️ 역 목록으로 →</button>
-      </div>
-      <div class="ck-list" id="ckList"></div>
-    </section>
-
-    <!-- 6. Domain / Station List View -->
-    <section class="view-section" id="view-domain">
+      <div class="card-panel" id="storyPanel"></div>
       <div class="card-panel">
-        <div class="list-toolbar" style="margin-bottom:14px;">
-          <div>
-            <h2 style="font-size:1.1rem;">🏷️ 역이름 리스트 (지식역 목록)</h2>
-            <p style="font-size:0.83rem; color:var(--muted); margin-top:2px;">
-              노드별 CK 연결 수를 확인하고 이름순·연결순으로 정렬해 CK 리스트뷰 또는 지도뷰로 바로 이동합니다.
-            </p>
+        <h3 style="margin-top:0;">댓글</h3>
+        <div id="commentList"></div>
+        <div class="row-actions" style="margin-top:10px;">
+          <input id="commentInput" type="text" placeholder="이 연결지식에 대한 생각을 남겨보세요" style="flex:1;" />
+          <button class="btn btn-primary" onclick="addComment()">등록</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view-section" id="view-map">
+      <div class="card-panel">
+        <div class="row-actions" style="justify-content: space-between; margin-bottom:10px;">
+          <div class="row-actions">
+            <button class="btn" onclick="collapseSingleMap()">단일 구간 초기화</button>
+            <button class="btn" onclick="unpinSingleNodes()">핀 고정 해제</button>
+            <button class="btn" onclick="switchView('global')">전체 지도뷰 →</button>
           </div>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <button class="btn-secondary active-mode" id="domainSortCount" onclick="setDomainSort('count')">🔗 CK 연결순</button>
-            <button class="btn-secondary" id="domainSortName" onclick="setDomainSort('name')">🔤 이름순</button>
+          <div class="row-actions">
+            <button class="btn" onclick="prevCk(); resetSingleExpansion(); drawSingleMap();">← 이전</button>
+            <button class="btn" onclick="nextCk(); resetSingleExpansion(); drawSingleMap();">다음 →</button>
           </div>
         </div>
-        <table class="domain-table">
+        <div class="map-split">
+          <canvas id="singleCanvas" width="760" height="440"></canvas>
+          <aside class="map-side">
+            <h4>◎ 단일 연결 지도뷰</h4>
+            <div class="muted">
+              • 노드 드래그: 겹친 캡슐을 떼어내며 위치 고정(핀 📌)<br />
+              • 노드/환승역(+N) 클릭: 연결 CK 솜방망이 확장<br />
+              • 솜방망이 캡슐 클릭: 스토리뷰로 이동<br />
+              • 노드 더블클릭: 스토리뷰 이동
+            </div>
+            <div class="map-hover-card" id="singleHoverInfo">
+              <strong>선택 예정 CK</strong><br />
+              <span class="muted">마우스를 노드나 캡슐 위에 올려보세요.</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="view-section" id="view-global">
+      <div class="card-panel">
+        <div class="row-actions" style="justify-content: space-between; margin-bottom:10px;">
+          <div class="row-actions">
+            <button class="btn" onclick="toggleCapsules()">솜방망이 ON/OFF</button>
+            <button class="btn" onclick="unpinGlobalNodes()">핀 고정 해제</button>
+            <button class="btn" onclick="resetGlobalLayout()">배치 초기화</button>
+          </div>
+          <span class="muted" id="globalStats"></span>
+        </div>
+        <div class="map-split">
+          <canvas id="globalCanvas" width="760" height="440"></canvas>
+          <aside class="map-side">
+            <h4>🌐 전체 지도뷰</h4>
+            <div class="muted">
+              • 노드 드래그: 위치 이동 및 핀 고정<br />
+              • 노드 더블클릭: 핀 고정/해제<br />
+              • 솜방망이 캡슐 클릭: 해당 CK 스토리뷰 이동
+            </div>
+            <div class="map-hover-card" id="globalHoverInfo">
+              <strong>호버 정보</strong><br />
+              <span class="muted">마우스를 노드나 캡슐 위에 올려보세요.</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="view-section" id="view-list">
+      <div class="card-panel">
+        <div class="row-actions" style="justify-content: space-between; margin-bottom:10px;">
+          <strong id="listFilterLabel">CK 리스트</strong>
+          <div class="row-actions">
+            <button class="btn" onclick="clearDomainFilter()">필터 해제</button>
+            <button class="btn" onclick="setListSort('popular')">인기순</button>
+            <button class="btn" onclick="setListSort('recent')">최신순</button>
+          </div>
+        </div>
+        <div id="ckListContainer"></div>
+      </div>
+    </section>
+
+    <section class="view-section" id="view-domains">
+      <div class="card-panel">
+        <div class="row-actions" style="justify-content: space-between; margin-bottom:10px;">
+          <strong>역 목록 (지식 허브)</strong>
+          <div class="row-actions">
+            <button class="btn" onclick="setDomainSort('count')">🔗 CK 연결순</button>
+            <button class="btn" onclick="setDomainSort('name')">🔤 이름순</button>
+          </div>
+        </div>
+        <div id="domainListContainer"></div>
+      </div>
+    </section>
+
+    <section class="view-section" id="view-vault">
+      <div class="card-panel">
+        <strong>내 창고 (보관함)</strong>
+        <div id="vaultListContainer" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <section class="view-section" id="view-hof">
+      <div class="card-panel">
+        <strong>명예의 전당 (보상점수 순)</strong>
+        <table style="margin-top:10px;">
           <thead>
-            <tr>
-              <th>역 이름 (노선 허브)</th>
-              <th>의미 구분 (Disambiguation)</th>
-              <th>CK 연결수</th>
-              <th>바로가기</th>
-            </tr>
+            <tr><th>순위</th><th>닉네임</th><th>레벨</th><th>인증 상태</th><th>등록 CK</th><th>보상점수</th></tr>
           </thead>
-          <tbody id="domainBody"></tbody>
+          <tbody id="hofBody"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- Guide / Concept & How-To View -->
     <section class="view-section" id="view-guide">
-      <div class="card-panel" style="display:flex; flex-direction:column; gap:18px;">
-        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center;">
-          <div>
-            <span class="badge badge-type">연지 (Yeonji) · Connecting Knowledge</span>
-            <h2 style="font-size:1.3rem; margin-top:6px;">서비스 컨셉 &amp; 간단한 사용법</h2>
+      <div class="card-panel" style="display:flex; flex-direction:column; gap:14px;">
+        <div style="display:grid; grid-template-columns: 156px minmax(0, 1fr); gap:14px; align-items:stretch;">
+          <div class="story-box" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center;">
+            <div class="logo-mark" style="width:84px; height:84px;">
+              <img src="./icon-512.svg" alt="연지 로고" width="68" height="68" style="width:68px;height:68px;border-radius:16px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;68&quot; height=&quot;68&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
+            </div>
+            <strong style="font-size:0.95rem;">연지 로고</strong>
+            <span class="muted" style="font-size:0.74rem;">A — ★M — B</span>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn-secondary" onclick="openIntro()">🎯 오늘의 퀴즈 보기</button>
-            <button class="btn-primary" onclick="switchView('quiz')">퀴즈로 시작하기 →</button>
-          </div>
-        </div>
-
-        <div class="concept-grid">
-          <div class="story-box" style="margin-bottom:0;">
-            <strong>왜 ‘연지’인가요?</strong><br/>
+          <div class="story-box" style="display:flex; flex-direction:column; justify-content:center;">
+            <strong>왜 ‘연지’인가요?</strong><br />
             <strong>연지</strong>는 <strong>연결지식(Connecting Knowledge, CK)</strong>의 줄임말입니다.
-            단편적인 정보 암기 대신 <strong>A — ★ M — B</strong> (출발 역 — 환승 역 — 도착 역)의 삼자 연결로 지식의 맥락을 잇고,
-            아키텍처 관점에서는 <strong>Synaptic Knowledge Framework</strong>로 확장됩니다.
-          </div>
-          <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:16px; padding:14px; text-align:center;">
-            <img src="./icon-512.svg" alt="연지 로고" style="width:112px; height:112px; object-fit:contain; border-radius:18px;" />
-            <div style="font-size:0.78rem; color:var(--muted); margin-top:8px;">Yeonji Splash Emblem</div>
-            <button class="btn-secondary" style="margin-top:8px; width:100%;" onclick="openSplash()">✨ 스플래시 보기</button>
+            단편적인 정보 암기 대신 <strong>A — ★ M — B</strong> (출발 역 — 환승 역 — 도착 역)의 삼자 연결을
+            <strong>솜방망이(캡슐 영역)</strong>로 묶어 지식의 맥락을 잇습니다.
           </div>
         </div>
-
-        <div>
-          <h3 style="font-size:1rem; margin-bottom:10px;">🧭 핵심 메뉴 한눈에 보기</h3>
-          <table class="domain-table">
-            <thead>
-              <tr><th>메뉴</th><th>역할</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><strong>오늘의 퀴즈카드 (Intro)</strong></td><td>정답을 가린 A—?—B 카드로 호기심을 자극한 뒤, 카드를 뒤집어 환승역을 공개하고 스토리뷰로 연결합니다.</td></tr>
-              <tr><td><strong>1. 퀴즈뷰</strong></td><td>두 역만 보고 환승역(M)을 추리한 뒤 카드를 클릭해 플립하며 스토리뷰로 이동합니다.</td></tr>
-              <tr><td><strong>2. 스토리뷰</strong></td><td>연결 배경·출처·분류/분야와 역별 의미 구분을 확인하고 좋아요/창고/댓글을 남깁니다.</td></tr>
-              <tr><td><strong>3. 지도뷰 / 4. 전체 지도뷰</strong></td><td>노드를 드래그해 핀(📌) 고정하고, 환승역(<code>+N ↗</code>)이나 캡슐을 눌러 노선을 확장합니다.</td></tr>
-              <tr><td><strong>5. 리스트뷰 / 6. 역 목록</strong></td><td>인기순·최신순 정렬과 역이름별 CK 연결 수 필터링을 제공합니다.</td></tr>
-              <tr><td><strong>🗄️ 창고 / 🏆 명예의 전당 / + CK 등록</strong></td><td>관심 CK 보관, 보상 검증 정책 토글, 중의어 검색 기반 새 CK 등록을 지원합니다.</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div>
-          <h3 style="font-size:1rem; margin-bottom:8px;">⚡ 3단계 간단 사용법</h3>
-          <div class="ck-list">
-            <div class="ck-item">
-              <div class="ck-item-title">1. 퀴즈로 먼저 궁금증 만들기</div>
-              <div class="ck-item-hook">오늘의 퀴즈카드나 1번 퀴즈뷰에서 빈칸(<code>?</code>)을 추리해 보세요.</div>
-            </div>
-            <div class="ck-item">
-              <div class="ck-item-title">2. 스토리와 지도로 맥락 잇기</div>
-              <div class="ck-item-hook">스토리뷰에서 근거를 확인한 뒤 지도뷰에서 환승역과 캡슐을 따라가며 확장합니다.</div>
-            </div>
-            <div class="ck-item">
-              <div class="ck-item-title">3. 나만의 CK 남기고 저장하기</div>
-              <div class="ck-item-hook">창고에 담거나 <code>+ CK 등록</code>으로 새 연결을 추가하세요. 브라우저(<code>localStorage</code>)에 자동 저장됩니다.</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Vault -->
-    <section class="view-section" id="view-vault">
-      <div class="card-panel">
-        <h2 style="font-size:1.1rem; margin-bottom:12px;">🗄️ 내 창고</h2>
-        <div class="ck-list" id="vaultList"></div>
-      </div>
-    </section>
-
-    <!-- Hall of Fame -->
-    <section class="view-section" id="view-hof">
-      <div class="card-panel">
-        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px;">
-          <h2 style="font-size:1.1rem;">🏆 명예의 전당 & 보상 검증 정책</h2>
-          <button class="btn-secondary active-mode" id="policyToggle" onclick="toggleRewardPolicy()">초기: 무조건 지급</button>
-        </div>
-        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
-          검증 모드에서는 <code>(좋아요 - 별로) &gt; 3</code> 조건을 충족한 CK만 보상점수가 확정됩니다.
-        </p>
-        <table class="hof-table">
-          <thead><tr><th>순위</th><th>사용자</th><th>등록 CK</th><th>확정 보상점수</th></tr></thead>
-          <tbody id="hofBody"></tbody>
+        <table>
+          <thead>
+            <tr><th>메뉴</th><th>설명</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>퀴즈</td><td>출발 역(A)과 도착 역(B)을 잇는 환승 역(★ M)을 떠올리고 힌트 토글 후 스토리로 이동합니다.</td></tr>
+            <tr><td>스토리</td><td>연결 배경, 좋아요/별로 투표, 댓글, 창고 담기, 수정·삭제를 지원합니다.</td></tr>
+            <tr><td>지도 / 전체지도</td><td><strong>솜방망이 캡슐</strong>, 노드 드래그·핀 고정, 캡슐 클릭 → 스토리 이동을 지원합니다.</td></tr>
+            <tr><td>리스트 / 역 목록</td><td>인기순·최신순 정렬과 특정 역(노드) 기준 필터링을 제공합니다.</td></tr>
+            <tr><td>계정 등록</td><td>이메일(비공개) + 닉네임 + 레벨을 등록해 CK·댓글·창고·보상점수를 연결합니다.</td></tr>
+          </tbody>
         </table>
       </div>
     </section>
   </main>
 
-  <!-- Add / Edit CK Modal -->
-  <div class="modal-backdrop" id="addModal">
+  <!-- Auth Modal: Email + Nickname + Level -->
+  <div class="modal-backdrop" id="authModal">
     <div class="modal">
-      <h2 id="addModalTitle" style="font-size:1.1rem; margin-bottom:12px;">+ 새 연결지식(CK) 등록 (중의어 검색·선택)</h2>
+      <h3 style="margin-top:0;">사용자 등록 / 로그인 (이메일 · 닉네임 · 레벨)</h3>
+      <p class="muted" style="margin-top:0;">
+        현재 버전은 이메일 확인(인증 메일) 없이 등록됩니다(<code>verified: false</code>).
+        이메일은 비공개로 브라우저 프로필 저장소에만 보관되며 공유용 <code>data.json</code>에서 제외됩니다.
+      </p>
       <div class="field">
-        <label>출발 노드 (A) 검색</label>
-        <input type="text" id="inA" placeholder="예: 차, 인천, 정" oninput="renderCandidates('A')" />
-        <div class="candidate-list" id="candA"></div>
+        <label for="authEmail">이메일 (비공개)</label>
+        <input id="authEmail" type="email" placeholder="name@example.com" />
       </div>
       <div class="field">
-        <label>브리지 노드 (M) 검색</label>
-        <input type="text" id="inM" placeholder="예: 찻잎, 커피, 인하대" oninput="renderCandidates('M')" />
-        <div class="candidate-list" id="candM"></div>
+        <label for="authNick">닉네임 (공개 표시, 2~16자)</label>
+        <input id="authNick" type="text" maxlength="16" placeholder="예: 리키아빠" />
       </div>
       <div class="field">
-        <label>도착 노드 (B) 검색</label>
-        <input type="text" id="inB" placeholder="예: 자동차, 음료, 하와이" oninput="renderCandidates('B')" />
-        <div class="candidate-list" id="candB"></div>
+        <label for="authLevel">레벨 (역할 / 숙련도)</label>
+        <select id="authLevel">
+          <option value="1">Lv.1 입문 (Explorer)</option>
+          <option value="2">Lv.2 연결자 (Connector)</option>
+          <option value="3">Lv.3 환승역장 (Station Master)</option>
+          <option value="4">Lv.4 설계자 (Architect)</option>
+        </select>
       </div>
-      <div class="field"><label>연결 유형·분야</label><input type="text" id="inType" placeholder="예: 역사·이민 / 언어·중의어 / 문화 전파" /></div>
-      <div class="field">
-        <label>숏츠 한 줄 훅 (권장 15~35자 · 비워두면 자동 생성)</label>
-        <input type="text" id="inHook" placeholder="예: 인천·하와이 이민 성금이 만든 ‘인하대’ 이름의 유래" oninput="updateCounters()" />
-        <div class="char-counter" id="hookCounter">0 / 35자 권장</div>
-      </div>
-      <div class="field"><label>힌트</label><input type="text" id="inHint" placeholder="퀴즈뷰 힌트" /></div>
-      <div class="field">
-        <label>스토리 본문 (권장 70~160자 · 최대 280자)</label>
-        <textarea id="inStory" rows="3" placeholder="연결 스토리를 입력하세요." oninput="updateCounters()"></textarea>
-        <div class="char-counter" id="storyCounter">0 / 160자 권장 (최대 280자)</div>
-      </div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button type="button" id="ckCancelEditBtn" class="btn-secondary" onclick="cancelEditCk(); closeModal('addModal');" style="display:none;">수정 취소</button>
-        <button class="btn-secondary" onclick="cancelEditCk(); closeModal('addModal');">취소</button>
-        <button class="btn-primary" id="addModalSubmitBtn" onclick="submitCard()">등록하기</button>
+      <div id="authError" style="color:var(--danger); font-size:0.82rem; margin-bottom:10px;"></div>
+      <div class="row-actions" style="justify-content:flex-end;">
+        <button class="btn" onclick="logoutUser()">로그아웃</button>
+        <button class="btn" onclick="closeModal('authModal')">닫기</button>
+        <button class="btn btn-primary" onclick="saveAccount()">저장 및 로그인</button>
       </div>
     </div>
   </div>
 
-  <!-- Email Auth Modal -->
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal" style="max-width:420px;">
-      <h2 style="font-size:1.1rem; margin-bottom:10px;">✉️ 초기 이메일 사용자 등록/로그인</h2>
-      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">MVP 단계에서는 이메일만으로 계정을 생성해 창고·점수를 연동합니다.</p>
-      <div class="field"><label>이메일</label><input type="email" id="authEmail" placeholder="explorer@example.com" /></div>
-      <div class="field"><label>닉네임 (선택)</label><input type="text" id="authNick" placeholder="나(탐험가)" /></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button class="btn-secondary" onclick="closeModal('authModal')">취소</button>
-        <button class="btn-primary" onclick="loginWithEmail()">시작하기</button>
+  <!-- CK Create / Edit Modal -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <h3 id="ckModalTitle" style="margin-top:0;">새 CK 등록</h3>
+      <div class="field">
+        <label for="ckA">출발 역 (A)</label>
+        <input id="ckA" type="text" placeholder="예: 인천" />
+      </div>
+      <div class="field">
+        <label for="ckM">환승 역 (★ M)</label>
+        <input id="ckM" type="text" placeholder="예: 인하대" />
+      </div>
+      <div class="field">
+        <label for="ckB">도착 역 (B)</label>
+        <input id="ckB" type="text" placeholder="예: 하와이" />
+      </div>
+      <div class="field">
+        <label for="ckHook">한 줄 훅</label>
+        <input id="ckHook" type="text" placeholder="예: 이주 동포의 성금으로 세운 대학" />
+      </div>
+      <div class="field">
+        <label for="ckHint">힌트</label>
+        <input id="ckHint" type="text" placeholder="예: 사탕수수 농장" />
+      </div>
+      <div class="field">
+        <label for="ckStory">스토리</label>
+        <textarea id="ckStory" rows="3"></textarea>
+      </div>
+      <div class="row-actions" style="justify-content:flex-end;">
+        <button class="btn" onclick="closeModal('addModal')">취소</button>
+        <button class="btn btn-primary" onclick="submitCk()">저장</button>
       </div>
     </div>
   </div>
@@ -640,897 +846,1326 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    let splashTimer = null;
-    let editingCkId = null; // null이면 새 등록 모드, 값이 있으면 수정 모드
+    const STORAGE_KEY = "yeonji_ck_state_v0_8_8";
+    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_8_7";
+    const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6"; // Compatible with v0.7.6 profiles
 
-    window.startEditCk = startEditCk;
-    window.deleteCk = deleteCk;
-    window.cancelEditCk = cancelEditCk;
-
-    function startEditCk(id) {
-      const idx = ckData.findIndex(item => item.id === id);
-      if (idx === -1) return;
-      const ck = ckData[idx];
-
-      editingCkId = id;
-      currentIdx = idx;
-      pickedNodes = { A: ck.a, M: ck.m, B: ck.b };
-
-      document.getElementById("inA").value = getNodeDisp(ck.a);
-      document.getElementById("inM").value = getNodeDisp(ck.m);
-      document.getElementById("inB").value = getNodeDisp(ck.b);
-      document.getElementById("inType").value = ck.synapse_type || "";
-      document.getElementById("inHook").value = ck.hook || "";
-      document.getElementById("inHint").value = ck.hint || "";
-      document.getElementById("inStory").value = ck.story || "";
-
-      ["A", "M", "B"].forEach(k => renderCandidates(k));
-      updateCounters();
-
-      const titleEl = document.getElementById("addModalTitle");
-      if (titleEl) titleEl.textContent = `✏️ CK 수정 (${ck.id})`;
-      const submitBtn = document.getElementById("addModalSubmitBtn");
-      if (submitBtn) submitBtn.textContent = "수정 완료";
-      const cancelBtn = document.getElementById("ckCancelEditBtn");
-      if (cancelBtn) cancelBtn.style.display = "inline-block";
-
-      document.getElementById("addModal").classList.add("open");
-      toast(`✏️ '${ck.id}' 수정 모드입니다.`);
-    }
-
-    function cancelEditCk() {
-      editingCkId = null;
-      pickedNodes = { A: null, M: null, B: null };
-      ["inA", "inM", "inB", "inType", "inHook", "inHint", "inStory"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = "";
-      });
-      ["candA", "candM", "candB"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.innerHTML = "";
-      });
-
-      const titleEl = document.getElementById("addModalTitle");
-      if (titleEl) titleEl.textContent = "+ 새 연결지식(CK) 등록 (중의어 검색·선택)";
-      const submitBtn = document.getElementById("addModalSubmitBtn");
-      if (submitBtn) submitBtn.textContent = "등록하기";
-      const cancelBtn = document.getElementById("ckCancelEditBtn");
-      if (cancelBtn) cancelBtn.style.display = "none";
-    }
-
-    function exportDataJson() {
-      const payload = {
-        version: "0.7.5",
-        nodeRegistry,
-        ckData
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "data.json";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      toast("💾 data.json 파일이 다운로드되었습니다.");
-    }
-
-    function hideSplash() {
-      const el = document.getElementById("splashOverlay");
-      if (!el) return;
-      if (splashTimer) { clearTimeout(splashTimer); splashTimer = null; }
-      el.style.opacity = "0";
-      setTimeout(() => { el.style.display = "none"; }, 450);
-    }
-    function openSplash() {
-      const el = document.getElementById("splashOverlay");
-      if (!el) return;
-      el.style.display = "flex";
-      requestAnimationFrame(() => { el.style.opacity = "1"; });
-      splashTimer = setTimeout(hideSplash, 1200);
-    }
-    window.addEventListener("DOMContentLoaded", () => {
-      splashTimer = setTimeout(hideSplash, 1100);
-    });
-
-    const STORAGE_KEY = "yeonji_ck_state_v0_7_5";
-    const wikiUrl = (n) => `https://ko.wikipedia.org/wiki/${encodeURIComponent(n)}`;
-    const lineColors = ["#38bdf8", "#34d399", "#fb7185", "#a78bfa", "#fbbf24", "#2dd4bf", "#f97316", "#22d3ee"];
-
-    let defaultNodeRegistry = {
-      node_incheon: { id: "node_incheon", origin_lang: "ko", disambiguation: "대한민국 항구도시", aliases: ["인천광역시"], labels: { ko: { disp: "인천", roman: "Incheon" }, en: { disp: "Incheon" }, ja: { disp: "仁川", roman: "Incheon" } }, wiki: wikiUrl("인천광역시") },
-      node_inha: { id: "node_inha", origin_lang: "ko", disambiguation: "인천·하와이 이민 성금으로 설립된 대학", aliases: ["인하대학교"], labels: { ko: { disp: "인하대", roman: "Inha Univ." }, en: { disp: "Inha University" } }, wiki: wikiUrl("인하대학교") },
-      node_hawaii: { id: "node_hawaii", origin_lang: "en", disambiguation: "태평양 제도·미국 주", aliases: ["하와이주"], labels: { ko: { disp: "하와이", roman: "Hawaiʻi" }, en: { disp: "Hawaii" }, ja: { disp: "ハワイ", roman: "Hawai" } }, wiki: wikiUrl("하와이주") },
-      node_ukulele: { id: "node_ukulele", origin_lang: "haw", disambiguation: "4현 현악기", aliases: ["마셰트"], labels: { ko: { disp: "우쿨렐레", roman: "Ukulele" }, en: { disp: "Ukulele" }, ja: { disp: "ウクレレ", roman: "Ukulele" } }, wiki: wikiUrl("우쿨렐레") },
-      node_portugal: { id: "node_portugal", origin_lang: "pt", disambiguation: "이베리아반도 국가", aliases: ["포르투갈 공화국"], labels: { ko: { disp: "포르투갈", roman: "Portugal" }, en: { disp: "Portugal" }, ja: { disp: "ポルトガル", roman: "Porutogaru" } }, wiki: wikiUrl("포르투갈") },
-      node_car: { id: "node_car", origin_lang: "ko", disambiguation: "바퀴 달린 이동수단", aliases: ["자동차", "승용차"], labels: { ko: { disp: "차", roman: "cha" }, en: { disp: "car" }, ja: { disp: "車", roman: "kuruma" } }, wiki: wikiUrl("자동차") },
-      node_tea: { id: "node_tea", origin_lang: "ko", disambiguation: "찻잎을 우려 마시는 음료", aliases: ["녹차", "홍차", "다도"], labels: { ko: { disp: "차", roman: "cha" }, en: { disp: "tea" }, ja: { disp: "茶", roman: "cha" } }, wiki: wikiUrl("차_(음료)") },
-      node_tealeaf: { id: "node_tealeaf", origin_lang: "ko", disambiguation: "차나무 잎", aliases: ["찻잎"], labels: { ko: { disp: "찻잎", roman: "chat-ip" }, en: { disp: "tea leaf" }, ja: { disp: "茶葉", roman: "chaba" } }, wiki: wikiUrl("차나무") },
-      node_jeong: { id: "node_jeong", origin_lang: "ko", disambiguation: "한국 문화 특유의 정서(무번역 고유어)", aliases: ["정서", "인정"], labels: { ko: { disp: "정", roman: "Jeong" }, ja: { disp: "情", roman: "Jō" } }, wiki: wikiUrl("정_(감정)") },
-      node_jeong_bridge: { id: "node_jeong_bridge", origin_lang: "ko", disambiguation: "나눔·공동체 의식", aliases: ["반찬 나눔"], labels: { ko: { disp: "품앗이", roman: "Pumasi" }, en: { disp: "mutual aid" } }, wiki: wikiUrl("품앗이") },
-      node_hygge: { id: "node_hygge", origin_lang: "da", disambiguation: "덴마크의 아늑한 행복감", aliases: ["휘게"], labels: { ko: { disp: "휘게", roman: "Hygge" }, en: { disp: "hygge" } }, wiki: wikiUrl("휘게") },
-      node_tempura: { id: "node_tempura", origin_lang: "pt", disambiguation: "튀김 요리", aliases: ["덴푸라"], labels: { ko: { disp: "덴푸라", roman: "Tempura" }, en: { disp: "tempura" }, ja: { disp: "天ぷら", roman: "Tenpura" } }, wiki: wikiUrl("덴푸라") },
-      node_japan: { id: "node_japan", origin_lang: "ja", disambiguation: "동아시아 섬나라", aliases: ["일본국"], labels: { ko: { disp: "일본", roman: "Japan" }, en: { disp: "Japan" }, ja: { disp: "日本", roman: "Nihon" } }, wiki: wikiUrl("일본") },
-      node_coffee: { id: "node_coffee", origin_lang: "ar", disambiguation: "원두 음료", aliases: ["에스프레소"], labels: { ko: { disp: "커피", roman: "Coffee" }, en: { disp: "coffee" }, ja: { disp: "コーヒー", roman: "Kōhī" } }, wiki: wikiUrl("커피") },
-      node_ethiopia: { id: "node_ethiopia", origin_lang: "am", disambiguation: "동아프리카 국가", aliases: ["아비시니아"], labels: { ko: { disp: "에티오피아", roman: "Ethiopia" }, en: { disp: "Ethiopia" }, ja: { disp: "エチオピア", roman: "Etiopia" } }, wiki: wikiUrl("에티오피아") },
-      node_sausage: { id: "node_sausage", origin_lang: "de", disambiguation: "가공육", aliases: ["소시지"], labels: { ko: { disp: "소시지", roman: "Sausage" }, en: { disp: "sausage" }, ja: { disp: "ソーセージ", roman: "Sōsēji" } }, wiki: wikiUrl("소시지") },
-      node_germany: { id: "node_germany", origin_lang: "de", disambiguation: "중부 유럽 국가", aliases: ["독일"], labels: { ko: { disp: "독일", roman: "Germany" }, en: { disp: "Germany" }, ja: { disp: "ドイツ", roman: "Doitsu" } }, wiki: wikiUrl("독일") },
-      node_patagonia: { id: "node_patagonia", origin_lang: "en", disambiguation: "친환경 아웃도어 브랜드", aliases: ["Patagonia", "이본 쉬나드"], labels: { ko: { disp: "파타고니아", roman: "Patagonia" }, en: { disp: "Patagonia" }, ja: { disp: "パタゴニア", roman: "Patagonia" } }, wiki: wikiUrl("파타고니아_(기업)") },
-      node_climbing: { id: "node_climbing", origin_lang: "en", disambiguation: "암벽 등반 스포츠", aliases: ["암벽등반", "클라이밍"], labels: { ko: { disp: "클라이밍", roman: "Climbing" }, en: { disp: "Climbing" }, ja: { disp: "クライミング", roman: "Climbing" } }, wiki: wikiUrl("암벽등반") },
-      node_insubong: { id: "node_insubong", origin_lang: "ko", disambiguation: "북한산 화강암 암벽 봉우리", aliases: ["북한산 인수봉", "쉬나드 길"], labels: { ko: { disp: "인수봉", roman: "Insubong" }, en: { disp: "Insubong Peak" }, ja: { disp: "仁寿峰", roman: "Insubong" } }, wiki: wikiUrl("인수봉") }
+    const LEVEL_LABELS = {
+      1: "Lv.1 입문",
+      2: "Lv.2 연결자",
+      3: "Lv.3 환승역장",
+      4: "Lv.4 설계자"
     };
 
-    let defaultCkData = [
-      { id: "ck_001", hook: "인천·하와이 이민 성금이 만든 ‘인하대’ 이름의 유래", created_at: "2026-12-14", author: "역사큐레이터", a: "node_incheon", m: "node_inha", b: "node_hawaii", synapse_type: "명칭 유래", hint: "두 도시 글자를 합친 대학", story: "인천 이민자 성금으로 세워진 인하대는 인천과 하와이를 잇습니다.", ref: "인하대학교", reactions: { likes: 15, dislikes: 1, userVote: null }, comments: [{ author: "지식항해사", text: "출발점 퀴즈로 좋아요!", date: "2026-12-15" }], reward: { points: 10, ref_bonus: 10 } },
-      { id: "ck_002", hook: "포르투갈 이민자의 현악기가 하와이에서 우쿨렐레가 되기까지", created_at: "2026-12-15", author: "지식항해사", a: "node_hawaii", m: "node_ukulele", b: "node_portugal", synapse_type: "문화 전파", hint: "포르투갈 이민자의 현악기", story: "포르투갈 이민자들이 가져온 현악기가 하와이에서 우쿨렐레가 되었습니다.", ref: "우쿨렐레", reactions: { likes: 11, dislikes: 2, userVote: null }, comments: [], reward: { points: 30, ref_bonus: 10 } },
-      { id: "ck_003", hook: "동음이의어 ‘차’ 두 개념이 찻잎 운송 맥락에서 만나는 법", created_at: "2026-12-16", author: "시냅스헌터", a: "node_car", m: "node_tealeaf", b: "node_tea", synapse_type: "중의어 대비", hint: "동음이의어 '차' 두 개념의 접점", story: "한글로는 같지만 '차(자동차)'와 '차(음료)'는 다른 개념이며, 찻잎 운송이라는 맥락에서 만날 수 있습니다.", ref: "동음이의어", reactions: { likes: 18, dislikes: 1, userVote: null }, comments: [{ author: "나(탐험가)", text: "중의어 분리가 핵심이네요!", date: "2026-12-17" }], reward: { points: 10, ref_bonus: 10 } },
-      { id: "ck_004", hook: "번역이 어려운 한국의 ‘정’과 덴마크 ‘휘게’의 결 비교", created_at: "2026-12-17", author: "나(탐험가)", a: "node_jeong", m: "node_jeong_bridge", b: "node_hygge", synapse_type: "다국어·무번역 비교", hint: "영어에 1:1 번역이 없는 정서", story: "한국의 '정'은 영어에 딱 맞는 단어가 없어 로마자/설명 폴백을 쓰며, 덴마크 '휘게'와 정서적 결을 비교할 수 있습니다.", ref: "문화비교", reactions: { likes: 14, dislikes: 0, userVote: null }, comments: [], reward: { points: 30, ref_bonus: 10 } },
-      { id: "ck_005", hook: "포르투갈 선교사의 튀김 조리법이 일본 덴푸라가 된 사연", created_at: "2026-12-18", author: "역사큐레이터", a: "node_portugal", m: "node_tempura", b: "node_japan", synapse_type: "언어·음식 전파", hint: "선교사가 전한 튀김", story: "포르투갈 선교사의 조리법이 일본에서 덴푸라로 자리 잡았습니다.", ref: "덴푸라", reactions: { likes: 8, dislikes: 2, userVote: null }, comments: [], reward: { points: 30, ref_bonus: 10 } },
-      { id: "ck_006", hook: "에티오피아 커피가 하와이 코나 농장까지 이어진 여정", created_at: "2026-12-19", author: "지식항해사", a: "node_hawaii", m: "node_coffee", b: "node_ethiopia", synapse_type: "작물 전파", hint: "코나 커피와 기원지", story: "에티오피아에서 시작된 커피 문화가 세계를 거쳐 하와이 코나 농장까지 이어집니다.", ref: "커피", reactions: { likes: 7, dislikes: 1, userVote: null }, comments: [], reward: { points: 30, ref_bonus: 10 } },
-      { id: "ck_007", hook: "독일 소시지 문화가 자동차 로드트립과 함께 떠오르는 이유", created_at: "2026-12-20", author: "시냅스헌터", a: "node_germany", m: "node_sausage", b: "node_car", synapse_type: "생활사 연결", hint: "고속도로 휴게소와 이동수단", story: "독일의 소시지 문화는 자동차 여행·로드트립의 상징과 자주 함께 등장합니다.", ref: "소시지", reactions: { likes: 6, dislikes: 3, userVote: null }, comments: [], reward: { points: 30, ref_bonus: 0 } },
-      { id: "ck_008", hook: "음료로서의 ‘차’와 커피가 만든 세계 양대 카페인 축", created_at: "2026-12-21", author: "나(탐험가)", a: "node_tea", m: "node_coffee", b: "node_ethiopia", synapse_type: "기호음료 비교", hint: "차(음료)와 커피의 교차", story: "음료로서의 '차'는 커피와 함께 세계 양대 카페인 문화 축을 이룹니다.", ref: "기호음료", reactions: { likes: 5, dislikes: 4, userVote: null }, comments: [], reward: { points: 30, ref_bonus: 10 } },
-      { id: "ck_009", hook: "‘차(음료)’ 환승 허브로 다시 읽는 동아시아 항구 교류", created_at: "2026-12-22", author: "역사큐레이터", a: "node_japan", m: "node_tea", b: "node_incheon", synapse_type: "환승 허브 연결", hint: "차(음료) 노드를 통한 재연결", story: "동아시아 차(음료) 문화권의 접점을 통해 항구 도시 간 교류를 살핍니다.", ref: "차문화", reactions: { likes: 4, dislikes: 0, userVote: null }, comments: [], reward: { points: 50, ref_bonus: 10 } },
-      { id: "ck_010", hook: "따뜻한 차 한 잔이 완성하는 휘게의 아늑함", created_at: "2026-12-23", author: "지식항해사", a: "node_hygge", m: "node_tea", b: "node_germany", synapse_type: "일상 정서 연결", hint: "따뜻한 차 한 잔의 여유", story: "휘게의 아늑함은 따뜻한 차(음료)와 함께할 때 더욱 선명해집니다.", ref: "휘게", reactions: { likes: 10, dislikes: 1, userVote: null }, comments: [], reward: { points: 50, ref_bonus: 10 } },
-      { id: "ck_011", hook: "회사대표 이본 쉬나드가 인수봉에 암벽등반로를 개척했다.", created_at: "2026-12-24", author: "나(탐험가)", a: "node_patagonia", m: "node_climbing", b: "node_insubong", synapse_type: "브랜드·인물 인연", hint: "파타고니아 창립자와 북한산의 인연", story: "아웃도어 브랜드 파타고니아는 친환경 보호를 사업의 가치로 내세우지요. 사실 회사의 시작은 의류가 아니라 산악전문장비였구요. 산악인이자 창립자 이본 쉬나드는 1960년대 주한미군으로 근무할 때 인수봉 암벽을 오르내리며 쉬나드 A, B라는 암벽등반루트를 개척한 인연도 있지요.", ref: "이본 쉬나드·인수봉", reactions: { likes: 0, dislikes: 0, userVote: null }, comments: [], reward: { points: 30, ref_bonus: 10 } }
+    const CAPSULE_COLORS = [
+      { stroke: "rgba(96, 165, 250, 0.72)", fill: "rgba(96, 165, 250, 0.14)", label: "#93c5fd" },
+      { stroke: "rgba(52, 211, 153, 0.72)", fill: "rgba(52, 211, 153, 0.14)", label: "#6ee7b7" },
+      { stroke: "rgba(251, 191, 36, 0.72)", fill: "rgba(251, 191, 36, 0.13)", label: "#fde68a" },
+      { stroke: "rgba(192, 132, 252, 0.72)", fill: "rgba(192, 132, 252, 0.14)", label: "#e9d5ff" },
+      { stroke: "rgba(248, 113, 113, 0.72)", fill: "rgba(248, 113, 113, 0.13)", label: "#fecaca" }
     ];
 
-    let nodeRegistry = JSON.parse(JSON.stringify(defaultNodeRegistry));
-    let ckData = JSON.parse(JSON.stringify(defaultCkData));
-    let vaultIds = new Set(["ck_001", "ck_005"]);
-    let currentUser = null;
-    let rewardPolicy = "unconditional";
-    let currentLang = "ko";
-    let sortMode = "popular";
-    let domainSortMode = "count";
-    let filterNodeId = null;
-    let currentIdx = 0;
-    let introIdx = 2;
-    let hoveredCkIdx = null;
-    let users = { "나(탐험가)": 0, "지식항해사": 140, "시냅스헌터": 110, "역사큐레이터": 90 };
-    let quizFlipTimer = null;
-    let introFlipTimer = null;
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          nodeRegistry,
-          ckData,
-          vaultIds: Array.from(vaultIds),
-          currentUser,
-          rewardPolicy,
-          currentLang
-        }));
-      } catch (e) {}
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const s = JSON.parse(raw);
-        if (s.nodeRegistry) nodeRegistry = s.nodeRegistry;
-        if (Array.isArray(s.ckData) && s.ckData.length) ckData = s.ckData;
-        if (Array.isArray(s.vaultIds)) vaultIds = new Set(s.vaultIds);
-        if (s.currentUser) currentUser = s.currentUser;
-        if (s.rewardPolicy) rewardPolicy = s.rewardPolicy;
-        if (s.currentLang) currentLang = s.currentLang;
-      } catch (e) {}
-    }
-
-    function resetLocalData() {
-      if (!confirm("브라우저에 저장된 모든 변경(등록 CK, 댓글, 창고, 로그인)을 초기화할까요?")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      location.reload();
-    }
-
-    function getNodeDisp(nodeId, lang = currentLang) {
-      const n = nodeRegistry[nodeId];
-      if (!n) return nodeId;
-      if (n.labels[lang]?.disp) return n.labels[lang].disp;
-      if (n.labels[n.origin_lang]?.disp) return `${n.labels[n.origin_lang].disp} (${n.labels[n.origin_lang].roman || n.disambiguation})`;
-      return `${n.labels.ko?.disp || nodeId} · ${n.disambiguation}`;
-    }
-    function getNodeSense(nodeId) { return nodeRegistry[nodeId]?.disambiguation || ""; }
-
-    const routeMap = {
-      quiz: [{ label: "스토리뷰 →", target: "story" }],
-      story: [{ label: "← 퀴즈뷰", target: "quiz" }, { label: "지도뷰 →", target: "map" }, { label: "리스트뷰 →", target: "list" }],
-      map: [{ label: "← 스토리뷰", target: "story" }, { label: "전체 지도뷰 →", target: "global" }, { label: "역 목록 →", target: "domain" }],
-      global: [{ label: "← 지도뷰", target: "map" }, { label: "역 목록 →", target: "domain" }],
-      list: [{ label: "← 스토리뷰", target: "story" }, { label: "역 목록 →", target: "domain" }],
-      domain: [{ label: "리스트뷰 →", target: "list" }, { label: "지도뷰 →", target: "map" }],
-      guide: [{ label: "퀴즈뷰 →", target: "quiz" }, { label: "지도뷰 →", target: "map" }],
-      vault: [{ label: "← 리스트뷰", target: "list" }],
-      hof: [{ label: "← 스토리뷰", target: "story" }]
+    let nodeRegistry = {
+      node_inha: { origin_lang: "ko", disambiguation: "인천 소재 대학교", aliases: ["인하대학교"], labels: { ko: { disp: "인하대" }, en: { disp: "Inha Univ." }, ja: { disp: "仁荷大" } } },
+      node_incheon: { origin_lang: "ko", disambiguation: "대한민국 항구도시", aliases: [], labels: { ko: { disp: "인천" }, en: { disp: "Incheon" }, ja: { disp: "仁川" } } },
+      node_hawaii: { origin_lang: "ko", disambiguation: "미국 태평양 제도 주", aliases: [], labels: { ko: { disp: "하와이" }, en: { disp: "Hawaii" }, ja: { disp: "ハワイ" } } },
+      node_tea: { origin_lang: "ko", disambiguation: "마시는 잎차·음료", aliases: ["녹차", "홍차"], labels: { ko: { disp: "차" }, en: { disp: "Tea" }, ja: { disp: "茶" } } },
+      node_kyoto: { origin_lang: "ko", disambiguation: "일본 전통 문화 도시", aliases: [], labels: { ko: { disp: "교토" }, en: { disp: "Kyoto" }, ja: { disp: "京都" } } },
+      node_golf: { origin_lang: "ko", disambiguation: "구기 스포츠", aliases: [], labels: { ko: { disp: "골프" }, en: { disp: "Golf" }, ja: { disp: "ゴルフ" } } },
+      node_vw_golf: { origin_lang: "ko", disambiguation: "폭스바겐 해치백 자동차", aliases: ["골프 자동차"], labels: { ko: { disp: "폭스바겐 골프" }, en: { disp: "VW Golf" }, ja: { disp: "VWゴルフ" } } },
+      node_gulf_stream: { origin_lang: "ko", disambiguation: "대서양 난류", aliases: [], labels: { ko: { disp: "걸프스트림" }, en: { disp: "Gulf Stream" }, ja: { disp: "メキシコ湾流" } } },
+      node_silk_road: { origin_lang: "ko", disambiguation: "동서 교역로", aliases: [], labels: { ko: { disp: "실크로드" }, en: { disp: "Silk Road" }, ja: { disp: "シルクロード" } } },
+      node_dunhuang: { origin_lang: "ko", disambiguation: "사막 오아시스 관문", aliases: [], labels: { ko: { disp: "둔황" }, en: { disp: "Dunhuang" }, ja: { disp: "敦煌" } } },
+      node_coffee: { origin_lang: "ko", disambiguation: "원두 추출 음료", aliases: [], labels: { ko: { disp: "커피" }, en: { disp: "Coffee" }, ja: { disp: "コーヒー" } } },
+      node_ethiopia: { origin_lang: "ko", disambiguation: "커피 발상지 국가", aliases: [], labels: { ko: { disp: "에티오피아" }, en: { disp: "Ethiopia" }, ja: { disp: "エチオピア" } } },
+      node_vienna: { origin_lang: "ko", disambiguation: "카페 문화의 도시", aliases: [], labels: { ko: { disp: "빈" }, en: { disp: "Vienna" }, ja: { disp: "ウィーン" } } },
+      node_hangul: { origin_lang: "ko", disambiguation: "훈민정음 문자 체계", aliases: [], labels: { ko: { disp: "한글" }, en: { disp: "Hangul" }, ja: { disp: "ハングル" } } },
+      node_typographic: { origin_lang: "ko", disambiguation: "활자 인쇄 기술", aliases: [], labels: { ko: { disp: "금속활자" }, en: { disp: "Metal Type" }, ja: { disp: "金属活字" } } },
+      node_unicode: { origin_lang: "ko", disambiguation: "국제 문자 인코딩", aliases: [], labels: { ko: { disp: "유니코드" }, en: { disp: "Unicode" }, ja: { disp: "ユニコード" } } },
+      node_lighthouse: { origin_lang: "ko", disambiguation: "항해 유도 등대", aliases: [], labels: { ko: { disp: "등대" }, en: { disp: "Lighthouse" }, ja: { disp: "灯台" } } },
+      node_fresnel: { origin_lang: "ko", disambiguation: "계단식 집광 렌즈", aliases: [], labels: { ko: { disp: "프레넬 렌즈" }, en: { disp: "Fresnel Lens" }, ja: { disp: "フレネルレンズ" } } },
+      node_projector: { origin_lang: "ko", disambiguation: "영상 투사 장치", aliases: [], labels: { ko: { disp: "프로젝터" }, en: { disp: "Projector" }, ja: { disp: "プロジェクター" } } },
+      node_velcro: { origin_lang: "ko", disambiguation: "찍찍이 패스너", aliases: [], labels: { ko: { disp: "벨크로" }, en: { disp: "Velcro" }, ja: { disp: "ベルクロ" } } },
+      node_burdock: { origin_lang: "ko", disambiguation: "갈고리 씨앗 식물", aliases: [], labels: { ko: { disp: "우엉 씨앗" }, en: { disp: "Burdock Seed" }, ja: { disp: "ゴボウの種" } } },
+      node_spacesuit: { origin_lang: "ko", disambiguation: "우주 비행 복장", aliases: [], labels: { ko: { disp: "우주복" }, en: { disp: "Spacesuit" }, ja: { disp: "宇宙服" } } },
+      node_compass: { origin_lang: "ko", disambiguation: "방위 측정 기구", aliases: [], labels: { ko: { disp: "나침반" }, en: { disp: "Compass" }, ja: { disp: "コンパス" } } },
+      node_lodestone: { origin_lang: "ko", disambiguation: "천연 자철석", aliases: [], labels: { ko: { disp: "자철석" }, en: { disp: "Lodestone" }, ja: { disp: "磁鉄鉱" } } },
+      node_gps: { origin_lang: "ko", disambiguation: "위성 항법 시스템", aliases: [], labels: { ko: { disp: "GPS" }, en: { disp: "GPS" }, ja: { disp: "GPS" } } },
+      node_vaccine: { origin_lang: "ko", disambiguation: "면역 예방 접종", aliases: [], labels: { ko: { disp: "백신" }, en: { disp: "Vaccine" }, ja: { disp: "ワクチン" } } },
+      node_cowpox: { origin_lang: "ko", disambiguation: "우두 바이러스", aliases: [], labels: { ko: { disp: "우두" }, en: { disp: "Cowpox" }, ja: { disp: "牛痘" } } },
+      node_herd_immunity: { origin_lang: "ko", disambiguation: "집단 방어 원리", aliases: [], labels: { ko: { disp: "집단면역" }, en: { disp: "Herd Immunity" }, ja: { disp: "集団免疫" } } },
+      node_paper: { origin_lang: "ko", disambiguation: "기록용 종이", aliases: [], labels: { ko: { disp: "종이" }, en: { disp: "Paper" }, ja: { disp: "紙" } } },
+      node_wasp_nest: { origin_lang: "ko", disambiguation: "말벌 섬유 집", aliases: [], labels: { ko: { disp: "말벌집" }, en: { disp: "Wasp Nest" }, ja: { disp: "スズメバチの巣" } } },
+      node_origami: { origin_lang: "ko", disambiguation: "종이접기 예술", aliases: [], labels: { ko: { disp: "오리가미" }, en: { disp: "Origami" }, ja: { disp: "折り紙" } } }
     };
 
-    function toast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg; el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2600);
-    }
-    function netScore(c) { return c.reactions.likes - c.reactions.dislikes; }
-    function isVerified(c) { return rewardPolicy === "unconditional" || netScore(c) > 3; }
-    function cardPoints(c) { return isVerified(c) ? (c.reward.points + c.reward.ref_bonus) : 0; }
-    function cardsForNode(id) { return ckData.map((c,i)=>({c,i})).filter(x=>x.c.a===id||x.c.m===id||x.c.b===id).map(x=>x.i); }
-
-    function recalculateUsers() {
-      const myName = currentUser?.nick || "나(탐험가)";
-      users = { "나(탐험가)": 0, "지식항해사": 140, "시냅스헌터": 110, "역사큐레이터": 90 };
-      if (!users[myName]) users[myName] = 0;
-      ckData.forEach(c => {
-        if (c.author === myName || c.author === "나(탐험가)") {
-          users[myName] += cardPoints(c);
-        }
-      });
-      document.getElementById("myScore").textContent = users[myName];
-    }
-
-    function setLang(lang) { currentLang = lang; saveState(); renderIntro(); refreshActive(); }
-    function openAuthModal() { document.getElementById("authModal").classList.add("open"); }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-    function loginWithEmail() {
-      const email = document.getElementById("authEmail").value.trim();
-      if (!email) return alert("이메일을 입력하세요.");
-      const nick = document.getElementById("authNick").value.trim() || "나(탐험가)";
-      currentUser = { email, nick };
-      document.getElementById("authBtn").textContent = `✉️ ${nick}`;
-      document.getElementById("sessionUserLabel").textContent = `${nick} (${email})`;
-      recalculateUsers();
-      saveState();
-      closeModal("authModal");
-      toast(`환영합니다, ${nick}님!`);
-    }
-
-    // Intro as Today's 3D Flip Quiz Card
-    function renderIntro() {
-      if (introFlipTimer) { clearTimeout(introFlipTimer); introFlipTimer = null; }
-      const card = document.getElementById("introFlipCard");
-      if (card) card.classList.remove("flipped");
-      const c = ckData[introIdx] || ckData[0];
-      if (!c) return;
-      document.getElementById("introA").textContent = getNodeDisp(c.a);
-      document.getElementById("introB").textContent = getNodeDisp(c.b);
-      document.getElementById("introBlank").textContent = "?";
-      const hintEl = document.getElementById("introHint");
-      hintEl.textContent = `💡 힌트: ${c.hint}`;
-      hintEl.classList.remove("show");
-      const btn = document.getElementById("btnIntroHint");
-      if (btn) btn.textContent = "💡 힌트 보기";
-      document.getElementById("introBackAnswer").textContent = `${getNodeDisp(c.a)} — ★ ${getNodeDisp(c.m)} — ${getNodeDisp(c.b)}`;
-      document.getElementById("introBackHook").textContent = c.hook || c.hint;
-    }
-    function toggleIntroHint() {
-      const hintEl = document.getElementById("introHint");
-      const btn = document.getElementById("btnIntroHint");
-      const shown = hintEl.classList.toggle("show");
-      if (btn) btn.textContent = shown ? "🙈 힌트 숨기기" : "💡 힌트 보기";
-    }
-    function flipIntroToStory() {
-      const card = document.getElementById("introFlipCard");
-      currentIdx = introIdx;
-      if (!card || card.classList.contains("flipped")) { closeIntro("story"); return; }
-      card.classList.add("flipped");
-      introFlipTimer = setTimeout(() => {
-        card.classList.remove("flipped");
-        closeIntro("story");
-      }, 620);
-    }
-    function openIntro() { renderIntro(); document.getElementById("introOverlay").classList.remove("hidden"); }
-    function closeIntro(v) { document.getElementById("introOverlay").classList.add("hidden"); switchView(v); }
-
-    function switchView(view) {
-      document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
-      document.getElementById(`view-${view}`).classList.add("active");
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
-      document.getElementById("routeLinks").innerHTML = `<span class="route-label">이동:</span>` + (routeMap[view] || []).map(l => `<button class="btn-secondary" onclick="switchView('${l.target}')">${l.label}</button>`).join("");
-      if (view === "quiz") renderQuiz();
-      if (view === "story") renderStory();
-      if (view === "map") { if (!preserveExpandedOnNextMap) { expandedSet = new Set([currentIdx]); } preserveExpandedOnNextMap = false; buildSingleMap(); resizeCanvas(singleCanvas, tickSingle); }
-      if (view === "global") { buildGlobalMap(); resizeCanvas(globalCanvas, tickGlobal); }
-      if (view === "list") renderList();
-      if (view === "domain") renderDomainList();
-      if (view === "vault") renderVault();
-      if (view === "hof") renderHof();
-    }
-    function prevCard() { if (!ckData.length) return; currentIdx = (currentIdx - 1 + ckData.length) % ckData.length; refreshActive(); }
-    function nextCard() { if (!ckData.length) return; currentIdx = (currentIdx + 1) % ckData.length; refreshActive(); }
-    function refreshActive() {
-      const v = document.querySelector(".view-section.active")?.id?.replace("view-", "");
-      if (v === "quiz") renderQuiz();
-      if (v === "story") renderStory();
-      if (v === "list") renderList();
-      if (v === "domain") renderDomainList();
-      if (v === "vault") renderVault();
-      if (v === "hof") renderHof();
-    }
-
-    function renderQuiz() {
-      if (quizFlipTimer) { clearTimeout(quizFlipTimer); quizFlipTimer = null; }
-      const card = document.getElementById("quizFlipCard");
-      if (card) card.classList.remove("flipped");
-      const c = ckData[currentIdx];
-      if (!c) { document.getElementById("quizCounter").textContent = "0 / 0"; return; }
-      document.getElementById("quizCounter").textContent = `${currentIdx + 1} / ${ckData.length}`;
-      document.getElementById("quizA").textContent = getNodeDisp(c.a);
-      document.getElementById("quizB").textContent = getNodeDisp(c.b);
-      document.getElementById("quizBlank").textContent = "?";
-      const hintEl = document.getElementById("quizHint");
-      hintEl.textContent = `💡 힌트: ${c.hint}`;
-      hintEl.classList.remove("show");
-      const hintBtn = document.getElementById("btnShowHint");
-      if (hintBtn) hintBtn.textContent = "💡 힌트 보기";
-      document.getElementById("quizBackAnswer").textContent = `${getNodeDisp(c.a)} — ★ ${getNodeDisp(c.m)} — ${getNodeDisp(c.b)}`;
-      document.getElementById("quizBackHook").textContent = c.hook || c.hint;
-    }
-    function toggleQuizHint() {
-      const hintEl = document.getElementById("quizHint");
-      const hintBtn = document.getElementById("btnShowHint");
-      const isShown = hintEl.classList.toggle("show");
-      if (hintBtn) hintBtn.textContent = isShown ? "🙈 힌트 숨기기" : "💡 힌트 보기";
-    }
-    function flipQuizToStory() {
-      const card = document.getElementById("quizFlipCard");
-      if (!card) { switchView("story"); return; }
-      if (card.classList.contains("flipped")) { switchView("story"); return; }
-      card.classList.add("flipped");
-      if (quizFlipTimer) clearTimeout(quizFlipTimer);
-      quizFlipTimer = setTimeout(() => {
-        card.classList.remove("flipped");
-        switchView("story");
-      }, 620);
-    }
-
-    function renderStory() {
-      const c = ckData[currentIdx];
-      if (!c) return;
-      document.getElementById("storyType").textContent = `분류·분야: ${c.synapse_type}`;
-      document.getElementById("storyVerified").textContent = isVerified(c) ? "✓ 보상 확정" : "⏳ 검증 대기";
-      document.getElementById("storyReward").textContent = `+${cardPoints(c)} pt`;
-      document.getElementById("storyTriad").innerHTML = `
-        <span class="chip">${getNodeDisp(c.a)}<a class="wiki-link" href="${nodeRegistry[c.a]?.wiki || '#'}" target="_blank">[W]</a></span>
-        <span>—</span>
-        <span class="chip bridge">★ ${getNodeDisp(c.m)}<a class="wiki-link" href="${nodeRegistry[c.m]?.wiki || '#'}" target="_blank">[W]</a></span>
-        <span>—</span>
-        <span class="chip">${getNodeDisp(c.b)}<a class="wiki-link" href="${nodeRegistry[c.b]?.wiki || '#'}" target="_blank">[W]</a></span>
-      `;
-      const hookText = c.hook || `${getNodeDisp(c.a)}와 ${getNodeDisp(c.b)}를 잇는 ${getNodeDisp(c.m)}`;
-      document.getElementById("storyHook").textContent = `⚡ ${hookText}`;
-      document.getElementById("storyText").textContent = c.story;
-      document.getElementById("knowledgeMeta").innerHTML =
-        `<strong>📚 분야·결</strong> · <strong>${c.synapse_type}</strong> · 출처: <span style="color:var(--green)">${c.ref}</span> · 작성자: ${c.author} (${c.created_at})` +
-        `<details style="margin-top:6px;"><summary style="cursor:pointer; color:var(--muted);">역별 사전 뜻풀이 보기</summary>` +
-        `<div style="margin-top:6px;"><strong>${getNodeDisp(c.a)}</strong>(${getNodeSense(c.a)}) / <strong>${getNodeDisp(c.m)}</strong>(${getNodeSense(c.m)}) / <strong>${getNodeDisp(c.b)}</strong>(${getNodeSense(c.b)})</div></details>`;
-      document.getElementById("likeCount").textContent = c.reactions.likes;
-      document.getElementById("dislikeCount").textContent = c.reactions.dislikes;
-      document.getElementById("btnVault").textContent = vaultIds.has(c.id) ? "✅ 창고에 보관됨" : "🗄️ 창고에 담기";
-      document.getElementById("commentCount").textContent = c.comments.length;
-      document.getElementById("commentList").innerHTML = c.comments.length
-        ? c.comments.map(cm => `<div class="comment-item"><div class="comment-meta">${cm.author} · ${cm.date}</div><div>${cm.text}</div></div>`).join("")
-        : `<div style="color:var(--muted); font-size:0.84rem;">첫 댓글을 남겨보세요.</div>`;
-
-      const editBtn = document.getElementById("storyEditBtn");
-      const delBtn = document.getElementById("storyDeleteBtn");
-      if (editBtn) editBtn.onclick = () => startEditCk(c.id);
-      if (delBtn) delBtn.onclick = () => deleteCk(c.id);
-    }
-
-    function voteCard(idx, type) {
-      const r = ckData[idx].reactions;
-      if (type === "like") {
-        if (r.userVote === "like") { r.likes--; r.userVote = null; }
-        else { if (r.userVote === "dislike") r.dislikes--; r.likes++; r.userVote = "like"; }
-      } else {
-        if (r.userVote === "dislike") { r.dislikes--; r.userVote = null; }
-        else { if (r.userVote === "like") r.likes--; r.dislikes++; r.userVote = "dislike"; }
+    let ckData = [
+      {
+        id: "ck_001",
+        a: "node_incheon", m: "node_inha", b: "node_hawaii",
+        hook: "하와이 이주 동포의 성금으로 세워진 대학",
+        hint: "사탕수수 농장",
+        story: "인천을 떠나 하와이로 이주한 동포들이 모은 성금이 인하대학교 설립의 밑거름이 되었습니다.",
+        author_id: "usr_demo_1", author: "선로지기", author_level: 3, likes: 4, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_002",
+        a: "node_incheon", m: "node_tea", b: "node_kyoto",
+        hook: "항구와 다도 문화가 만나는 접점",
+        hint: "잎차",
+        story: "무역과 교류의 역사 속에서 차(茶) 문화는 지역 간 감각을 잇는 환승역 역할을 합니다.",
+        author_id: "usr_demo_2", author: "역무원", author_level: 2, likes: 2, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_003",
+        a: "node_gulf_stream", m: "node_vw_golf", b: "node_golf",
+        hook: "폭스바겐 골프 자동차와 스포츠 골프는 관련 없다",
+        hint: "독일어 Golfstrom",
+        story: "폭스바겐 골프는 멕시코만 난류(걸프스트림)에서 이름을 빌렸을 뿐 스포츠 골프와는 무관합니다.",
+        author_id: "usr_demo_1", author: "선로지기", author_level: 3, likes: 7, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_004",
+        a: "node_silk_road", m: "node_dunhuang", b: "node_tea",
+        hook: "사막 오아시스에서 교차한 차 무역의 기억",
+        hint: "막고굴과 대상",
+        story: "둔황은 동서 교역의 관문으로, 차와 비단·불교 문화가 함께 이동하던 환승역이었습니다.",
+        author_id: "usr_demo_2", author: "역무원", author_level: 2, likes: 5, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_005",
+        a: "node_ethiopia", m: "node_coffee", b: "node_vienna",
+        hook: "고원 원두가 유럽의 사유 공간으로 이어진 노선",
+        hint: "카페 문화",
+        story: "에티오피아에서 출발한 커피는 교역로를 거쳐 빈의 카페 문화 속에서 철학·예술 담론을 품었습니다.",
+        author_id: "usr_demo_1", author: "선로지기", author_level: 3, likes: 6, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_006",
+        a: "node_hangul", m: "node_typographic", b: "node_unicode",
+        hook: "조합 원리를 지닌 문자가 디지털 표준에 닿기까지",
+        hint: "초성·중성·종성",
+        story: "문자 설계의 과학성과 인쇄 기술의 축적은 유니코드 시대의 다국어 표현 체계로 확장되었습니다.",
+        author_id: "usr_demo_3", author: "설계자K", author_level: 4, likes: 8, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_007",
+        a: "node_lighthouse", m: "node_fresnel", b: "node_projector",
+        hook: "바다의 빛을 모으던 렌즈가 거실의 스크린으로",
+        hint: "계단식 집광",
+        story: "등대 광량을 극대화하기 위해 고안된 프레넬 렌즈는 얇고 가벼운 광학계로 초단초점 프로젝터에도 쓰입니다.",
+        author_id: "usr_demo_2", author: "역무원", author_level: 2, likes: 3, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_008",
+        a: "node_burdock", m: "node_velcro", b: "node_spacesuit",
+        hook: "산책길 씨앗의 갈고리가 무중력 장비를 잠그다",
+        hint: "생체모방공학",
+        story: "개옷에 달라붙던 우엉 씨앗의 미세 갈고리 구조에서 착안한 벨크로는 우주복 체결의 핵심이 되었습니다.",
+        author_id: "usr_demo_1", author: "선로지기", author_level: 3, likes: 9, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_009",
+        a: "node_lodestone", m: "node_compass", b: "node_gps",
+        hook: "자석 바늘의 방향 감각이 위성 좌표계로 진화",
+        hint: "항법의 역사",
+        story: "천연 자철석과 나침반이 열었던 대항해의 길은 오늘날 인공위성 기반 GPS 항법으로 이어집니다.",
+        author_id: "usr_demo_3", author: "설계자K", author_level: 4, likes: 5, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_010",
+        a: "node_cowpox", m: "node_vaccine", b: "node_herd_immunity",
+        hook: "작은 면역 실험이 사회 전체의 방패가 되다",
+        hint: "예방의학",
+        story: "우두 접종에서 출발한 백신 개념은 개인의 항체를 넘어 공동체 차원의 집단면역으로 확장되었습니다.",
+        author_id: "usr_demo_2", author: "역무원", author_level: 2, likes: 4, dislikes: 0, comments: []
       }
-      recalculateUsers(); saveState(); renderStory(); renderList();
-    }
+    ];
 
-    function toggleVault(idx) {
-      const id = ckData[idx].id;
-      if (vaultIds.has(id)) { vaultIds.delete(id); toast("창고에서 제거했습니다."); }
-      else { vaultIds.add(id); toast("🗄️ 내 창고에 담았습니다!"); }
-      document.getElementById("vaultCount").textContent = vaultIds.size;
-      saveState(); renderStory(); renderList();
-    }
+    let profiles = {};
+    let currentUserId = null;
+    let currentLang = "ko";
+    let currentIdx = 0;
+    let rewardPolicy = "unconditional";
+    let listSort = "popular";
+    let domainSort = "count";
+    let domainFilter = null;
+    let authorFilter = null;
+    let vaultIds = new Set();
+    let editingCkId = null;
 
-    function addComment() {
-      const author = (document.getElementById("commentAuthor").value || currentUser?.nick || "탐험가").trim();
-      const text = document.getElementById("commentInput").value.trim();
-      if (!text) return;
-      ckData[currentIdx].comments.push({ author, text, date: new Date().toISOString().slice(0,10) });
-      document.getElementById("commentInput").value = "";
-      saveState(); renderStory(); toast("💬 댓글이 등록되었습니다.");
-    }
+    // Global Map state (positions, pins, capsule toggle)
+    let showCapsules = true;
+    let nodePositions = {}; // id -> { x, y, pinned }
+    let dragState = { active: false, nodeId: null, moved: false, startX: 0, startY: 0 };
 
-    function setSort(mode) {
-      sortMode = mode;
-      document.getElementById("sortPop").classList.toggle("active-mode", mode === "popular");
-      document.getElementById("sortDate").classList.toggle("active-mode", mode === "date");
-      renderList();
-    }
-    function clearNodeFilter() { filterNodeId = null; renderList(); }
 
-    function renderList() {
-      const badge = document.getElementById("listFilterBadge");
-      const clearBtn = document.getElementById("clearFilterBtn");
-      if (filterNodeId) {
-        badge.style.display = "inline-block";
-        clearBtn.style.display = "inline-block";
-        badge.textContent = `역 필터: ${getNodeDisp(filterNodeId)} (${getNodeSense(filterNodeId)})`;
-      } else {
-        badge.style.display = "none";
-        clearBtn.style.display = "none";
-      }
+    function renderBrandLogos() {
+      const ids = ["headerLogoCanvas", "splashLogoCanvas", "guideLogoCanvas"];
+      for (const id of ids) {
+        const c = document.getElementById(id);
+        if (!c) continue;
+        const ctx = c.getContext("2d");
+        const w = c.width, h = c.height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = "#93c5fd";
+        ctx.lineWidth = Math.max(3, w * 0.07);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(w * 0.18, h * 0.5);
+        ctx.lineTo(w * 0.82, h * 0.5);
+        ctx.stroke();
 
-      const items = ckData
-        .map((c, idx) => ({ c, idx }))
-        .filter(({ c }) => !filterNodeId || c.a === filterNodeId || c.m === filterNodeId || c.b === filterNodeId)
-        .sort((a, b) => sortMode === "popular" ? netScore(b.c) - netScore(a.c) : b.c.created_at.localeCompare(a.c.created_at));
+        ctx.fillStyle = "#60a5fa";
+        ctx.beginPath(); ctx.arc(w * 0.22, h * 0.5, w * 0.11, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(w * 0.78, h * 0.5, w * 0.11, 0, Math.PI * 2); ctx.fill();
 
-      document.getElementById("ckList").innerHTML = items.map(({ c, idx }) => `
-        <div class="ck-item" onclick="currentIdx=${idx}; switchView('story');" style="cursor:pointer;">
-          <div class="ck-row-main">
-            <span class="badge badge-type" style="flex-shrink:0;">${c.synapse_type}</span>
-            <span class="ck-item-title">${getNodeDisp(c.a)} — ★ ${getNodeDisp(c.m)} — ${getNodeDisp(c.b)}</span>
-            <span class="ck-item-hook">⚡ ${c.hook || c.hint}</span>
-          </div>
-          <div class="ck-item-foot" onclick="event.stopPropagation();">
-            <button class="btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="voteCard(${idx},'like')">👍 ${c.reactions.likes}</button>
-            <button class="btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="toggleVault(${idx})">${vaultIds.has(c.id) ? "✅" : "🗄️"}</button>
-            <button class="btn-primary" style="padding:4px 9px; font-size:0.75rem;" onclick="currentIdx=${idx}; switchView('story');">열기</button>
-          </div>
-        </div>
-      `).join("");
-    }
+        ctx.fillStyle = "#34d399";
+        ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, w * 0.16, 0, Math.PI * 2); ctx.fill();
 
-    function setDomainSort(mode) {
-      domainSortMode = mode;
-      document.getElementById("domainSortCount").classList.toggle("active-mode", mode === "count");
-      document.getElementById("domainSortName").classList.toggle("active-mode", mode === "name");
-      renderDomainList();
-    }
-    function openDomainInList(nodeId) { filterNodeId = nodeId; switchView("list"); toast(`${getNodeDisp(nodeId)} 연결 CK 리스트로 이동`); }
-    let preserveExpandedOnNextMap = false;
-    function openDomainInMap(nodeId) {
-      const idxs = cardsForNode(nodeId);
-      if (!idxs.length) return;
-      currentIdx = idxs[0]; expandedSet = new Set(idxs); preserveExpandedOnNextMap = true; switchView("map");
-      toast(`${getNodeDisp(nodeId)} 연결 지도뷰로 이동`);
-    }
-    function renderDomainList() {
-      const rows = Object.values(nodeRegistry)
-        .map(n => ({ n, count: cardsForNode(n.id).length }))
-        .filter(x => x.count > 0)
-        .sort((a, b) => domainSortMode === "count"
-          ? b.count - a.count || getNodeDisp(a.n.id).localeCompare(getNodeDisp(b.n.id), "ko")
-          : getNodeDisp(a.n.id).localeCompare(getNodeDisp(b.n.id), "ko"));
-
-      document.getElementById("domainBody").innerHTML = rows.map(({ n, count }) => `
-        <tr>
-          <td><strong>${getNodeDisp(n.id)}</strong> <a class="wiki-link" href="${n.wiki}" target="_blank">[W]</a></td>
-          <td style="color:var(--muted); font-size:0.82rem;">${n.disambiguation}</td>
-          <td><span class="badge badge-count">CK ${count}개</span></td>
-          <td>
-            <div class="domain-actions">
-              <button class="btn-secondary" onclick="openDomainInList('${n.id}')">📋 CK 리스트뷰</button>
-              <button class="btn-primary" onclick="openDomainInMap('${n.id}')">🗺️ 지도뷰</button>
-            </div>
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    function renderVault() {
-      const items = ckData.map((c, idx) => ({ c, idx })).filter(x => vaultIds.has(x.c.id));
-      document.getElementById("vaultList").innerHTML = items.length ? items.map(({ c, idx }) => `
-        <div class="ck-item">
-          <div class="ck-row-main">
-            <span class="ck-item-title">${getNodeDisp(c.a)} — ★ ${getNodeDisp(c.m)} — ${getNodeDisp(c.b)}</span>
-            <span class="ck-item-hook">⚡ ${c.hook || c.hint}</span>
-          </div>
-          <div class="ck-item-foot">
-            <button class="btn-secondary" onclick="toggleVault(${idx})">삭제</button>
-            <button class="btn-primary" onclick="currentIdx=${idx}; switchView('story');">스토리뷰</button>
-          </div>
-        </div>
-      `).join("") : `<p style="color:var(--muted);">창고가 비어 있습니다.</p>`;
-    }
-
-    function toggleRewardPolicy() {
-      rewardPolicy = rewardPolicy === "unconditional" ? "verified" : "unconditional";
-      document.getElementById("policyToggle").textContent = rewardPolicy === "unconditional" ? "초기: 무조건 지급" : "검증: (좋아요-별로)>3";
-      recalculateUsers(); saveState(); renderHof(); renderStory();
-    }
-    function renderHof() {
-      document.getElementById("hofBody").innerHTML = Object.entries(users)
-        .sort((a, b) => b[1] - a[1])
-        .map(([name, pt], i) =>
-          `<tr><td>${i + 1}</td><td>${name}</td><td>${ckData.filter(c => c.author === name).length}</td><td><strong>${pt} pt</strong></td></tr>`
-        ).join("");
-    }
-
-    let pickedNodes = { A: null, M: null, B: null };
-    function openAddModal() {
-      cancelEditCk();
-      updateCounters();
-      document.getElementById("addModal").classList.add("open");
-    }
-    function searchNodes(query) {
-      const q = query.trim().toLowerCase();
-      if (!q) return [];
-      return Object.values(nodeRegistry).filter(n =>
-        n.labels.ko.disp.toLowerCase().includes(q) ||
-        (n.labels.en?.disp || "").toLowerCase().includes(q) ||
-        n.aliases.some(a => a.toLowerCase().includes(q))
-      );
-    }
-    function renderCandidates(slot) {
-      const q = document.getElementById(`in${slot}`).value;
-      const matches = searchNodes(q);
-      const box = document.getElementById(`cand${slot}`);
-      if (!q.trim()) { box.innerHTML = ""; return; }
-      if (matches.length === 0) {
-        box.innerHTML = `<button class="candidate-btn selected" onclick="pickNewNode('${slot}','${q.trim().replace(/'/g,"\\'")}')">+ 새 노드 생성: "${q.trim()}"</button>`;
-        return;
-      }
-      box.innerHTML = matches.map(n =>
-        `<button class="candidate-btn ${pickedNodes[slot]===n.id?'selected':''}" onclick="pickExistingNode('${slot}','${n.id}')">${n.labels.ko.disp} — <span style="color:var(--accent)">${n.disambiguation}</span></button>`
-      ).join("");
-    }
-    function pickExistingNode(slot, id) { pickedNodes[slot] = id; renderCandidates(slot); toast(`${slot} 노드로 '${getNodeDisp(id)}' 선택`); }
-    function pickNewNode(slot, label) {
-      const id = `node_custom_${Date.now()}_${slot}`;
-      nodeRegistry[id] = { id, origin_lang: "ko", disambiguation: "사용자 추가 개념", aliases: [label], labels: { ko: { disp: label } }, wiki: wikiUrl(label) };
-      pickedNodes[slot] = id; renderCandidates(slot);
-    }
-    function updateCounters() {
-      const hEl = document.getElementById("inHook");
-      const hCnt = document.getElementById("hookCounter");
-      if (hEl && hCnt) {
-        const len = hEl.value.length;
-        hCnt.textContent = `${len} / 35자 권장`;
-        hCnt.className = "char-counter " + (len === 0 ? "" : (len <= 35 ? "ok" : "warn"));
-      }
-      const sEl = document.getElementById("inStory");
-      const sCnt = document.getElementById("storyCounter");
-      if (sEl && sCnt) {
-        const len = sEl.value.length;
-        sCnt.textContent = `${len} / 160자 권장 (최대 280자)`;
-        sCnt.className = "char-counter " + (len === 0 ? "" : (len <= 160 ? "ok" : (len <= 280 ? "warn" : "over")));
+        ctx.fillStyle = "#081124";
+        ctx.font = `800 ${Math.round(w * 0.18)}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("★", w * 0.5, h * 0.52);
       }
     }
-    function submitCard() {
-      const a = pickedNodes.A || searchNodes(document.getElementById("inA").value)[0]?.id;
-      const m = pickedNodes.M || searchNodes(document.getElementById("inM").value)[0]?.id;
-      const b = pickedNodes.B || searchNodes(document.getElementById("inB").value)[0]?.id;
-      const story = document.getElementById("inStory").value.trim();
-      if (!a || !m || !b || !story) return alert("A, M, B 노드와 스토리를 입력하세요.");
 
-      const hookInput = document.getElementById("inHook").value.trim();
-      const typeInput = document.getElementById("inType").value.trim() || "자유 연결";
-      const hintInput = document.getElementById("inHint").value.trim() || "직접 등록한 연결";
-      const hook = hookInput || `${getNodeDisp(a)}와 ${getNodeDisp(b)}를 잇는 ${getNodeDisp(m)}`;
-
-      if (editingCkId) {
-        const idx = ckData.findIndex(item => item.id === editingCkId);
-        if (idx !== -1) {
-          ckData[idx] = {
-            ...ckData[idx],
-            a, m, b,
-            hook,
-            synapse_type: typeInput,
-            hint: hintInput,
-            story
-          };
-          currentIdx = idx;
-        }
-        buildSingleMap();
-        buildGlobalMap();
-        saveState();
-        recalculateUsers();
-        cancelEditCk();
-        closeModal("addModal");
-        switchView("story");
-        toast("✅ CK가 수정되었습니다.");
-        return;
-      }
-
-      ckData.push({
-        id: `ck_${String(ckData.length + 1).padStart(3, "0")}`,
-        created_at: new Date().toISOString().slice(0, 10),
-        author: currentUser?.nick || "나(탐험가)",
-        a, m, b,
-        hook,
-        synapse_type: typeInput,
-        hint: hintInput,
-        story,
-        ref: "사용자 등록",
-        reactions: { likes: 0, dislikes: 0, userVote: null },
-        comments: [],
-        reward: { points: 30, ref_bonus: 0 }
-      });
-      currentIdx = ckData.length - 1;
-      expandedSet = new Set([currentIdx]);
-      buildSingleMap();
-      buildGlobalMap();
-      recalculateUsers();
-      saveState();
-      closeModal("addModal");
-      switchView("story");
-      toast("⚡ 새 CK가 등록·지도에 동기화되었습니다!");
+    function dismissSplash() {
+      const s = document.getElementById("splashScreen");
+      if (s) s.classList.add("hide");
     }
 
-    const singleCanvas = document.getElementById("singleCanvas"), sCtx = singleCanvas.getContext("2d");
-    const globalCanvas = document.getElementById("globalCanvas"), gCtx = globalCanvas.getContext("2d");
-    let expandedSet = new Set([2]), sNodes = [], sEdges = [], gNodes = [], gEdges = [], loopId = null;
-    let capsuleTracks = [];
-    let dragState = { canvas: null, node: null, startX: 0, startY: 0, moved: false };
+    function normalizeEmail(email) { return (email || "").trim().toLowerCase(); }
+    function isValidEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
+    function generateUserId(email) {
+      let hash = 0;
+      for (let i = 0; i < email.length; i++) hash = (hash * 31 + email.charCodeAt(i)) >>> 0;
+      return "usr_" + hash.toString(16);
+    }
+    function getLevelLabel(lv) { return LEVEL_LABELS[Number(lv) || 1] || `Lv.${lv}`; }
+    function getCurrentUser() { return currentUserId && profiles[currentUserId] ? profiles[currentUserId] : null; }
 
-    function releasePins(nodes) { nodes.forEach(n => { n.pinned = false; }); toast("📌 노드 핀 고정을 해제했습니다."); }
-    function resetSingleMap() { expandedSet = new Set([currentIdx]); buildSingleMap(); }
-    function buildSingleMap() {
-      const idxs = Array.from(expandedSet).filter(i => ckData[i]), map = new Map(), edges = [];
-      idxs.forEach(idx => {
-        const c = ckData[idx], col = lineColors[idx % lineColors.length];
-        [c.a, c.m, c.b].forEach((id, k) => {
-          if (!map.has(id)) {
-            const all = cardsForNode(id);
-            map.set(id, { id, isTransfer: all.length>=2, hidden: all.filter(i=>!idxs.includes(i)).length, x: 180+k*150+(Math.random()-0.5)*40, y: 230+(Math.random()-0.5)*90, vx:0, vy:0, pinned:false, col });
-          } else map.get(id).hidden = cardsForNode(id).filter(i=>!idxs.includes(i)).length;
-        });
-        edges.push({ a: c.a, b: c.m, idx, col }); edges.push({ a: c.m, b: c.b, idx, col });
-      });
-      sNodes = Array.from(map.values()); sEdges = edges;
+    function loadProfiles() {
+      try {
+        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        profiles = parsed.profiles || {};
+        currentUserId = parsed.currentUserId && profiles[parsed.currentUserId] ? parsed.currentUserId : null;
+      } catch (e) { console.warn("프로필 로드 실패:", e); }
     }
-    function buildGlobalMap() {
-      const map = new Map(), edges = [];
-      ckData.forEach((c, idx) => {
-        const col = lineColors[idx % lineColors.length];
-        [c.a, c.m, c.b].forEach(id => {
-          if (!map.has(id)) map.set(id, { id, count: cardsForNode(id).length, x: 120+Math.random()*460, y: 100+Math.random()*300, vx:0, vy:0, pinned:false, col });
-        });
-        edges.push({ a: c.a, b: c.m, idx, col }); edges.push({ a: c.m, b: c.b, idx, col });
-      });
-      gNodes = Array.from(map.values()); gEdges = edges;
-    }
-    function resizeCanvas(cvs, fn) {
-      const r = cvs.parentElement.getBoundingClientRect();
-      cvs.width = r.width||700; cvs.height = r.height||500;
-      if (loopId) cancelAnimationFrame(loopId); fn();
-    }
-    function stepForce(nodes, edges, w, h, ideal) {
-      for (let i=0;i<nodes.length;i++) for (let j=i+1;j<nodes.length;j++) {
-        const a=nodes[i], b=nodes[j], dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||1, f=3200/(d*d);
-        if (!a.pinned) { a.vx-=(dx/d)*f; a.vy-=(dy/d)*f; }
-        if (!b.pinned) { b.vx+=(dx/d)*f; b.vy+=(dy/d)*f; }
-      }
-      edges.forEach(e=>{const a=nodes.find(n=>n.id===e.a),b=nodes.find(n=>n.id===e.b);if(!a||!b)return;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,f=(d-ideal)*0.03;if(!a.pinned){a.vx+=(dx/d)*f;a.vy+=(dy/d)*f;}if(!b.pinned){b.vx-=(dx/d)*f;b.vy-=(dy/d)*f;}});
-      nodes.forEach(n=>{
-        if (n.pinned) return;
-        n.vx+=(w/2-n.x)*0.002;n.vy+=(h/2-n.y)*0.002;n.vx*=0.84;n.vy*=0.84;
-        n.x=Math.max(45,Math.min(w-45,n.x+n.vx));n.y=Math.max(55,Math.min(h-55,n.y+n.vy));
-      });
-    }
-    function pointToSegmentDist(px, py, x1, y1, x2, y2) {
-      const vx = x2 - x1, vy = y2 - y1, lenSq = vx*vx + vy*vy;
-      if (lenSq === 0) return Math.hypot(px - x1, py - y1);
-      const t = Math.max(0, Math.min(1, ((px - x1)*vx + (py - y1)*vy)/lenSq));
-      return Math.hypot(px - (x1 + t*vx), py - (y1 + t*vy));
-    }
-    function drawCapsuleTrack(ctx, pts, radius, col, isActive, isHovered) {
-      if (pts.length < 2) return;
-      ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
-      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i=1; i<pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-      ctx.strokeStyle = col; ctx.globalAlpha = isHovered ? 0.28 : (isActive ? 0.16 : 0.08);
-      ctx.lineWidth = radius*2; ctx.stroke();
-      ctx.setLineDash([7, 5]); ctx.strokeStyle = col;
-      ctx.globalAlpha = isHovered ? 0.98 : (isActive ? 0.85 : 0.45);
-      ctx.lineWidth = isHovered ? 2.8 : 1.8; ctx.stroke(); ctx.restore();
-    }
-    function tickSingle() {
-      stepForce(sNodes, sEdges, singleCanvas.width, singleCanvas.height, 145);
-      sCtx.clearRect(0,0,singleCanvas.width,singleCanvas.height);
-      capsuleTracks = [];
-      const radius = 26;
-      Array.from(expandedSet).forEach(idx => {
-        const c = ckData[idx];
-        if (!c) return;
-        const nA = sNodes.find(n=>n.id===c.a), nM = sNodes.find(n=>n.id===c.m), nB = sNodes.find(n=>n.id===c.b);
-        const pts = [nA, nM, nB].filter(Boolean);
-        if (pts.length < 2) return;
-        const col = lineColors[idx % lineColors.length];
-        const segs = [];
-        if (nA && nM) segs.push([nA, nM]);
-        if (nM && nB) segs.push([nM, nB]);
-        capsuleTracks.push({ idx, segs, radius });
-        drawCapsuleTrack(sCtx, pts, radius, col, idx===currentIdx, idx===hoveredCkIdx);
-      });
-      sEdges.forEach(e=>{const a=sNodes.find(n=>n.id===e.a),b=sNodes.find(n=>n.id===e.b);if(!a||!b)return;sCtx.beginPath();sCtx.moveTo(a.x,a.y);sCtx.lineTo(b.x,b.y);sCtx.strokeStyle=e.col;sCtx.lineWidth=e.idx===hoveredCkIdx?5.5:3.5;sCtx.stroke();});
-      sNodes.forEach(n=>{
-        const totalCnt = cardsForNode(n.id).length;
-        const r = n.isTransfer ? 22 : 16;
-        sCtx.beginPath(); sCtx.arc(n.x, n.y, r, 0, Math.PI*2);
-        sCtx.fillStyle = n.isTransfer ? "#fbbf24" : "#131a2a"; sCtx.fill();
-        sCtx.lineWidth = n.pinned ? 4.5 : 3; sCtx.strokeStyle = n.pinned ? "#ffffff" : n.col; sCtx.stroke();
-        sCtx.fillStyle = n.isTransfer ? "#0b0f19" : "#f8fafc";
-        sCtx.font = "900 11px sans-serif"; sCtx.textAlign = "center"; sCtx.textBaseline = "middle";
-        sCtx.fillText(`${totalCnt}건`, n.x, n.y);
-        sCtx.textBaseline = "alphabetic";
-        if (n.hidden > 0) {
-          sCtx.fillStyle = "#0b0f19"; sCtx.fillRect(n.x + 12, n.y - 30, 44, 18);
-          sCtx.fillStyle = "#fbbf24"; sCtx.font = "900 11px sans-serif"; sCtx.textAlign = "left";
-          sCtx.fillText(`+${n.hidden} ↗`, n.x + 15, n.y - 17);
-        }
-        if (n.pinned) { sCtx.fillStyle = "#ffffff"; sCtx.font = "800 11px sans-serif"; sCtx.textAlign = "center"; sCtx.fillText("📌", n.x - 22, n.y - 14); }
-        const lbl = getNodeDisp(n.id);
-        sCtx.font = "800 13px sans-serif"; sCtx.textAlign = "center";
-        const tw = sCtx.measureText(lbl).width + 14;
-        const lx = n.x - tw/2, ly = n.y + r + 5;
-        sCtx.fillStyle = "rgba(11,15,25,0.9)"; sCtx.fillRect(lx, ly, tw, 22);
-        sCtx.strokeStyle = "rgba(148,163,184,0.5)"; sCtx.lineWidth = 1; sCtx.strokeRect(lx, ly, tw, 22);
-        sCtx.fillStyle = "#f8fafc"; sCtx.fillText(lbl, n.x, ly + 15);
-      });
-      loopId = requestAnimationFrame(tickSingle);
-    }
-    function tickGlobal() {
-      stepForce(gNodes, gEdges, globalCanvas.width, globalCanvas.height, 115);
-      gCtx.clearRect(0,0,globalCanvas.width,globalCanvas.height);
-      gEdges.forEach(e=>{const a=gNodes.find(n=>n.id===e.a),b=gNodes.find(n=>n.id===e.b);if(!a||!b)return;gCtx.beginPath();gCtx.moveTo(a.x,a.y);gCtx.lineTo(b.x,b.y);gCtx.strokeStyle=e.col;gCtx.lineWidth=2;gCtx.stroke();});
-      gNodes.forEach(n=>{
-        const r = n.count >= 2 ? 22 : 16;
-        gCtx.beginPath(); gCtx.arc(n.x, n.y, r, 0, Math.PI*2);
-        gCtx.fillStyle = n.count >= 2 ? "#fbbf24" : "#38bdf8"; gCtx.fill();
-        if (n.pinned) { gCtx.lineWidth = 3.5; gCtx.strokeStyle = "#ffffff"; gCtx.stroke(); }
-        gCtx.fillStyle = "#0b0f19"; gCtx.font = "900 12px sans-serif"; gCtx.textAlign = "center"; gCtx.textBaseline = "middle";
-        gCtx.fillText(`${n.count}건`, n.x, n.y);
-        gCtx.textBaseline = "alphabetic";
-        const lbl = getNodeDisp(n.id);
-        gCtx.font = "700 12px sans-serif";
-        const tw = gCtx.measureText(lbl).width + 12;
-        const lx = n.x - tw/2, ly = n.y + r + 5;
-        gCtx.fillStyle = "rgba(11,15,25,0.88)";
-        gCtx.fillRect(lx, ly, tw, 20);
-        gCtx.strokeStyle = "rgba(148,163,184,0.45)"; gCtx.lineWidth = 1; gCtx.strokeRect(lx, ly, tw, 20);
-        gCtx.fillStyle = "#f8fafc"; gCtx.fillText(lbl, n.x, ly + 14);
-      });
-      loopId = requestAnimationFrame(tickGlobal);
-    }
-    function hitTestCapsule(x, y) {
-      let bestIdx = null, bestDist = Infinity;
-      for (const tr of capsuleTracks) {
-        for (const [p1, p2] of tr.segs) {
-          const d = pointToSegmentDist(x, y, p1.x, p1.y, p2.x, p2.y);
-          if (d <= tr.radius) {
-            const bias = (tr.idx === hoveredCkIdx ? -4 : 0) + (tr.idx === currentIdx ? -2 : 0);
-            if (d + bias < bestDist) { bestDist = d + bias; bestIdx = tr.idx; }
-          }
-        }
-      }
-      return bestIdx;
-    }
-
-    singleCanvas.addEventListener("mousedown", e => {
-      const r = singleCanvas.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top;
-      const hitNode = sNodes.find(n => Math.hypot(n.x-x, n.y-y) <= 23);
-      if (hitNode) { dragState = { canvas: "single", node: hitNode, startX: x, startY: y, moved: false }; hitNode.pinned = true; singleCanvas.classList.add("dragging"); }
-    });
-    singleCanvas.addEventListener("mousemove", e => {
-      const r = singleCanvas.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top;
-      if (dragState.canvas === "single" && dragState.node) {
-        if (Math.hypot(x-dragState.startX, y-dragState.startY) > 4) dragState.moved = true;
-        dragState.node.x = Math.max(45, Math.min(singleCanvas.width-45, x));
-        dragState.node.y = Math.max(55, Math.min(singleCanvas.height-55, y));
-        dragState.node.vx = 0; dragState.node.vy = 0; return;
-      }
-      const hitNode = sNodes.find(n => Math.hypot(n.x-x, n.y-y) <= 23);
-      if (hitNode) { hoveredCkIdx = null; singleCanvas.style.cursor = "grab"; return; }
-      const hitTrack = hitTestCapsule(x, y); hoveredCkIdx = hitTrack;
-      singleCanvas.style.cursor = hitTrack !== null ? "pointer" : "grab";
-      if (hitTrack !== null) {
-        const c = ckData[hitTrack];
-        document.getElementById("singleInspector").innerHTML = `<strong>선택 예정 CK:</strong> ${getNodeDisp(c.a)} — ★ ${getNodeDisp(c.m)} — ${getNodeDisp(c.b)}<br/><span style="color:var(--muted)">클릭 시 스토리뷰로 이동</span>`;
-      }
-    });
-    window.addEventListener("mouseup", () => {
-      if (dragState.canvas) { dragState.canvas = null; dragState.node = null; singleCanvas.classList.remove("dragging"); globalCanvas.classList.remove("dragging"); }
-    });
-    singleCanvas.addEventListener("click", e => {
-      if (dragState.moved) { dragState.moved = false; return; }
-      const r = singleCanvas.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top;
-      const hitNode = sNodes.find(n => Math.hypot(n.x-x, n.y-y) <= 23);
-      if (hitNode) {
-        cardsForNode(hitNode.id).forEach(i => expandedSet.add(i)); buildSingleMap();
-        document.getElementById("singleInspector").innerHTML = `<strong>${getNodeDisp(hitNode.id)}</strong> (${getNodeSense(hitNode.id)}) 확장 완료 · 📌 위치 고정됨`;
-        return;
-      }
-      const hitTrack = hitTestCapsule(x, y);
-      if (hitTrack !== null) { currentIdx = hitTrack; switchView("story"); toast("솜방망이 캡슐 클릭 → 스토리뷰로 이동!"); }
-    });
-    globalCanvas.addEventListener("mousedown", e => {
-      const r = globalCanvas.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top;
-      const hitNode = gNodes.find(n => Math.hypot(n.x-x, n.y-y) <= 25);
-      if (hitNode) { dragState = { canvas: "global", node: hitNode, startX: x, startY: y, moved: false }; hitNode.pinned = true; globalCanvas.classList.add("dragging"); }
-    });
-    globalCanvas.addEventListener("mousemove", e => {
-      if (dragState.canvas !== "global" || !dragState.node) return;
-      const r = globalCanvas.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top;
-      if (Math.hypot(x-dragState.startX, y-dragState.startY) > 4) dragState.moved = true;
-      dragState.node.x = Math.max(45, Math.min(globalCanvas.width-45, x));
-      dragState.node.y = Math.max(55, Math.min(globalCanvas.height-55, y));
-      dragState.node.vx = 0; dragState.node.vy = 0;
-    });
-    globalCanvas.addEventListener("click", e => {
-      if (dragState.moved) { dragState.moved = false; return; }
-      const r = globalCanvas.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top;
-      const hit = gNodes.find(n => Math.hypot(n.x-x, n.y-y) <= 25);
-      if (!hit) return;
-      const idxs = cardsForNode(hit.id);
-      document.getElementById("globalInspector").innerHTML = `<strong>${getNodeDisp(hit.id)}</strong><br/><span style="color:var(--muted)">${getNodeSense(hit.id)}</span><br/><br/>` +
-        idxs.map(i=>`<div style="margin-bottom:6px;"><button class="btn-secondary" onclick="currentIdx=${i};switchView('story');">${getNodeDisp(ckData[i].a)}—${getNodeDisp(ckData[i].m)}—${getNodeDisp(ckData[i].b)} →</button></div>`).join("");
-    });
-
-    // 삭제
-    function deleteCk(id) {
-      const ck = ckData.find(item => item.id === id);
-      if (!ck) return;
-
-      if (!confirm(`정말 '${ck.hook || ck.id}' CK를 삭제할까요?\n(연결된 노드는 안전을 위해 유지됩니다.)`)) {
-        return;
-      }
-
-      ckData = ckData.filter(item => item.id !== id);
-      vaultIds.delete(id);
-      document.getElementById("vaultCount").textContent = vaultIds.size;
-
-      if (editingCkId === id) cancelEditCk();
-      if (currentIdx >= ckData.length) currentIdx = Math.max(0, ckData.length - 1);
-
-      expandedSet = new Set(ckData.length ? [currentIdx] : []);
-      buildSingleMap();
-      buildGlobalMap();
-      saveState();
-      recalculateUsers();
-      refreshActive();
-      renderIntro();
-      toast(`🗑️ '${id}' 삭제 완료 (변경 사항 저장은 'JSON 저장' 클릭)`);
+    function saveProfiles() {
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify({ profiles, currentUserId }));
     }
 
     async function loadExternalData() {
       try {
         const res = await fetch("./data.json", { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!res.ok) return;
         const data = await res.json();
-        if (data.nodeRegistry) {
-          defaultNodeRegistry = data.nodeRegistry;
-          nodeRegistry = JSON.parse(JSON.stringify(data.nodeRegistry));
+        if (data.nodeRegistry && Object.keys(data.nodeRegistry).length) nodeRegistry = data.nodeRegistry;
+        if (Array.isArray(data.ckData) && data.ckData.length) ckData = data.ckData;
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STATE_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (Array.isArray(s.ckData) && s.ckData.length) ckData = s.ckData;
+        if (s.nodeRegistry && Object.keys(s.nodeRegistry).length) nodeRegistry = s.nodeRegistry;
+        if (s.currentLang) currentLang = s.currentLang;
+        if (typeof s.currentIdx === "number") currentIdx = Math.min(Math.max(0, s.currentIdx), ckData.length - 1);
+        if (s.rewardPolicy) rewardPolicy = s.rewardPolicy;
+        if (Array.isArray(s.vaultIds)) vaultIds = new Set(s.vaultIds);
+        if (s.nodePositions) nodePositions = s.nodePositions;
+      } catch (e) { console.warn("상태 복원 실패:", e); }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        version: "0.8.8",
+        ckData,
+        nodeRegistry,
+        currentLang,
+        currentIdx,
+        rewardPolicy,
+        vaultIds: Array.from(vaultIds),
+        nodePositions
+      }));
+    }
+
+    function getNodeDisp(nodeId) {
+      const n = nodeRegistry[nodeId];
+      if (!n) return nodeId || "-";
+      return n.labels?.[currentLang]?.disp || n.labels?.ko?.disp || n.disambiguation || nodeId;
+    }
+
+    function getNodeCounts() {
+      const counts = {};
+      for (const ck of ckData) {
+        for (const id of [ck.a, ck.m, ck.b]) if (id) counts[id] = (counts[id] || 0) + 1;
+      }
+      return counts;
+    }
+
+    function ensureNodeByName(name) {
+      const trimmed = (name || "").trim();
+      for (const [id, n] of Object.entries(nodeRegistry)) {
+        const disp = n.labels?.ko?.disp || "";
+        if (disp === trimmed || (n.aliases || []).includes(trimmed)) return id;
+      }
+      const id = "node_" + trimmed.toLowerCase().replace(/[^a-z0-9가-힣]+/g, "_") + "_" + Date.now().toString(36).slice(-3);
+      nodeRegistry[id] = { origin_lang: "ko", disambiguation: "사용자 등록 노드", aliases: [], labels: { ko: { disp: trimmed } } };
+      return id;
+    }
+
+    function isCkVerified(ck) {
+      if (rewardPolicy === "unconditional") return true;
+      return (ck.likes || 0) - (ck.dislikes || 0) > 3;
+    }
+
+    function computePointsByAuthor() {
+      const map = new Map();
+      const ensure = (key, nickname, level, verified) => {
+        if (!map.has(key)) map.set(key, { key, nickname, level: Number(level) || 1, verified: Boolean(verified), count: 0, points: 0 });
+        return map.get(key);
+      };
+      for (const p of Object.values(profiles)) ensure(p.user_id, p.nickname, p.level || 1, p.verified);
+      for (const ck of ckData) {
+        const key = ck.author_id || ck.author || "anon";
+        const prof = profiles[ck.author_id];
+        const entry = ensure(key, prof ? prof.nickname : (ck.author || "익명"), prof ? (prof.level || 1) : (ck.author_level || 1), prof ? prof.verified : false);
+        entry.count += 1;
+        if (isCkVerified(ck)) entry.points += 30;
+      }
+      return Array.from(map.values()).sort((a, b) => b.points - a.points || b.count - a.count || a.nickname.localeCompare(b.nickname, "ko"));
+    }
+
+    /* --- Auth --- */
+    function openAuthModal() {
+      const u = getCurrentUser();
+      document.getElementById("authEmail").value = u ? u.email : "";
+      document.getElementById("authNick").value = u ? u.nickname : "";
+      document.getElementById("authLevel").value = u ? String(u.level || 1) : "1";
+      document.getElementById("authError").textContent = "";
+      document.getElementById("authModal").classList.add("open");
+    }
+
+    function saveAccount() {
+      const email = normalizeEmail(document.getElementById("authEmail").value);
+      const nickname = (document.getElementById("authNick").value || "").trim();
+      const level = Number(document.getElementById("authLevel").value) || 1;
+      const errEl = document.getElementById("authError");
+      if (!isValidEmail(email)) { errEl.textContent = "올바른 이메일 형식을 입력해 주세요."; return; }
+      if (nickname.length < 2 || nickname.length > 16) { errEl.textContent = "닉네임은 2~16자로 입력해 주세요."; return; }
+      const conflict = Object.values(profiles).find(p => p.email !== email && p.nickname.toLowerCase() === nickname.toLowerCase());
+      if (conflict) { errEl.textContent = "이미 사용 중인 닉네임입니다."; return; }
+
+      const userId = generateUserId(email);
+      const now = new Date().toISOString();
+      const existing = profiles[userId];
+      profiles[userId] = {
+        user_id: userId, email, nickname, level,
+        verified: existing ? Boolean(existing.verified) : false,
+        verification: existing?.verification || { status: "unverified", sent_at: null, verified_at: null },
+        created_at: existing?.created_at || now, updated_at: now
+      };
+      currentUserId = userId;
+      saveProfiles();
+      closeModal("authModal");
+      renderBrandLogos();
+      renderAuthHeader();
+      renderAll();
+      toast(`✉️ ${nickname} (${getLevelLabel(level)}) 계정으로 연결되었습니다.`);
+    }
+
+    function logoutUser() {
+      currentUserId = null;
+      saveProfiles();
+      closeModal("authModal");
+      renderAuthHeader();
+      toast("로그아웃되었습니다.");
+    }
+
+    function renderAuthHeader() {
+      const u = getCurrentUser();
+      const btn = document.getElementById("authBtn");
+      const lvBadge = document.getElementById("sessionLevelBadge");
+      const vBadge = document.getElementById("sessionUserBadge");
+      if (!u) { btn.textContent = "✉️ 계정 등록/로그인"; lvBadge.style.display = "none"; vBadge.style.display = "none"; return; }
+      btn.textContent = `✉️ ${u.nickname}`;
+      lvBadge.style.display = "inline-flex"; lvBadge.textContent = getLevelLabel(u.level);
+      vBadge.style.display = "inline-flex";
+      vBadge.className = "pill " + (u.verified ? "verified" : "unverified");
+      vBadge.textContent = u.verified ? "인증됨" : "미인증";
+    }
+
+    /* --- CRUD --- */
+    function openAddModal(editId = null) {
+      const u = getCurrentUser();
+      if (!u) { openAuthModal(); toast("먼저 이메일·닉네임·레벨을 등록해 주세요."); return; }
+      editingCkId = editId;
+      if (editId) {
+        const ck = ckData.find(c => c.id === editId);
+        if (!ck) return;
+        document.getElementById("ckModalTitle").textContent = "CK 수정";
+        document.getElementById("ckA").value = getNodeDisp(ck.a);
+        document.getElementById("ckM").value = getNodeDisp(ck.m);
+        document.getElementById("ckB").value = getNodeDisp(ck.b);
+        document.getElementById("ckHook").value = ck.hook || "";
+        document.getElementById("ckHint").value = ck.hint || "";
+        document.getElementById("ckStory").value = ck.story || "";
+      } else {
+        document.getElementById("ckModalTitle").textContent = "새 CK 등록";
+        ["ckA","ckM","ckB","ckHook","ckHint","ckStory"].forEach(id => document.getElementById(id).value = "");
+      }
+      document.getElementById("addModal").classList.add("open");
+    }
+
+    function submitCk() {
+      const u = getCurrentUser();
+      if (!u) return openAuthModal();
+      const aName = document.getElementById("ckA").value.trim();
+      const mName = document.getElementById("ckM").value.trim();
+      const bName = document.getElementById("ckB").value.trim();
+      if (!aName || !mName || !bName) { toast("출발·환승·도착 역을 모두 입력해 주세요."); return; }
+      const a = ensureNodeByName(aName), m = ensureNodeByName(mName), b = ensureNodeByName(bName);
+      const hook = document.getElementById("ckHook").value.trim() || `${getNodeDisp(a)}—${getNodeDisp(m)}—${getNodeDisp(b)}`;
+      const hint = document.getElementById("ckHint").value.trim();
+      const story = document.getElementById("ckStory").value.trim();
+
+      if (editingCkId) {
+        const idx = ckData.findIndex(c => c.id === editingCkId);
+        if (idx !== -1) { ckData[idx] = { ...ckData[idx], a, m, b, hook, hint, story }; currentIdx = idx; }
+      } else {
+        ckData.push({ id: "ck_" + Date.now().toString(36), a, m, b, hook, hint, story, author_id: u.user_id, author: u.nickname, author_level: u.level || 1, likes: 0, dislikes: 0, comments: [] });
+        currentIdx = ckData.length - 1;
+      }
+      editingCkId = null;
+      ensureGlobalPositions();
+      saveState();
+      closeModal("addModal");
+      renderAll();
+      toast("CK가 저장되었습니다.");
+    }
+
+    function deleteCk(id) {
+      if (!confirm("이 CK를 삭제할까요?")) return;
+      ckData = ckData.filter(c => c.id !== id);
+      vaultIds.delete(id);
+      currentIdx = Math.max(0, Math.min(currentIdx, ckData.length - 1));
+      saveState(); renderAll(); toast("CK가 삭제되었습니다.");
+    }
+    function voteCk(id, delta) {
+      const ck = ckData.find(c => c.id === id); if (!ck) return;
+      if (delta > 0) ck.likes = (ck.likes || 0) + 1; else ck.dislikes = (ck.dislikes || 0) + 1;
+      saveState(); renderAll();
+    }
+    function toggleVault(id) {
+      if (vaultIds.has(id)) vaultIds.delete(id); else vaultIds.add(id);
+      saveState(); renderAll();
+    }
+    function addComment() {
+      const ck = ckData[currentIdx]; if (!ck) return;
+      const u = getCurrentUser();
+      const input = document.getElementById("commentInput");
+      const text = input.value.trim(); if (!text) return;
+      ck.comments = ck.comments || [];
+      ck.comments.push({ author_id: u ? u.user_id : null, author: u ? u.nickname : "방문자", author_level: u ? (u.level || 1) : 1, verified: u ? u.verified : false, text, created_at: new Date().toISOString() });
+      input.value = ""; saveState(); renderStory();
+    }
+
+    function exportDataJson() {
+      const payload = {
+        version: "0.8.8",
+        exported_at: new Date().toISOString(),
+        privacy_note: "Excludes private user emails and profile maps.",
+        nodeRegistry,
+        ckData: ckData.map(({ id, a, m, b, hook, hint, story, author, author_level, likes, dislikes, comments }) => ({
+          id, a, m, b, hook, hint, story, author, author_level: author_level || 1, likes, dislikes, comments
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "data.json";
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      toast("💾 개인정보를 제외한 data.json이 다운로드되었습니다.");
+    }
+
+    function togglePolicy() {
+      rewardPolicy = rewardPolicy === "unconditional" ? "verified" : "unconditional";
+      document.getElementById("policyToggle").textContent = rewardPolicy === "unconditional" ? "초기: 무조건 지급" : "검증: (좋아요-별로)>3";
+      saveState(); renderHof();
+    }
+    function resetLocalData() {
+      if (!confirm("로컬 상태(CK·창고·지도배치)를 초기화할까요? 계정 프로필은 유지됩니다.")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LEGACY_STATE_KEY);
+      location.reload();
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    /* --- 솜방망이(Capsule) Map Engine --- */
+
+    // --- Gentle Physics / Wobble Settling Engine ---
+    let mapAnimFrame = null;
+    let mapAnimActive = false;
+
+    function startMapPhysics() {
+      if (mapAnimActive) return;
+      mapAnimActive = true;
+      const step = () => {
+        const isMap = document.getElementById("view-map")?.classList.contains("active");
+        const isGlobal = document.getElementById("view-global")?.classList.contains("active");
+        if (!isMap && !isGlobal) {
+          mapAnimActive = false;
+          mapAnimFrame = null;
+          return;
         }
-        if (Array.isArray(data.ckData) && data.ckData.length) {
-          defaultCkData = data.ckData;
-          ckData = JSON.parse(JSON.stringify(data.ckData));
+        const t = performance.now() * 0.0022;
+        if (isMap) {
+          ensureSinglePositions();
+          const activeCks = getSingleActiveCks();
+          const ids = Array.from(new Set(activeCks.flatMap(c => [c.a, c.m, c.b]).filter(Boolean)));
+          ids.forEach((id, i) => {
+            const p = singlePositions[id];
+            if (!p || p.pinned || (singleDrag.active && singleDrag.nodeId === id)) return;
+            if (p.baseX === undefined) { p.baseX = p.x; p.baseY = p.y; }
+            p.x = p.baseX + Math.sin(t + i * 1.4) * 5.5;
+            p.y = p.baseY + Math.cos(t * 0.9 + i * 1.9) * 4.5;
+          });
+          drawSingleMap();
         }
-      } catch (err) {
-        console.warn("외부 data.json 로드 실패, 내장 기본값 사용:", err);
+        if (isGlobal) {
+          ensureGlobalPositions();
+          const ids = Object.keys(nodeRegistry);
+          ids.forEach((id, i) => {
+            const p = nodePositions[id];
+            if (!p || p.pinned || (dragState.active && dragState.nodeId === id)) return;
+            if (p.baseX === undefined) { p.baseX = p.x; p.baseY = p.y; }
+            p.x = p.baseX + Math.sin(t * 0.95 + i * 1.3) * 6.0;
+            p.y = p.baseY + Math.cos(t * 0.85 + i * 1.7) * 5.0;
+          });
+          drawGlobalMap();
+        }
+        mapAnimFrame = requestAnimationFrame(step);
+      };
+      mapAnimFrame = requestAnimationFrame(step);
+    }
+
+    function layoutGlobalForceDirected(iterations = 90) {
+      const ids = Object.keys(nodeRegistry);
+      if (!ids.length) return;
+      const W = 760, H = 440;
+      const cx = W / 2, cy = H / 2;
+
+      // Seed initial positions in a clean multi-ring / golden-angle scatter (NOT a single border ring)
+      ids.forEach((id, i) => {
+        const cur = nodePositions[id];
+        if (!cur || cur.x < 40 || cur.x > W - 40 || cur.y < 40 || cur.y > H - 40) {
+          const angle = i * 2.39996323;
+          const radius = Math.sqrt((i + 0.5) / ids.length) * 185;
+          nodePositions[id] = {
+            x: cx + Math.cos(angle) * radius * 1.45,
+            y: cy + Math.sin(angle) * radius * 0.85,
+            pinned: false,
+            vx: 0,
+            vy: 0
+          };
+        } else {
+          cur.vx = 0;
+          cur.vy = 0;
+        }
+      });
+
+      const edges = [];
+      for (const ck of ckData) {
+        if (ck.a && ck.m) edges.push([ck.a, ck.m]);
+        if (ck.m && ck.b) edges.push([ck.m, ck.b]);
+      }
+
+      for (let iter = 0; iter < iterations; iter++) {
+        const temp = 1 - iter / iterations;
+        // Repulsion between all nodes
+        for (let i = 0; i < ids.length; i++) {
+          const a = nodePositions[ids[i]];
+          for (let j = i + 1; j < ids.length; j++) {
+            const b = nodePositions[ids[j]];
+            let dx = b.x - a.x;
+            let dy = b.y - a.y;
+            let dist = Math.hypot(dx, dy) || 0.01;
+            const minDist = 92;
+            if (dist < minDist * 2.2) {
+              const force = (minDist * minDist) / (dist * dist) * 1.35;
+              const fx = (dx / dist) * force;
+              const fy = (dy / dist) * force;
+              if (!a.pinned) { a.vx -= fx; a.vy -= fy; }
+              if (!b.pinned) { b.vx += fx; b.vy += fy; }
+            }
+          }
+        }
+
+        // Spring attraction along CK edges
+        for (const [u, v] of edges) {
+          const a = nodePositions[u], b = nodePositions[v];
+          if (!a || !b) continue;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy) || 0.01;
+          const target = 108;
+          const pull = (dist - target) * 0.035;
+          const fx = (dx / dist) * pull;
+          const fy = (dy / dist) * pull;
+          if (!a.pinned) { a.vx += fx; a.vy += fy; }
+          if (!b.pinned) { b.vx -= fx; b.vy -= fy; }
+        }
+
+        // Gentle center gravity + aspect ratio correction
+        for (const id of ids) {
+          const p = nodePositions[id];
+          if (p.pinned) continue;
+          p.vx += (cx - p.x) * 0.012;
+          p.vy += (cy - p.y) * 0.018;
+          p.vx *= 0.78;
+          p.vy *= 0.78;
+          const stepCap = 12 * Math.max(0.15, temp);
+          p.x += Math.max(-stepCap, Math.min(stepCap, p.vx));
+          p.y += Math.max(-stepCap, Math.min(stepCap, p.vy));
+          p.x = Math.max(62, Math.min(W - 62, p.x));
+          p.y = Math.max(54, Math.min(H - 64, p.y));
+        }
       }
     }
 
-    // Boot
+    function ensureGlobalPositions() {
+      const ids = Object.keys(nodeRegistry);
+      const needsInit = ids.some(id => !nodePositions[id] || nodePositions[id].x < 40 || nodePositions[id].x > 720 || nodePositions[id].y < 40 || nodePositions[id].y > 400);
+      if (needsInit) {
+        layoutGlobalForceDirected(110);
+      }
+    }
+
+    function resetGlobalLayout() {
+      nodePositions = {};
+      layoutGlobalForceDirected(140);
+      saveState();
+      drawGlobalMap();
+      toast("전체 지도 배치가 네트워크 형태로 재정렬되었습니다.");
+    }
+
+    function toggleCapsules() {
+      showCapsules = !showCapsules;
+      drawGlobalMap();
+    }
+
+    // Draw a rounded 솜방망이 (capsule / pill) wrapping A -> M -> B
+    function drawCottonSwabCapsule(ctx, pA, pM, pB, style, radius = 34, labelText = "") {
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // Outer filled cushion (솜방망이)
+      ctx.strokeStyle = style.fill;
+      ctx.lineWidth = radius * 2;
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pM.x, pM.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.stroke();
+
+      // Dashed capsule outline
+      ctx.strokeStyle = style.stroke;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pM.x, pM.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Optional capsule label pill near midpoint M
+      if (labelText) {
+        const lx = pM.x;
+        const ly = pM.y - radius - 14;
+        ctx.font = "600 11px sans-serif";
+        const tw = Math.min(200, ctx.measureText(labelText).width + 16);
+        ctx.fillStyle = "rgba(11, 16, 32, 0.88)";
+        ctx.strokeStyle = style.stroke;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(lx - tw / 2, ly - 10, tw, 20, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = style.label;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(labelText, lx, ly);
+      }
+      ctx.restore();
+    }
+
+    function distToSegment(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+      let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    let singleExpandedCks = new Set();
+    let singlePositions = {};
+    let singleDrag = { active: false, nodeId: null, moved: false, startX: 0, startY: 0 };
+    let singleHover = { nodeId: null, ckIdx: -1 };
+    let globalHover = { nodeId: null, ckIdx: -1 };
+
+    function openCurrentStory() {
+      if (ckData.length) { switchView("story"); renderStory(); }
+    }
+
+    function resetSingleExpansion() {
+      singleExpandedCks = new Set();
+      singlePositions = {};
+      singleHover = { nodeId: null, ckIdx: -1 };
+    }
+
+    function collapseSingleMap() {
+      resetSingleExpansion();
+      drawSingleMap();
+      toast("단일 구간이 초기화되었습니다.");
+    }
+
+    function unpinSingleNodes() {
+      Object.values(singlePositions).forEach(p => { p.pinned = false; });
+      singlePositions = {};
+      ensureSinglePositions();
+      drawSingleMap();
+      toast("단일 지도 핀 고정이 해제되었습니다.");
+    }
+
+    function unpinGlobalNodes() {
+      Object.values(nodePositions).forEach(p => { p.pinned = false; });
+      saveState();
+      drawGlobalMap();
+      toast("전체 지도 핀 고정이 해제되었습니다.");
+    }
+
+    function getSingleActiveCks() {
+      const base = ckData[currentIdx];
+      if (!base) return [];
+      const list = [base];
+      for (const id of singleExpandedCks) {
+        const found = ckData.find(c => c.id === id);
+        if (found && !list.some(x => x.id === found.id)) list.push(found);
+      }
+      return list;
+    }
+
+    function ensureSinglePositions() {
+      const base = ckData[currentIdx];
+      if (!base) return;
+      const activeCks = getSingleActiveCks();
+      const ids = Array.from(new Set(activeCks.flatMap(c => [c.a, c.m, c.b]).filter(Boolean)));
+      const defaults = {
+        [base.a]: { x: 170, y: 230 },
+        [base.m]: { x: 390, y: 170 },
+        [base.b]: { x: 600, y: 250 }
+      };
+      let extraIdx = 0;
+      for (const id of ids) {
+        if (!singlePositions[id]) {
+          if (defaults[id]) {
+            singlePositions[id] = { ...defaults[id], pinned: false };
+          } else {
+            const angle = extraIdx * 1.35 + 0.4;
+            const rad = 115 + (extraIdx % 2) * 45;
+            singlePositions[id] = {
+              x: Math.max(85, Math.min(675, 390 + Math.cos(angle) * rad * 1.35)),
+              y: Math.max(85, Math.min(355, 220 + Math.sin(angle) * rad * 0.72)),
+              pinned: false
+            };
+            extraIdx++;
+          }
+        }
+      }
+    }
+
+    function updateSingleHoverPanel() {
+      const el = document.getElementById("singleHoverInfo");
+      if (!el) return;
+      const activeCks = getSingleActiveCks();
+      const ck = singleHover.ckIdx >= 0 ? activeCks[singleHover.ckIdx] : activeCks[0];
+      if (!ck) return;
+      const relatedCount = singleHover.nodeId
+        ? ckData.filter(c => c.a === singleHover.nodeId || c.m === singleHover.nodeId || c.b === singleHover.nodeId).length
+        : 0;
+      el.innerHTML = `
+        <strong>선택 예정 CK</strong><br />
+        <div style="margin-top:4px; color:#93c5fd; font-weight:700;">
+          ${getNodeDisp(ck.a)} — ★ ${getNodeDisp(ck.m)} — ${getNodeDisp(ck.b)}
+        </div>
+        <div class="muted" style="margin-top:4px;">${ck.hook || ""}</div>
+        ${singleHover.nodeId ? `<div style="margin-top:6px; color:#6ee7b7;">호버 노드: ${getNodeDisp(singleHover.nodeId)} (연결 ${relatedCount}건)</div>` : ""}
+      `;
+    }
+
+    function drawSingleMap() {
+      const canvas = document.getElementById("singleCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const base = ckData[currentIdx];
+      if (!base) return;
+      ensureSinglePositions();
+      const activeCks = getSingleActiveCks();
+      const counts = getNodeCounts();
+      const ids = Array.from(new Set(activeCks.flatMap(c => [c.a, c.m, c.b]).filter(Boolean)));
+
+      // 1. Capsules
+      activeCks.forEach((ck, i) => {
+        const pA = singlePositions[ck.a], pM = singlePositions[ck.m], pB = singlePositions[ck.b];
+        if (!pA || !pM || !pB) return;
+        const isHovered = singleHover.ckIdx === i;
+        const baseStyle = CAPSULE_COLORS[(currentIdx + i) % CAPSULE_COLORS.length];
+        const style = isHovered
+          ? { stroke: "#fbbf24", fill: "rgba(251, 191, 36, 0.24)", label: "#fde68a" }
+          : baseStyle;
+        const radius = i === 0 ? 44 : 30;
+        const lbl = isHovered ? `▶ ${getNodeDisp(ck.a)}—★${getNodeDisp(ck.m)}—${getNodeDisp(ck.b)}` : "";
+        drawCottonSwabCapsule(ctx, pA, pM, pB, style, radius, lbl);
+      });
+
+      // 2. Spine lines
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.72)";
+      ctx.lineWidth = 2.6;
+      for (const ck of activeCks) {
+        const pA = singlePositions[ck.a], pM = singlePositions[ck.m], pB = singlePositions[ck.b];
+        if (pA && pM) { ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pM.x, pM.y); ctx.stroke(); }
+        if (pM && pB) { ctx.beginPath(); ctx.moveTo(pM.x, pM.y); ctx.lineTo(pB.x, pB.y); ctx.stroke(); }
+      }
+
+      // 3. Nodes + v0.7.5-style expansion badge (+N)
+      for (const id of ids) {
+        const p = singlePositions[id];
+        if (!p) continue;
+        const isBridge = id === base.m;
+        const isHovered = singleHover.nodeId === id;
+        const c = counts[id] || 1;
+        const r = (isBridge ? 28 : 23) + (isHovered ? 3 : 0);
+        ctx.fillStyle = isBridge ? "#34d399" : "#60a5fa";
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = isHovered ? "#ffffff" : (p.pinned ? "#fbbf24" : "#081124");
+        ctx.lineWidth = isHovered || p.pinned ? 3.2 : 2.2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#081124";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`${c}건`, p.x, p.y);
+
+        const extraCks = ckData.filter(x => (x.a === id || x.m === id || x.b === id) && !activeCks.some(a => a.id === x.id)).length;
+        if (extraCks > 0) {
+          ctx.fillStyle = "#fbbf24";
+          ctx.beginPath(); ctx.roundRect(p.x + r - 6, p.y - r - 10, 34, 18, 9); ctx.fill();
+          ctx.fillStyle = "#081124";
+          ctx.font = "bold 10px sans-serif";
+          ctx.fillText(`+${extraCks}`, p.x + r + 11, p.y - r - 1);
+        }
+
+        const label = (p.pinned ? "📌 " : "") + (isBridge ? "★ " : "") + getNodeDisp(id);
+        ctx.font = "bold 12px sans-serif";
+        const tw = ctx.measureText(label).width + 18;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+        ctx.beginPath(); ctx.roundRect(p.x - tw / 2, p.y + r + 7, tw, 22, 11); ctx.fill();
+        ctx.strokeStyle = isHovered ? "#fbbf24" : "rgba(148,163,184,0.45)";
+        ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = "#eef2ff";
+        ctx.fillText(label, p.x, p.y + r + 18);
+      }
+      updateSingleHoverPanel();
+    }
+
+    function drawGlobalMap() {
+      ensureGlobalPositions();
+      const canvas = document.getElementById("globalCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const ids = Object.keys(nodeRegistry);
+      const counts = getNodeCounts();
+      document.getElementById("globalStats").textContent = `노드 ${ids.length}개 · CK ${ckData.length}개`;
+
+      // 1. Draw 솜방망이 capsules for each CK
+      if (showCapsules) {
+        ckData.forEach((ck, i) => {
+          const pA = nodePositions[ck.a], pM = nodePositions[ck.m], pB = nodePositions[ck.b];
+          if (!pA || !pM || !pB) return;
+          const isHovered = globalHover.ckIdx === i;
+          const baseCol = CAPSULE_COLORS[i % CAPSULE_COLORS.length];
+          const style = isHovered
+            ? { stroke: "#fbbf24", fill: "rgba(251, 191, 36, 0.22)", label: "#fde68a" }
+            : { stroke: baseCol.stroke, fill: "rgba(96, 165, 250, 0.05)", label: baseCol.label };
+          const shortLabel = isHovered ? `${getNodeDisp(ck.a)}—★${getNodeDisp(ck.m)}—${getNodeDisp(ck.b)}` : "";
+          drawCottonSwabCapsule(ctx, pA, pM, pB, style, isHovered ? 22 : 12, shortLabel);
+        });
+      }
+
+      // 2. Draw spine edges
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.45)";
+      ctx.lineWidth = 2;
+      for (const ck of ckData) {
+        const pA = nodePositions[ck.a], pM = nodePositions[ck.m], pB = nodePositions[ck.b];
+        if (pA && pM) { ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pM.x, pM.y); ctx.stroke(); }
+        if (pM && pB) { ctx.beginPath(); ctx.moveTo(pM.x, pM.y); ctx.lineTo(pB.x, pB.y); ctx.stroke(); }
+      }
+
+      // 3. Draw nodes with count and pin indicator
+      for (const id of ids) {
+        const p = nodePositions[id];
+        if (!p) continue;
+        const c = counts[id] || 0;
+        const r = Math.min(26, 17 + c * 2);
+        ctx.fillStyle = c >= 2 ? "#34d399" : "#60a5fa";
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = p.pinned ? "#fbbf24" : "#081124";
+        ctx.lineWidth = p.pinned ? 3 : 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#081124";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(c), p.x, p.y);
+
+        // Node name label
+        const label = (p.pinned ? "📌 " : "") + getNodeDisp(id);
+        ctx.font = "600 12px sans-serif";
+        const tw = ctx.measureText(label).width + 14;
+        ctx.fillStyle = "rgba(11, 16, 32, 0.9)";
+        ctx.beginPath(); ctx.roundRect(p.x - tw / 2, p.y + r + 5, tw, 20, 10); ctx.fill();
+        ctx.strokeStyle = "rgba(148,163,184,0.35)"; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = "#eef2ff";
+        ctx.fillText(label, p.x, p.y + r + 15);
+      }
+    }
+
+    function getCanvasCoords(canvas, evt) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (evt.clientX - rect.left) * (canvas.width / rect.width),
+        y: (evt.clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function findNodeAt(x, y) {
+      const ids = Object.keys(nodeRegistry);
+      const counts = getNodeCounts();
+      for (const id of ids) {
+        const p = nodePositions[id];
+        if (!p) continue;
+        const r = Math.min(26, 17 + (counts[id] || 0) * 2) + 4;
+        if (Math.hypot(x - p.x, y - p.y) <= r) return id;
+      }
+      return null;
+    }
+
+    function setupCanvasInteractions() {
+      const sc = document.getElementById("singleCanvas");
+      sc.addEventListener("pointerdown", e => {
+        const { x, y } = getCanvasCoords(sc, e);
+        const ids = Array.from(new Set(getSingleActiveCks().flatMap(c => [c.a, c.m, c.b]).filter(Boolean)));
+        const hit = ids.find(id => singlePositions[id] && Math.hypot(x - singlePositions[id].x, y - singlePositions[id].y) <= 34);
+        if (hit) {
+          singleDrag = { active: true, nodeId: hit, moved: false, startX: x, startY: y };
+          sc.setPointerCapture(e.pointerId);
+        }
+      });
+      sc.addEventListener("pointermove", e => {
+        if (!singleDrag.active || !singleDrag.nodeId) return;
+        const { x, y } = getCanvasCoords(sc, e);
+        if (Math.hypot(x - singleDrag.startX, y - singleDrag.startY) > 4) singleDrag.moved = true;
+        singlePositions[singleDrag.nodeId].x = Math.max(55, Math.min(sc.width - 55, x));
+        singlePositions[singleDrag.nodeId].y = Math.max(55, Math.min(sc.height - 55, y));
+        singlePositions[singleDrag.nodeId].baseX = singlePositions[singleDrag.nodeId].x;
+        singlePositions[singleDrag.nodeId].baseY = singlePositions[singleDrag.nodeId].y;
+        singlePositions[singleDrag.nodeId].pinned = true;
+        drawSingleMap();
+      });
+      sc.addEventListener("pointerup", e => {
+        if (!singleDrag.active) return;
+        const hit = singleDrag.nodeId;
+        const moved = singleDrag.moved;
+        singleDrag = { active: false, nodeId: null, moved: false, startX: 0, startY: 0 };
+        if (!moved && hit) {
+          const related = ckData.filter(c => c.a === hit || c.m === hit || c.b === hit);
+          const unexpanded = related.filter(c => c.id !== ckData[currentIdx]?.id && !singleExpandedCks.has(c.id));
+          if (unexpanded.length) {
+            unexpanded.forEach(c => singleExpandedCks.add(c.id));
+            drawSingleMap();
+            toast(`${getNodeDisp(hit)} 연결 솜방망이 ${unexpanded.length}개 확장됨`);
+          } else {
+            toast(`${getNodeDisp(hit)}에 추가로 펼칠 연결이 없습니다. (더블클릭 → 스토리)`);
+          }
+        }
+      });
+      sc.addEventListener("dblclick", () => openCurrentStory());
+
+      const gc = document.getElementById("globalCanvas");
+      gc.addEventListener("pointerdown", e => {
+        const { x, y } = getCanvasCoords(gc, e);
+        const hit = findNodeAt(x, y);
+        if (hit) {
+          dragState = { active: true, nodeId: hit, moved: false, startX: x, startY: y };
+          gc.setPointerCapture(e.pointerId);
+        }
+      });
+
+      gc.addEventListener("pointermove", e => {
+        if (!dragState.active || !dragState.nodeId) return;
+        const { x, y } = getCanvasCoords(gc, e);
+        if (Math.hypot(x - dragState.startX, y - dragState.startY) > 4) dragState.moved = true;
+        nodePositions[dragState.nodeId].x = Math.max(40, Math.min(gc.width - 40, x));
+        nodePositions[dragState.nodeId].y = Math.max(40, Math.min(gc.height - 40, y));
+        nodePositions[dragState.nodeId].baseX = nodePositions[dragState.nodeId].x;
+        nodePositions[dragState.nodeId].baseY = nodePositions[dragState.nodeId].y;
+        nodePositions[dragState.nodeId].pinned = true;
+        drawGlobalMap();
+      });
+
+      gc.addEventListener("pointerup", e => {
+        if (dragState.active) {
+          if (dragState.moved) saveState();
+          dragState.active = false;
+          dragState.nodeId = null;
+          return;
+        }
+        // Not dragging a node -> check capsule click to open story
+        const { x, y } = getCanvasCoords(gc, e);
+        for (let i = ckData.length - 1; i >= 0; i--) {
+          const ck = ckData[i];
+          const pA = nodePositions[ck.a], pM = nodePositions[ck.m], pB = nodePositions[ck.b];
+          if (!pA || !pM || !pB) continue;
+          const d1 = distToSegment(x, y, pA.x, pA.y, pM.x, pM.y);
+          const d2 = distToSegment(x, y, pM.x, pM.y, pB.x, pB.y);
+          if (Math.min(d1, d2) <= 32) {
+            currentIdx = i;
+            saveState();
+            switchView("story");
+            renderStory();
+            return;
+          }
+        }
+      });
+
+      gc.addEventListener("dblclick", e => {
+        const { x, y } = getCanvasCoords(gc, e);
+        const hit = findNodeAt(x, y);
+        if (hit && nodePositions[hit]) {
+          nodePositions[hit].pinned = !nodePositions[hit].pinned;
+          saveState();
+          drawGlobalMap();
+          toast(`${getNodeDisp(hit)} 핀 ${nodePositions[hit].pinned ? "고정됨" : "해제됨"}`);
+        }
+      });
+
+      // Mouse hover for Single Canvas
+      sc.addEventListener("pointermove", e => {
+        if (singleDrag.active) return;
+        const { x, y } = getCanvasCoords(sc, e);
+        const activeCks = getSingleActiveCks();
+        const ids = Array.from(new Set(activeCks.flatMap(c => [c.a, c.m, c.b]).filter(Boolean)));
+        const hitNode = ids.find(id => singlePositions[id] && Math.hypot(x - singlePositions[id].x, y - singlePositions[id].y) <= 32) || null;
+        let hitCk = -1;
+        for (let i = activeCks.length - 1; i >= 0; i--) {
+          const ck = activeCks[i];
+          const pA = singlePositions[ck.a], pM = singlePositions[ck.m], pB = singlePositions[ck.b];
+          if (!pA || !pM || !pB) continue;
+          if (Math.min(distToSegment(x, y, pA.x, pA.y, pM.x, pM.y), distToSegment(x, y, pM.x, pM.y, pB.x, pB.y)) <= 30) {
+            hitCk = i; break;
+          }
+        }
+        if (hitNode !== singleHover.nodeId || hitCk !== singleHover.ckIdx) {
+          singleHover = { nodeId: hitNode, ckIdx: hitCk };
+          sc.style.cursor = hitNode ? "grab" : (hitCk >= 0 ? "pointer" : "grab");
+          drawSingleMap();
+        }
+      });
+      sc.addEventListener("pointerleave", () => {
+        singleHover = { nodeId: null, ckIdx: -1 };
+        drawSingleMap();
+      });
+
+      // Mouse hover for Global Canvas
+      gc.addEventListener("pointermove", e => {
+        if (dragState.active) return;
+        const { x, y } = getCanvasCoords(gc, e);
+        const hitNode = findNodeAt(x, y);
+        let hitCk = -1;
+        for (let i = ckData.length - 1; i >= 0; i--) {
+          const ck = ckData[i];
+          const pA = nodePositions[ck.a], pM = nodePositions[ck.m], pB = nodePositions[ck.b];
+          if (!pA || !pM || !pB) continue;
+          if (Math.min(distToSegment(x, y, pA.x, pA.y, pM.x, pM.y), distToSegment(x, y, pM.x, pM.y, pB.x, pB.y)) <= 30) {
+            hitCk = i; break;
+          }
+        }
+        if (hitNode !== globalHover.nodeId || hitCk !== globalHover.ckIdx) {
+          globalHover = { nodeId: hitNode, ckIdx: hitCk };
+          gc.style.cursor = hitNode ? "grab" : (hitCk >= 0 ? "pointer" : "grab");
+          drawGlobalMap();
+          const el = document.getElementById("globalHoverInfo");
+          if (el) {
+            if (hitNode) {
+              const cnt = ckData.filter(c => c.a === hitNode || c.m === hitNode || c.b === hitNode).length;
+              el.innerHTML = `<strong>노드 호버</strong><br /><span style="color:#6ee7b7; font-weight:700;">${getNodeDisp(hitNode)}</span> · 연결 ${cnt}건`;
+            } else if (hitCk >= 0) {
+              const ck = ckData[hitCk];
+              el.innerHTML = `<strong>솜방망이 호버</strong><br /><span style="color:#fde68a; font-weight:700;">${getNodeDisp(ck.a)}—★${getNodeDisp(ck.m)}—${getNodeDisp(ck.b)}</span><div class="muted">${ck.hook || ""}</div>`;
+            } else {
+              el.innerHTML = `<strong>호버 정보</strong><br /><span class="muted">마우스를 노드나 캡슐 위에 올려보세요.</span>`;
+            }
+          }
+        }
+      });
+      gc.addEventListener("pointerleave", () => {
+        globalHover = { nodeId: null, ckIdx: -1 };
+        drawGlobalMap();
+      });
+    }
+
+    /* --- Views --- */
+    function switchView(view) {
+      if (quizFlipTimer) { clearTimeout(quizFlipTimer); quizFlipTimer = null; }
+      if (view === "quiz") {
+        quizFlipped = false;
+        const card = document.getElementById("quizFlipCard");
+        if (card) card.classList.remove("is-flipped");
+        const mEl = document.getElementById("quizM");
+        if (mEl) { mEl.textContent = "?"; mEl.classList.remove("revealed"); }
+      }
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+      document.querySelectorAll(".view-section").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
+      if (view === "map") { drawSingleMap(); startMapPhysics(); }
+      if (view === "global") { drawGlobalMap(); startMapPhysics(); }
+    }
+    function prevCk() { if (!ckData.length) return; currentIdx = (currentIdx - 1 + ckData.length) % ckData.length; saveState(); renderAll(); }
+    function nextCk() { if (!ckData.length) return; currentIdx = (currentIdx + 1) % ckData.length; saveState(); renderAll(); }
+    function toggleHint() {
+      const el = document.getElementById("quizHintBox");
+      const ck = ckData[currentIdx];
+      el.textContent = ck?.hint ? `힌트: ${ck.hint}` : "등록된 힌트가 없습니다.";
+      el.style.display = el.style.display === "none" ? "block" : "none";
+    }
+    function revealBridge() { switchView("story"); }
+    function setListSort(mode) { listSort = mode; renderList(); }
+    function setDomainSort(mode) { domainSort = mode; renderDomains(); }
+    function clearDomainFilter() { domainFilter = null; authorFilter = null; renderList(); }
+    function filterByAuthor(authorName) {
+      authorFilter = authorName;
+      domainFilter = null;
+      switchView("list");
+      renderList();
+      toast(`${authorName} 님이 등록한 CK 리스트를 표시합니다.`);
+    }
+
+    let quizFlipped = false;
+    let quizFlipTimer = null;
+    function flipQuizBridge() {
+      const ck = ckData[currentIdx];
+      if (!ck) return;
+      if (quizFlipTimer) {
+        clearTimeout(quizFlipTimer);
+        quizFlipTimer = null;
+      }
+      quizFlipped = true;
+      const card = document.getElementById("quizFlipCard");
+      const mEl = document.getElementById("quizM");
+      if (card) card.classList.add("is-flipped");
+      if (mEl) {
+        mEl.textContent = `★ ${getNodeDisp(ck.m)}`;
+        mEl.classList.add("revealed");
+      }
+      quizFlipTimer = setTimeout(() => {
+        quizFlipTimer = null;
+        switchView("story");
+        renderStory();
+      }, 620);
+    }
+
+    function renderQuiz() {
+      const ck = ckData[currentIdx];
+      if (quizFlipTimer) { clearTimeout(quizFlipTimer); quizFlipTimer = null; }
+      quizFlipped = false;
+      document.getElementById("vaultCount").textContent = vaultIds.size;
+      if (!ck) return;
+      document.getElementById("introText").textContent = ck.hook ? `힌트 요약: ${ck.hook}` : "카드를 클릭하면 환승역이 공개됩니다";
+      document.getElementById("quizCounter").textContent = `${currentIdx + 1} / ${ckData.length}`;
+      document.getElementById("quizA").textContent = getNodeDisp(ck.a);
+      document.getElementById("quizB").textContent = getNodeDisp(ck.b);
+      const card = document.getElementById("quizFlipCard");
+      if (card) card.classList.remove("is-flipped");
+      const mEl = document.getElementById("quizM");
+      mEl.textContent = "?";
+      mEl.classList.remove("revealed");
+      document.getElementById("quizBackRoute").textContent = `${getNodeDisp(ck.a)} — ★ ${getNodeDisp(ck.m)} — ${getNodeDisp(ck.b)}`;
+      document.getElementById("quizBackHook").textContent = ck.hook || "";
+      document.getElementById("quizHintBox").style.display = "none";
+    }
+
+    function renderStory() {
+      const ck = ckData[currentIdx];
+      const panel = document.getElementById("storyPanel");
+      if (!ck) { panel.innerHTML = "표시할 CK가 없습니다."; return; }
+      const inVault = vaultIds.has(ck.id);
+      const authorProfile = profiles[ck.author_id];
+      const lv = authorProfile ? (authorProfile.level || 1) : (ck.author_level || 1);
+      const authorBadge = `<span class="pill level">${getLevelLabel(lv)}</span>` +
+        (authorProfile ? ` <span class="pill ${authorProfile.verified ? "verified" : "unverified"}">${authorProfile.verified ? "인증" : "미인증"}</span>` : "");
+      const wikiUrl = (label) => `https://${currentLang === "en" ? "en" : (currentLang === "ja" ? "ja" : "ko")}.wikipedia.org/wiki/${encodeURIComponent(label)}`;
+      const makeNodePill = (nodeId, isBridge = false) => {
+        const label = getNodeDisp(nodeId);
+        return `<span class="story-node-pill${isBridge ? " bridge" : ""}">${isBridge ? "★ " : ""}${label} <a class="wiki-link" href="${wikiUrl(label)}" target="_blank" rel="noopener noreferrer" title="${label} 위키백과">[W]</a></span>`;
+      };
+      panel.innerHTML = `
+        <div class="row-actions" style="justify-content:space-between;">
+          <div class="story-route-row">
+            ${makeNodePill(ck.a, false)}
+            <span class="muted" style="font-weight:700;">—</span>
+            ${makeNodePill(ck.m, true)}
+            <span class="muted" style="font-weight:700;">—</span>
+            ${makeNodePill(ck.b, false)}
+          </div>
+          <div class="row-actions">
+            <button class="btn" onclick="voteCk('${ck.id}', 1)">👍 ${ck.likes || 0}</button>
+            <button class="btn" onclick="voteCk('${ck.id}', -1)">👎 ${ck.dislikes || 0}</button>
+            <button class="btn" onclick="toggleVault('${ck.id}')">${inVault ? "창고에 있음" : "창고 담기"}</button>
+            <button class="btn" onclick="openAddModal('${ck.id}')">수정</button>
+            <button class="btn btn-danger" onclick="deleteCk('${ck.id}')">삭제</button>
+          </div>
+        </div>
+        <div class="story-conclusion-box"><span>⚡</span><span>${ck.hook || ""}</span></div>
+        <div class="story-box">${ck.story || ""}</div>
+        <div class="muted" style="margin-top:10px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          작성자: <button class="btn" style="padding:2px 8px;font-size:0.8rem;" onclick="filterByAuthor('${(ck.author || "익명").replace(/'/g, "\\'")}')"><strong>${ck.author || "익명"}</strong></button> ${authorBadge}
+        </div>
+      `;
+      document.getElementById("commentList").innerHTML = (ck.comments || []).map(c =>
+        `<div class="list-row"><div><strong>${c.author}</strong> <span class="pill level">${getLevelLabel(c.author_level || 1)}</span> <span class="muted" style="margin-left:6px;">${c.text}</span></div></div>`
+      ).join("") || `<div class="muted">아직 댓글이 없습니다.</div>`;
+    }
+
+    function renderList() {
+      const items = ckData
+        .filter(c => (!domainFilter || c.a === domainFilter || c.m === domainFilter || c.b === domainFilter) && (!authorFilter || (c.author || "익명") === authorFilter))
+        .slice()
+        .sort((a, b) => listSort === "popular" ? ((b.likes || 0) - (b.dislikes || 0)) - ((a.likes || 0) - (a.dislikes || 0)) : 0);
+      document.getElementById("listFilterLabel").textContent = authorFilter
+        ? `CK 리스트 · 작성자: ${authorFilter} (${items.length}건)`
+        : (domainFilter ? `CK 리스트 · 역 필터: ${getNodeDisp(domainFilter)} (${items.length}건)` : `CK 리스트 (${items.length}건)`);
+      document.getElementById("ckListContainer").innerHTML = items.map(ck => {
+        const idx = ckData.findIndex(x => x.id === ck.id);
+        return `<div class="list-row">
+          <div class="list-main" onclick="currentIdx=${idx}; switchView('story'); renderStory();">
+            <strong style="white-space:nowrap;">${getNodeDisp(ck.a)} — ★ ${getNodeDisp(ck.m)} — ${getNodeDisp(ck.b)}</strong>
+            <span class="list-hook">${ck.hook || ""}</span>
+          </div>
+          <div class="row-actions" style="flex-shrink:0;">
+            <span class="muted">👍 ${ck.likes || 0}</span>
+            <button class="btn" onclick="toggleVault('${ck.id}')">${vaultIds.has(ck.id) ? "★" : "☆"}</button>
+            <button class="btn" onclick="currentIdx=${idx}; resetSingleExpansion(); switchView('map'); drawSingleMap();">지도뷰</button>
+            <button class="btn" onclick="currentIdx=${idx}; switchView('story'); renderStory();">열기</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderDomains() {
+      const counts = getNodeCounts();
+      const ids = Object.keys(nodeRegistry).sort((a, b) =>
+        domainSort === "count" ? (counts[b] || 0) - (counts[a] || 0) || getNodeDisp(a).localeCompare(getNodeDisp(b), "ko") : getNodeDisp(a).localeCompare(getNodeDisp(b), "ko")
+      );
+      document.getElementById("domainListContainer").innerHTML = ids.map(id => `
+        <div class="list-row">
+          <div><strong>${getNodeDisp(id)}</strong> <span class="muted">(${nodeRegistry[id].disambiguation || ""})</span></div>
+          <div class="row-actions">
+            <span class="muted">CK ${counts[id] || 0}개</span>
+            <button class="btn" onclick="domainFilter='${id}'; switchView('list'); renderList();">CK 리스트</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderVault() {
+      const items = ckData.filter(c => vaultIds.has(c.id));
+      document.getElementById("vaultListContainer").innerHTML = items.length
+        ? items.map(ck => {
+            const idx = ckData.findIndex(x => x.id === ck.id);
+            return `<div class="list-row">
+              <div class="list-main" onclick="currentIdx=${idx}; switchView('story'); renderStory();">
+                <strong>${getNodeDisp(ck.a)} — ★ ${getNodeDisp(ck.m)} — ${getNodeDisp(ck.b)}</strong>
+                <span class="list-hook">${ck.hook || ""}</span>
+              </div>
+              <button class="btn" onclick="toggleVault('${ck.id}')">제거</button>
+            </div>`;
+          }).join("")
+        : `<div class="muted">창고에 담긴 CK가 없습니다.</div>`;
+    }
+
+    function renderHof() {
+      const rows = computePointsByAuthor();
+      document.getElementById("hofBody").innerHTML = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><button class="btn" style="padding:2px 8px;font-size:0.82rem;" onclick="filterByAuthor('${r.nickname.replace(/'/g, "\\'")}')">${r.nickname}</button></td>
+          <td><span class="pill level">${getLevelLabel(r.level)}</span></td>
+          <td><span class="pill ${r.verified ? "verified" : "unverified"}">${r.verified ? "인증" : "미인증"}</span></td>
+          <td>${r.count}</td>
+          <td><strong>${r.points} pt</strong></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAll() {
+      renderQuiz();
+      renderStory();
+      renderList();
+      renderDomains();
+      renderVault();
+      renderHof();
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    document.getElementById("navTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".tab-btn");
+      if (btn) switchView(btn.dataset.view);
+    });
+    document.getElementById("langSelect").addEventListener("change", e => {
+      currentLang = e.target.value;
+      saveState();
+      renderAll();
+    });
+
     (async function initApp() {
+      loadProfiles();
       await loadExternalData();
       loadState();
+      ensureGlobalPositions();
+      setupCanvasInteractions();
       document.getElementById("langSelect").value = currentLang;
-      if (currentUser) {
-        document.getElementById("authBtn").textContent = `✉️ ${currentUser.nick}`;
-        document.getElementById("sessionUserLabel").textContent = `${currentUser.nick} (${currentUser.email})`;
-      }
-      document.getElementById("policyToggle").textContent = rewardPolicy === "unconditional" ? "초기: 무조건 지급" : "검증: (좋아요-별로)>3";
-      document.getElementById("vaultCount").textContent = vaultIds.size;
-      recalculateUsers();
-      renderIntro();
-      switchView("quiz");
+      renderBrandLogos();
+      renderAuthHeader();
+      renderAll();
+      setTimeout(dismissSplash, 1400);
     })();
   </script>
 </body>

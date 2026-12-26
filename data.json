@@ -1,783 +1,652 @@
 {
-  "version": "0.6.3",
+  "version": "0.8.5",
+  "exported_at": "2026-12-26T12:44:29.897028Z",
+  "privacy_note": "Excludes private user emails and profile maps.",
   "nodeRegistry": {
-    "node_incheon": {
-      "id": "node_incheon",
-      "origin_lang": "ko",
-      "disambiguation": "대한민국 항구도시",
-      "aliases": [
-        "인천광역시"
-      ],
-      "labels": {
-        "ko": {
-          "disp": "인천",
-          "roman": "Incheon"
-        },
-        "en": {
-          "disp": "Incheon"
-        },
-        "ja": {
-          "disp": "仁川",
-          "roman": "Incheon"
-        }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%EC%9D%B8%EC%B2%9C%EA%B4%91%EC%97%AD%EC%8B%9C"
-    },
     "node_inha": {
-      "id": "node_inha",
       "origin_lang": "ko",
-      "disambiguation": "인천·하와이 이민 성금으로 설립된 대학",
+      "disambiguation": "인천 소재 대학교",
       "aliases": [
         "인하대학교"
       ],
       "labels": {
         "ko": {
-          "disp": "인하대",
-          "roman": "Inha Univ."
+          "disp": "인하대"
         },
         "en": {
-          "disp": "Inha University"
+          "disp": "Inha Univ."
+        },
+        "ja": {
+          "disp": "仁荷大"
         }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%EC%9D%B8%ED%95%98%EB%8C%80%ED%95%99%EA%B5%90"
+      }
     },
-    "node_hawaii": {
-      "id": "node_hawaii",
-      "origin_lang": "en",
-      "disambiguation": "태평양 제도·미국 주",
-      "aliases": [
-        "하와이주"
-      ],
+    "node_incheon": {
+      "origin_lang": "ko",
+      "disambiguation": "대한민국 항구도시",
+      "aliases": [],
       "labels": {
         "ko": {
-          "disp": "하와이",
-          "roman": "Hawaiʻi"
+          "disp": "인천"
+        },
+        "en": {
+          "disp": "Incheon"
+        },
+        "ja": {
+          "disp": "仁川"
+        }
+      }
+    },
+    "node_hawaii": {
+      "origin_lang": "ko",
+      "disambiguation": "미국 태평양 제도 주",
+      "aliases": [],
+      "labels": {
+        "ko": {
+          "disp": "하와이"
         },
         "en": {
           "disp": "Hawaii"
         },
         "ja": {
-          "disp": "ハワイ",
-          "roman": "Hawai"
+          "disp": "ハワイ"
         }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%ED%95%98%EC%99%80%EC%9D%B4%EC%A3%BC"
-    },
-    "node_ukulele": {
-      "id": "node_ukulele",
-      "origin_lang": "haw",
-      "disambiguation": "4현 현악기",
-      "aliases": [
-        "마셰트"
-      ],
-      "labels": {
-        "ko": {
-          "disp": "우쿨렐레",
-          "roman": "Ukulele"
-        },
-        "en": {
-          "disp": "Ukulele"
-        },
-        "ja": {
-          "disp": "ウクレレ",
-          "roman": "Ukulele"
-        }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%EC%9A%B0%EC%BF%A8%EB%A0%90%EB%A0%88"
-    },
-    "node_portugal": {
-      "id": "node_portugal",
-      "origin_lang": "pt",
-      "disambiguation": "이베리아반도 국가",
-      "aliases": [
-        "포르투갈 공화국"
-      ],
-      "labels": {
-        "ko": {
-          "disp": "포르투갈",
-          "roman": "Portugal"
-        },
-        "en": {
-          "disp": "Portugal"
-        },
-        "ja": {
-          "disp": "ポルトガル",
-          "roman": "Porutogaru"
-        }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%ED%8F%AC%EB%A5%B4%ED%88%AC%EA%B0%88"
-    },
-    "node_car": {
-      "id": "node_car",
-      "origin_lang": "ko",
-      "disambiguation": "바퀴 달린 이동수단",
-      "aliases": [
-        "자동차",
-        "승용차"
-      ],
-      "labels": {
-        "ko": {
-          "disp": "차",
-          "roman": "cha"
-        },
-        "en": {
-          "disp": "car"
-        },
-        "ja": {
-          "disp": "車",
-          "roman": "kuruma"
-        }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%EC%9E%90%EB%8F%99%EC%B0%A8"
+      }
     },
     "node_tea": {
-      "id": "node_tea",
       "origin_lang": "ko",
-      "disambiguation": "찻잎을 우려 마시는 음료",
+      "disambiguation": "마시는 잎차·음료",
       "aliases": [
         "녹차",
-        "홍차",
-        "다도"
+        "홍차"
       ],
       "labels": {
         "ko": {
-          "disp": "차",
-          "roman": "cha"
+          "disp": "차"
         },
         "en": {
-          "disp": "tea"
+          "disp": "Tea"
         },
         "ja": {
-          "disp": "茶",
-          "roman": "cha"
+          "disp": "茶"
         }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%EC%B0%A8_%28%EC%9D%8C%EB%A3%8C%29"
+      }
     },
-    "node_tealeaf": {
-      "id": "node_tealeaf",
+    "node_kyoto": {
       "origin_lang": "ko",
-      "disambiguation": "차나무 잎",
-      "aliases": [
-        "찻잎"
-      ],
+      "disambiguation": "일본 전통 문화 도시",
+      "aliases": [],
       "labels": {
         "ko": {
-          "disp": "찻잎",
-          "roman": "chat-ip"
+          "disp": "교토"
         },
         "en": {
-          "disp": "tea leaf"
+          "disp": "Kyoto"
         },
         "ja": {
-          "disp": "茶葉",
-          "roman": "chaba"
+          "disp": "京都"
         }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%EC%B0%A8%EB%82%98%EB%AC%B4"
+      }
     },
-    "node_jeong": {
-      "id": "node_jeong",
+    "node_golf": {
       "origin_lang": "ko",
-      "disambiguation": "한국 문화 특유의 정서(무번역 고유어)",
-      "aliases": [
-        "정서",
-        "인정"
-      ],
+      "disambiguation": "구기 스포츠",
+      "aliases": [],
       "labels": {
         "ko": {
-          "disp": "정",
-          "roman": "Jeong"
+          "disp": "골프"
+        },
+        "en": {
+          "disp": "Golf"
         },
         "ja": {
-          "disp": "情",
-          "roman": "Jō"
+          "disp": "ゴルフ"
         }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%EC%A0%95_%28%EA%B0%90%EC%A0%95%29"
+      }
     },
-    "node_jeong_bridge": {
-      "id": "node_jeong_bridge",
+    "node_vw_golf": {
       "origin_lang": "ko",
-      "disambiguation": "나눔·공동체 의식",
+      "disambiguation": "폭스바겐 해치백 자동차",
       "aliases": [
-        "반찬 나눔"
+        "골프 자동차"
       ],
       "labels": {
         "ko": {
-          "disp": "품앗이",
-          "roman": "Pumasi"
+          "disp": "폭스바겐 골프"
         },
         "en": {
-          "disp": "mutual aid"
-        }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%ED%92%88%EC%95%97%EC%9D%B4"
-    },
-    "node_hygge": {
-      "id": "node_hygge",
-      "origin_lang": "da",
-      "disambiguation": "덴마크의 아늑한 행복감",
-      "aliases": [
-        "휘게"
-      ],
-      "labels": {
-        "ko": {
-          "disp": "휘게",
-          "roman": "Hygge"
-        },
-        "en": {
-          "disp": "hygge"
-        }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%ED%9C%98%EA%B2%8C"
-    },
-    "node_tempura": {
-      "id": "node_tempura",
-      "origin_lang": "pt",
-      "disambiguation": "튀김 요리",
-      "aliases": [
-        "덴푸라"
-      ],
-      "labels": {
-        "ko": {
-          "disp": "덴푸라",
-          "roman": "Tempura"
-        },
-        "en": {
-          "disp": "tempura"
+          "disp": "VW Golf"
         },
         "ja": {
-          "disp": "天ぷら",
-          "roman": "Tenpura"
+          "disp": "VWゴルフ"
         }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%EB%8D%B4%ED%91%B8%EB%9D%BC"
+      }
     },
-    "node_japan": {
-      "id": "node_japan",
-      "origin_lang": "ja",
-      "disambiguation": "동아시아 섬나라",
-      "aliases": [
-        "일본국"
-      ],
+    "node_gulf_stream": {
+      "origin_lang": "ko",
+      "disambiguation": "대서양 난류",
+      "aliases": [],
       "labels": {
         "ko": {
-          "disp": "일본",
-          "roman": "Japan"
+          "disp": "걸프스트림"
         },
         "en": {
-          "disp": "Japan"
+          "disp": "Gulf Stream"
         },
         "ja": {
-          "disp": "日本",
-          "roman": "Nihon"
+          "disp": "メキシコ湾流"
         }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%EC%9D%BC%EB%B3%B8"
+      }
+    },
+    "node_silk_road": {
+      "origin_lang": "ko",
+      "disambiguation": "동서 교역로",
+      "aliases": [],
+      "labels": {
+        "ko": {
+          "disp": "실크로드"
+        },
+        "en": {
+          "disp": "Silk Road"
+        },
+        "ja": {
+          "disp": "シルクロード"
+        }
+      }
+    },
+    "node_dunhuang": {
+      "origin_lang": "ko",
+      "disambiguation": "사막 오아시스 관문",
+      "aliases": [],
+      "labels": {
+        "ko": {
+          "disp": "둔황"
+        },
+        "en": {
+          "disp": "Dunhuang"
+        },
+        "ja": {
+          "disp": "敦煌"
+        }
+      }
     },
     "node_coffee": {
-      "id": "node_coffee",
-      "origin_lang": "ar",
-      "disambiguation": "원두 음료",
-      "aliases": [
-        "에스프레소"
-      ],
+      "origin_lang": "ko",
+      "disambiguation": "원두 추출 음료",
+      "aliases": [],
       "labels": {
         "ko": {
-          "disp": "커피",
-          "roman": "Coffee"
+          "disp": "커피"
         },
         "en": {
-          "disp": "coffee"
+          "disp": "Coffee"
         },
         "ja": {
-          "disp": "コーヒー",
-          "roman": "Kōhī"
+          "disp": "コーヒー"
         }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%EC%BB%A4%ED%94%BC"
+      }
     },
     "node_ethiopia": {
-      "id": "node_ethiopia",
-      "origin_lang": "am",
-      "disambiguation": "동아프리카 국가",
-      "aliases": [
-        "아비시니아"
-      ],
+      "origin_lang": "ko",
+      "disambiguation": "커피 발상지 국가",
+      "aliases": [],
       "labels": {
         "ko": {
-          "disp": "에티오피아",
-          "roman": "Ethiopia"
+          "disp": "에티오피아"
         },
         "en": {
           "disp": "Ethiopia"
         },
         "ja": {
-          "disp": "エチオピア",
-          "roman": "Etiopia"
+          "disp": "エチオピア"
         }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%EC%97%90%ED%8B%B0%EC%98%A4%ED%94%BC%EC%95%84"
+      }
     },
-    "node_sausage": {
-      "id": "node_sausage",
-      "origin_lang": "de",
-      "disambiguation": "가공육",
-      "aliases": [
-        "소시지"
-      ],
+    "node_vienna": {
+      "origin_lang": "ko",
+      "disambiguation": "카페 문화의 도시",
+      "aliases": [],
       "labels": {
         "ko": {
-          "disp": "소시지",
-          "roman": "Sausage"
+          "disp": "빈"
         },
         "en": {
-          "disp": "sausage"
+          "disp": "Vienna"
         },
         "ja": {
-          "disp": "ソーセージ",
-          "roman": "Sōsēji"
+          "disp": "ウィーン"
         }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%EC%86%8C%EC%8B%9C%EC%A7%80"
+      }
     },
-    "node_germany": {
-      "id": "node_germany",
-      "origin_lang": "de",
-      "disambiguation": "중부 유럽 국가",
-      "aliases": [
-        "독일"
-      ],
+    "node_hangul": {
+      "origin_lang": "ko",
+      "disambiguation": "훈민정음 문자 체계",
+      "aliases": [],
       "labels": {
         "ko": {
-          "disp": "독일",
-          "roman": "Germany"
+          "disp": "한글"
         },
         "en": {
-          "disp": "Germany"
+          "disp": "Hangul"
         },
         "ja": {
-          "disp": "ドイツ",
-          "roman": "Doitsu"
+          "disp": "ハングル"
         }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%EB%8F%85%EC%9D%BC"
+      }
     },
-    "node_patagonia": {
-      "id": "node_patagonia",
-      "origin_lang": "en",
-      "disambiguation": "친환경 아웃도어 브랜드",
-      "aliases": [
-        "Patagonia",
-        "이본 쉬나드"
-      ],
+    "node_typographic": {
+      "origin_lang": "ko",
+      "disambiguation": "활자 인쇄 기술",
+      "aliases": [],
       "labels": {
         "ko": {
-          "disp": "파타고니아",
-          "roman": "Patagonia"
+          "disp": "금속활자"
         },
         "en": {
-          "disp": "Patagonia"
+          "disp": "Metal Type"
         },
         "ja": {
-          "disp": "パタゴニア",
-          "roman": "Patagonia"
+          "disp": "金属活字"
         }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%ED%8C%8C%ED%83%80%EA%B3%A0%EB%8B%88%EC%95%84_%28%EA%B8%B0%EC%97%85%29"
+      }
     },
-    "node_climbing": {
-      "id": "node_climbing",
-      "origin_lang": "en",
-      "disambiguation": "암벽 등반 스포츠",
-      "aliases": [
-        "암벽등반",
-        "클라이밍"
-      ],
+    "node_unicode": {
+      "origin_lang": "ko",
+      "disambiguation": "국제 문자 인코딩",
+      "aliases": [],
       "labels": {
         "ko": {
-          "disp": "클라이밍",
-          "roman": "Climbing"
+          "disp": "유니코드"
         },
         "en": {
-          "disp": "Climbing"
+          "disp": "Unicode"
         },
         "ja": {
-          "disp": "クライミング",
-          "roman": "Climbing"
+          "disp": "ユニコード"
         }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%EC%95%94%EB%B2%BD%EB%93%B1%EB%B0%98"
+      }
     },
-    "node_insubong": {
-      "id": "node_insubong",
+    "node_lighthouse": {
       "origin_lang": "ko",
-      "disambiguation": "북한산 화강암 암벽 봉우리",
-      "aliases": [
-        "북한산 인수봉",
-        "쉬나드 길"
-      ],
+      "disambiguation": "항해 유도 등대",
+      "aliases": [],
       "labels": {
         "ko": {
-          "disp": "인수봉",
-          "roman": "Insubong"
+          "disp": "등대"
         },
         "en": {
-          "disp": "Insubong Peak"
+          "disp": "Lighthouse"
         },
         "ja": {
-          "disp": "仁寿峰",
-          "roman": "Insubong"
+          "disp": "灯台"
         }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%EC%9D%B8%EC%88%98%EB%B4%89"
+      }
     },
-    "node_custom_1798125501364_M": {
-      "id": "node_custom_1798125501364_M",
+    "node_fresnel": {
       "origin_lang": "ko",
-      "disambiguation": "사용자 추가 개념",
-      "aliases": [
-        "wind"
-      ],
+      "disambiguation": "계단식 집광 렌즈",
+      "aliases": [],
       "labels": {
         "ko": {
-          "disp": "wind"
+          "disp": "프레넬 렌즈"
+        },
+        "en": {
+          "disp": "Fresnel Lens"
+        },
+        "ja": {
+          "disp": "フレネルレンズ"
         }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/wind"
+      }
     },
-    "node_custom_1798125552047_B": {
-      "id": "node_custom_1798125552047_B",
+    "node_projector": {
       "origin_lang": "ko",
-      "disambiguation": "사용자 추가 개념",
-      "aliases": [
-        "golf"
-      ],
+      "disambiguation": "영상 투사 장치",
+      "aliases": [],
       "labels": {
         "ko": {
-          "disp": "golf"
+          "disp": "프로젝터"
+        },
+        "en": {
+          "disp": "Projector"
+        },
+        "ja": {
+          "disp": "プロジェクター"
         }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/golf"
+      }
     },
-    "node_custom_1798125933231_M": {
-      "id": "node_custom_1798125933231_M",
+    "node_velcro": {
       "origin_lang": "ko",
-      "disambiguation": "사용자 추가 개념",
-      "aliases": [
-        "Folkswagen"
-      ],
+      "disambiguation": "찍찍이 패스너",
+      "aliases": [],
       "labels": {
         "ko": {
-          "disp": "Folkswagen"
+          "disp": "벨크로"
+        },
+        "en": {
+          "disp": "Velcro"
+        },
+        "ja": {
+          "disp": "ベルクロ"
         }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/Folkswagen"
+      }
     },
-    "node_custom_1798125984648_M": {
-      "id": "node_custom_1798125984648_M",
+    "node_burdock": {
       "origin_lang": "ko",
-      "disambiguation": "사용자 추가 개념",
-      "aliases": [
-        "폭스바겐"
-      ],
+      "disambiguation": "갈고리 씨앗 식물",
+      "aliases": [],
       "labels": {
         "ko": {
-          "disp": "폭스바겐"
+          "disp": "우엉 씨앗"
+        },
+        "en": {
+          "disp": "Burdock Seed"
+        },
+        "ja": {
+          "disp": "ゴボウの種"
         }
-      },
-      "wiki": "https://ko.wikipedia.org/wiki/%ED%8F%AD%EC%8A%A4%EB%B0%94%EA%B2%90"
+      }
+    },
+    "node_spacesuit": {
+      "origin_lang": "ko",
+      "disambiguation": "우주 비행 복장",
+      "aliases": [],
+      "labels": {
+        "ko": {
+          "disp": "우주복"
+        },
+        "en": {
+          "disp": "Spacesuit"
+        },
+        "ja": {
+          "disp": "宇宙服"
+        }
+      }
+    },
+    "node_compass": {
+      "origin_lang": "ko",
+      "disambiguation": "방위 측정 기구",
+      "aliases": [],
+      "labels": {
+        "ko": {
+          "disp": "나침반"
+        },
+        "en": {
+          "disp": "Compass"
+        },
+        "ja": {
+          "disp": "コンパス"
+        }
+      }
+    },
+    "node_lodestone": {
+      "origin_lang": "ko",
+      "disambiguation": "천연 자철석",
+      "aliases": [],
+      "labels": {
+        "ko": {
+          "disp": "자철석"
+        },
+        "en": {
+          "disp": "Lodestone"
+        },
+        "ja": {
+          "disp": "磁鉄鉱"
+        }
+      }
+    },
+    "node_gps": {
+      "origin_lang": "ko",
+      "disambiguation": "위성 항법 시스템",
+      "aliases": [],
+      "labels": {
+        "ko": {
+          "disp": "GPS"
+        },
+        "en": {
+          "disp": "GPS"
+        },
+        "ja": {
+          "disp": "GPS"
+        }
+      }
+    },
+    "node_vaccine": {
+      "origin_lang": "ko",
+      "disambiguation": "면역 예방 접종",
+      "aliases": [],
+      "labels": {
+        "ko": {
+          "disp": "백신"
+        },
+        "en": {
+          "disp": "Vaccine"
+        },
+        "ja": {
+          "disp": "ワクチン"
+        }
+      }
+    },
+    "node_cowpox": {
+      "origin_lang": "ko",
+      "disambiguation": "우두 바이러스",
+      "aliases": [],
+      "labels": {
+        "ko": {
+          "disp": "우두"
+        },
+        "en": {
+          "disp": "Cowpox"
+        },
+        "ja": {
+          "disp": "牛痘"
+        }
+      }
+    },
+    "node_herd_immunity": {
+      "origin_lang": "ko",
+      "disambiguation": "집단 방어 원리",
+      "aliases": [],
+      "labels": {
+        "ko": {
+          "disp": "집단면역"
+        },
+        "en": {
+          "disp": "Herd Immunity"
+        },
+        "ja": {
+          "disp": "集団免疫"
+        }
+      }
+    },
+    "node_paper": {
+      "origin_lang": "ko",
+      "disambiguation": "기록용 종이",
+      "aliases": [],
+      "labels": {
+        "ko": {
+          "disp": "종이"
+        },
+        "en": {
+          "disp": "Paper"
+        },
+        "ja": {
+          "disp": "紙"
+        }
+      }
+    },
+    "node_wasp_nest": {
+      "origin_lang": "ko",
+      "disambiguation": "말벌 섬유 집",
+      "aliases": [],
+      "labels": {
+        "ko": {
+          "disp": "말벌집"
+        },
+        "en": {
+          "disp": "Wasp Nest"
+        },
+        "ja": {
+          "disp": "スズメバチの巣"
+        }
+      }
+    },
+    "node_origami": {
+      "origin_lang": "ko",
+      "disambiguation": "종이접기 예술",
+      "aliases": [],
+      "labels": {
+        "ko": {
+          "disp": "오리가미"
+        },
+        "en": {
+          "disp": "Origami"
+        },
+        "ja": {
+          "disp": "折り紙"
+        }
+      }
     }
   },
   "ckData": [
     {
       "id": "ck_001",
-      "hook": "인천·하와이 이민 성금이 만든 ‘인하대’ 이름의 유래",
-      "created_at": "2026-12-14",
-      "author": "역사큐레이터",
       "a": "node_incheon",
       "m": "node_inha",
       "b": "node_hawaii",
-      "synapse_type": "명칭 유래",
-      "hint": "두 도시 글자를 합친 대학",
-      "story": "인천 이민자 성금으로 세워진 인하대는 인천과 하와이를 잇습니다.",
-      "ref": "인하대학교",
-      "reactions": {
-        "likes": 15,
-        "dislikes": 1,
-        "userVote": null
-      },
-      "comments": [
-        {
-          "author": "지식항해사",
-          "text": "출발점 퀴즈로 좋아요!",
-          "date": "2026-12-15"
-        }
-      ],
-      "reward": {
-        "points": 10,
-        "ref_bonus": 10
-      }
+      "hook": "하와이 이주 동포의 성금으로 세워진 대학",
+      "hint": "사탕수수 농장",
+      "story": "인천을 떠나 하와이로 이주한 동포들이 모은 성금이 인하대학교 설립의 밑거름이 되었습니다.",
+      "author": "선로지기",
+      "author_level": 3,
+      "likes": 4,
+      "dislikes": 0,
+      "comments": []
     },
     {
       "id": "ck_002",
-      "hook": "포르투갈 이민자의 현악기가 하와이에서 우쿨렐레가 되기까지",
-      "created_at": "2026-12-15",
-      "author": "지식항해사",
-      "a": "node_hawaii",
-      "m": "node_ukulele",
-      "b": "node_portugal",
-      "synapse_type": "문화 전파",
-      "hint": "포르투갈 이민자의 현악기",
-      "story": "포르투갈 이민자들이 가져온 현악기가 하와이에서 우쿨렐레가 되었습니다.",
-      "ref": "우쿨렐레",
-      "reactions": {
-        "likes": 11,
-        "dislikes": 2,
-        "userVote": null
-      },
-      "comments": [],
-      "reward": {
-        "points": 30,
-        "ref_bonus": 10
-      }
+      "a": "node_incheon",
+      "m": "node_tea",
+      "b": "node_kyoto",
+      "hook": "항구와 다도 문화가 만나는 접점",
+      "hint": "잎차",
+      "story": "무역과 교류의 역사 속에서 차(茶) 문화는 지역 간 감각을 잇는 환승역 역할을 합니다.",
+      "author": "역무원",
+      "author_level": 2,
+      "likes": 2,
+      "dislikes": 0,
+      "comments": []
     },
     {
       "id": "ck_003",
-      "hook": "동음이의어 ‘차’ 두 개념이 찻잎 운송 맥락에서 만나는 법",
-      "created_at": "2026-12-16",
-      "author": "시냅스헌터",
-      "a": "node_car",
-      "m": "node_tealeaf",
-      "b": "node_tea",
-      "synapse_type": "중의어 대비",
-      "hint": "동음이의어 '차' 두 개념의 접점",
-      "story": "한글로는 같지만 '차(자동차)'와 '차(음료)'는 다른 개념이며, 찻잎 운송이라는 맥락에서 만날 수 있습니다.",
-      "ref": "동음이의어",
-      "reactions": {
-        "likes": 18,
-        "dislikes": 1,
-        "userVote": null
-      },
-      "comments": [
-        {
-          "author": "나(탐험가)",
-          "text": "중의어 분리가 핵심이네요!",
-          "date": "2026-12-17"
-        }
-      ],
-      "reward": {
-        "points": 10,
-        "ref_bonus": 10
-      }
+      "a": "node_gulf_stream",
+      "m": "node_vw_golf",
+      "b": "node_golf",
+      "hook": "폭스바겐 골프 자동차와 스포츠 골프는 관련 없다",
+      "hint": "독일어 Golfstrom",
+      "story": "폭스바겐 골프는 멕시코만 난류(걸프스트림)에서 이름을 빌렸을 뿐 스포츠 골프와는 무관합니다.",
+      "author": "선로지기",
+      "author_level": 3,
+      "likes": 7,
+      "dislikes": 0,
+      "comments": []
     },
     {
       "id": "ck_004",
-      "hook": "번역이 어려운 한국의 ‘정’과 덴마크 ‘휘게’의 결 비교",
-      "created_at": "2026-12-17",
-      "author": "나(탐험가)",
-      "a": "node_jeong",
-      "m": "node_jeong_bridge",
-      "b": "node_hygge",
-      "synapse_type": "다국어·무번역 비교",
-      "hint": "영어에 1:1 번역이 없는 정서",
-      "story": "한국의 '정'은 영어에 딱 맞는 단어가 없어 로마자/설명 폴백을 쓰며, 덴마크 '휘게'와 정서적 결을 비교할 수 있습니다.",
-      "ref": "문화비교",
-      "reactions": {
-        "likes": 14,
-        "dislikes": 0,
-        "userVote": null
-      },
-      "comments": [],
-      "reward": {
-        "points": 30,
-        "ref_bonus": 10
-      }
+      "a": "node_silk_road",
+      "m": "node_dunhuang",
+      "b": "node_tea",
+      "hook": "사막 오아시스에서 교차한 차 무역의 기억",
+      "hint": "막고굴과 대상",
+      "story": "둔황은 동서 교역의 관문으로, 차와 비단·불교 문화가 함께 이동하던 환승역이었습니다.",
+      "author": "역무원",
+      "author_level": 2,
+      "likes": 5,
+      "dislikes": 0,
+      "comments": []
     },
     {
       "id": "ck_005",
-      "hook": "포르투갈 선교사의 튀김 조리법이 일본 덴푸라가 된 사연",
-      "created_at": "2026-12-18",
-      "author": "역사큐레이터",
-      "a": "node_portugal",
-      "m": "node_tempura",
-      "b": "node_japan",
-      "synapse_type": "언어·음식 전파",
-      "hint": "선교사가 전한 튀김",
-      "story": "포르투갈 선교사의 조리법이 일본에서 덴푸라로 자리 잡았습니다.",
-      "ref": "덴푸라",
-      "reactions": {
-        "likes": 8,
-        "dislikes": 2,
-        "userVote": null
-      },
-      "comments": [],
-      "reward": {
-        "points": 30,
-        "ref_bonus": 10
-      }
+      "a": "node_ethiopia",
+      "m": "node_coffee",
+      "b": "node_vienna",
+      "hook": "고원 원두가 유럽의 사유 공간으로 이어진 노선",
+      "hint": "카페 문화",
+      "story": "에티오피아에서 출발한 커피는 교역로를 거쳐 빈의 카페 문화 속에서 철학·예술 담론을 품었습니다.",
+      "author": "선로지기",
+      "author_level": 3,
+      "likes": 6,
+      "dislikes": 0,
+      "comments": []
     },
     {
       "id": "ck_006",
-      "hook": "에티오피아 커피가 하와이 코나 농장까지 이어진 여정",
-      "created_at": "2026-12-19",
-      "author": "지식항해사",
-      "a": "node_hawaii",
-      "m": "node_coffee",
-      "b": "node_ethiopia",
-      "synapse_type": "작물 전파",
-      "hint": "코나 커피와 기원지",
-      "story": "에티오피아에서 시작된 커피 문화가 세계를 거쳐 하와이 코나 농장까지 이어집니다.",
-      "ref": "커피",
-      "reactions": {
-        "likes": 7,
-        "dislikes": 1,
-        "userVote": null
-      },
-      "comments": [],
-      "reward": {
-        "points": 30,
-        "ref_bonus": 10
-      }
+      "a": "node_hangul",
+      "m": "node_typographic",
+      "b": "node_unicode",
+      "hook": "조합 원리를 지닌 문자가 디지털 표준에 닿기까지",
+      "hint": "초성·중성·종성",
+      "story": "문자 설계의 과학성과 인쇄 기술의 축적은 유니코드 시대의 다국어 표현 체계로 확장되었습니다.",
+      "author": "설계자K",
+      "author_level": 4,
+      "likes": 8,
+      "dislikes": 0,
+      "comments": []
     },
     {
       "id": "ck_007",
-      "hook": "독일 소시지 문화가 자동차 로드트립과 함께 떠오르는 이유",
-      "created_at": "2026-12-20",
-      "author": "시냅스헌터",
-      "a": "node_germany",
-      "m": "node_sausage",
-      "b": "node_car",
-      "synapse_type": "생활사 연결",
-      "hint": "고속도로 휴게소와 이동수단",
-      "story": "독일의 소시지 문화는 자동차 여행·로드트립의 상징과 자주 함께 등장합니다.",
-      "ref": "소시지",
-      "reactions": {
-        "likes": 6,
-        "dislikes": 3,
-        "userVote": null
-      },
-      "comments": [],
-      "reward": {
-        "points": 30,
-        "ref_bonus": 0
-      }
+      "a": "node_lighthouse",
+      "m": "node_fresnel",
+      "b": "node_projector",
+      "hook": "바다의 빛을 모으던 렌즈가 거실의 스크린으로",
+      "hint": "계단식 집광",
+      "story": "등대 광량을 극대화하기 위해 고안된 프레넬 렌즈는 얇고 가벼운 광학계로 초단초점 프로젝터에도 쓰입니다.",
+      "author": "역무원",
+      "author_level": 2,
+      "likes": 3,
+      "dislikes": 0,
+      "comments": []
     },
     {
       "id": "ck_008",
-      "hook": "음료로서의 ‘차’와 커피가 만든 세계 양대 카페인 축",
-      "created_at": "2026-12-21",
-      "author": "나(탐험가)",
-      "a": "node_tea",
-      "m": "node_coffee",
-      "b": "node_ethiopia",
-      "synapse_type": "기호음료 비교",
-      "hint": "차(음료)와 커피의 교차",
-      "story": "음료로서의 '차'는 커피와 함께 세계 양대 카페인 문화 축을 이룹니다.",
-      "ref": "기호음료",
-      "reactions": {
-        "likes": 5,
-        "dislikes": 4,
-        "userVote": null
-      },
-      "comments": [],
-      "reward": {
-        "points": 30,
-        "ref_bonus": 10
-      }
+      "a": "node_burdock",
+      "m": "node_velcro",
+      "b": "node_spacesuit",
+      "hook": "산책길 씨앗의 갈고리가 무중력 장비를 잠그다",
+      "hint": "생체모방공학",
+      "story": "개옷에 달라붙던 우엉 씨앗의 미세 갈고리 구조에서 착안한 벨크로는 우주복 체결의 핵심이 되었습니다.",
+      "author": "선로지기",
+      "author_level": 3,
+      "likes": 9,
+      "dislikes": 0,
+      "comments": []
     },
     {
       "id": "ck_009",
-      "hook": "‘차(음료)’ 환승 허브로 다시 읽는 동아시아 항구 교류",
-      "created_at": "2026-12-22",
-      "author": "역사큐레이터",
-      "a": "node_japan",
-      "m": "node_tea",
-      "b": "node_incheon",
-      "synapse_type": "환승 허브 연결",
-      "hint": "차(음료) 노드를 통한 재연결",
-      "story": "동아시아 차(음료) 문화권의 접점을 통해 항구 도시 간 교류를 살핍니다.",
-      "ref": "차문화",
-      "reactions": {
-        "likes": 4,
-        "dislikes": 0,
-        "userVote": null
-      },
-      "comments": [],
-      "reward": {
-        "points": 50,
-        "ref_bonus": 10
-      }
+      "a": "node_lodestone",
+      "m": "node_compass",
+      "b": "node_gps",
+      "hook": "자석 바늘의 방향 감각이 위성 좌표계로 진화",
+      "hint": "항법의 역사",
+      "story": "천연 자철석과 나침반이 열었던 대항해의 길은 오늘날 인공위성 기반 GPS 항법으로 이어집니다.",
+      "author": "설계자K",
+      "author_level": 4,
+      "likes": 5,
+      "dislikes": 0,
+      "comments": []
     },
     {
       "id": "ck_010",
-      "hook": "따뜻한 차 한 잔이 완성하는 휘게의 아늑함",
-      "created_at": "2026-12-23",
-      "author": "지식항해사",
-      "a": "node_hygge",
-      "m": "node_tea",
-      "b": "node_germany",
-      "synapse_type": "일상 정서 연결",
-      "hint": "따뜻한 차 한 잔의 여유",
-      "story": "휘게의 아늑함은 따뜻한 차(음료)와 함께할 때 더욱 선명해집니다.",
-      "ref": "휘게",
-      "reactions": {
-        "likes": 10,
-        "dislikes": 1,
-        "userVote": null
-      },
-      "comments": [],
-      "reward": {
-        "points": 50,
-        "ref_bonus": 10
-      }
-    },
-    {
-      "id": "ck_011",
-      "hook": "회사대표 이본 쉬나드가 인수봉에 암벽등반로를 개척했다.",
-      "created_at": "2026-12-24",
-      "author": "나(탐험가)",
-      "a": "node_patagonia",
-      "m": "node_climbing",
-      "b": "node_insubong",
-      "synapse_type": "브랜드·인물 인연",
-      "hint": "파타고니아 창립자와 북한산의 인연",
-      "story": "아웃도어 브랜드 파타고니아는 친환경 보호를 사업의 가치로 내세우지요. 사실 회사의 시작은 의류가 아니라 산악전문장비였구요. 산악인이자 창립자 이본 쉬나드는 1960년대 주한미군으로 근무할 때 인수봉 암벽을 오르내리며 쉬나드 A, B라는 암벽등반루트를 개척한 인연도 있지요.",
-      "ref": "이본 쉬나드·인수봉",
-      "reactions": {
-        "likes": 0,
-        "dislikes": 0,
-        "userVote": null
-      },
-      "comments": [],
-      "reward": {
-        "points": 30,
-        "ref_bonus": 10
-      }
-    },
-    {
-      "id": "ck_012",
-      "created_at": "2026-12-24",
-      "author": "나(탐험가)",
-      "a": "node_car",
-      "m": "node_custom_1798125984648_M",
-      "b": "node_custom_1798125552047_B",
-      "hook": "폭스바겐 골프 자동차와 골프는 관련없다.",
-      "synapse_type": "자유 연결",
-      "hint": "직접 등록한 연결",
-      "story": "독일 폭스바겐 골프 자동차는 1974년 기존의 인기모델 비틀의 후속 모델로 개발된 해치백 스타일의 컴팩트카이지요. 하지만 스포츠 골프와는 아무런 연관이 없어요^^ 독일어로 멕시코만 해류를 걸프스트림( Golfstrom )에서 유래되었다네요.",
-      "ref": "사용자 등록",
-      "reactions": {
-        "likes": 0,
-        "dislikes": 0,
-        "userVote": null
-      },
-      "comments": [],
-      "reward": {
-        "points": 30,
-        "ref_bonus": 0
-      }
+      "a": "node_cowpox",
+      "m": "node_vaccine",
+      "b": "node_herd_immunity",
+      "hook": "작은 면역 실험이 사회 전체의 방패가 되다",
+      "hint": "예방의학",
+      "story": "우두 접종에서 출발한 백신 개념은 개인의 항체를 넘어 공동체 차원의 집단면역으로 확장되었습니다.",
+      "author": "역무원",
+      "author_level": 2,
+      "likes": 4,
+      "dislikes": 0,
+      "comments": []
     }
   ]
 }
