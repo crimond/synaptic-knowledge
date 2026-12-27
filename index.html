@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="./icon-512.svg" />
   <link rel="apple-touch-icon" href="./icon-512.svg" />
-  <title>연지 v0.9.1 · Connecting Knowledge</title>
+  <title>연지 v0.9.2 · Connecting Knowledge</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -546,7 +546,7 @@
     <div class="splash-logo logo-mark" style="width:96px; height:96px;">
       <img src="./icon-512.svg" alt="연지 로고" width="76" height="76" style="width:76px;height:76px;border-radius:18px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;76&quot; height=&quot;76&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
     </div>
-    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.1</span></div>
+    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.2</span></div>
     <div class="splash-sub">Connecting Knowledge · 지식을 잇는 환승역</div>
     <button class="btn btn-primary" style="margin-top:8px;" onclick="dismissSplash()">시작하기</button>
   </div>
@@ -557,7 +557,7 @@
 <img src="./icon-512.svg" alt="연지 로고" width="28" height="28" style="width:28px;height:28px;border-radius:7px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
         <canvas id="headerLogoCanvas" width="26" height="26" style="display:none;"></canvas>
         <span>연지</span>
-        <span class="badge">v0.9.1</span>
+        <span class="badge">v0.9.2</span>
       </div>
       <nav id="navTabs">
         <button class="tab-btn active" data-view="quiz">퀴즈</button>
@@ -569,6 +569,7 @@
         <button class="tab-btn" data-view="vault">내 창고 (<span id="vaultCount">0</span>)</button>
         <button class="tab-btn" data-view="hof">명예의 전당</button>
         <button class="tab-btn" data-view="guide">소개</button>
+        <button class="tab-btn" data-view="admin" id="adminTabBtn" style="display:none;">관리자</button>
       </nav>
     </div>
     <div class="route-bar">
@@ -579,6 +580,7 @@
           <option value="ja">JA</option>
         </select>
         <button class="btn" id="authBtn" onclick="openAuthModal()">✉️ 계정 등록/로그인</button>
+        <button class="btn" id="logoutHeaderBtn" onclick="logoutUser()" style="display:none;">로그아웃</button>
         <span id="sessionLevelBadge" class="pill level" style="display:none;">Lv.1 입문</span>
         <span id="sessionUserBadge" class="pill unverified" style="display:none;">미인증</span>
       </div>
@@ -751,6 +753,33 @@
       </div>
     </section>
 
+    <section class="view-section" id="view-admin">
+      <div class="card-panel">
+        <div class="row-actions" style="justify-content:space-between; margin-bottom:10px;">
+          <div>
+            <strong>🛡️ 관리자 사용자 현황</strong>
+            <div class="muted" style="margin-top:2px;">Lv.4 이상 관리자 전용 · 이메일은 마스킹 표시되며 등급 승격은 DB/운영자 정책으로 관리됩니다.</div>
+          </div>
+          <span class="pill level" id="adminUserCount">0명</span>
+        </div>
+        <table style="margin-top:10px;">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>사용자 이름</th>
+              <th>등급</th>
+              <th>인증</th>
+              <th>이메일(마스킹)</th>
+              <th>등록 CK</th>
+              <th>보상포인트</th>
+              <th>등록일자</th>
+            </tr>
+          </thead>
+          <tbody id="adminUsersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="view-section" id="view-guide">
       <div class="card-panel" style="display:flex; flex-direction:column; gap:14px;">
         <div style="display:grid; grid-template-columns: 156px minmax(0, 1fr); gap:14px; align-items:stretch;">
@@ -801,12 +830,12 @@
         <input id="authNick" type="text" maxlength="16" placeholder="예: 리키아빠" />
       </div>
       <div class="field">
-        <label for="authLevel">레벨 (역할 / 숙련도)</label>
-        <select id="authLevel">
-          <option value="1">Lv.1 입문 (Explorer)</option>
+        <label for="authLevel">레벨 (신규 가입은 Lv.1 일반 사용자 고정)</label>
+        <select id="authLevel" disabled>
+          <option value="1">Lv.1 입문 (일반 사용자)</option>
           <option value="2">Lv.2 연결자 (Connector)</option>
           <option value="3">Lv.3 환승역장 (Station Master)</option>
-          <option value="4">Lv.4 설계자 · 관리자 (Architect)</option>
+          <option value="4">Lv.4 설계자 · 관리자 (운영자 지정)</option>
         </select>
       </div>
       <div id="authError" style="color:var(--danger); font-size:0.82rem; margin-bottom:10px;"></div>
@@ -1068,8 +1097,8 @@
       }
     }
 
-    const STORAGE_KEY = "yeonji_ck_state_v0_9_1";
-    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_0";
+    const STORAGE_KEY = "yeonji_ck_state_v0_9_2";
+    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_1";
     const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6"; // Compatible with v0.7.6 profiles
 
     const LEVEL_LABELS = {
@@ -1317,7 +1346,7 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        version: "0.9.1",
+        version: "0.9.2",
         ckData,
         nodeRegistry,
         currentLang,
@@ -1388,7 +1417,8 @@
     function saveAccount() {
       const email = normalizeEmail(document.getElementById("authEmail").value);
       const nickname = (document.getElementById("authNick").value || "").trim();
-      const level = Number(document.getElementById("authLevel").value) || 1;
+      const existingForLevel = profiles[generateUserId(email)];
+      const level = existingForLevel ? (Number(existingForLevel.level) || 1) : 1;
       const errEl = document.getElementById("authError");
       if (!isValidEmail(email)) { errEl.textContent = "올바른 이메일 형식을 입력해 주세요."; return; }
       if (nickname.length < 2 || nickname.length > 16) { errEl.textContent = "닉네임은 2~16자로 입력해 주세요."; return; }
@@ -1427,11 +1457,22 @@
       const lvBadge = document.getElementById("sessionLevelBadge");
       const vBadge = document.getElementById("sessionUserBadge");
       const addBtn = document.getElementById("addCkBtn");
+      const logoutBtn = document.getElementById("logoutHeaderBtn");
+      const adminTab = document.getElementById("adminTabBtn");
       if (addBtn) {
         addBtn.classList.toggle("btn-locked", !u);
         addBtn.title = u ? "새 CK 등록" : "로그인이 필요합니다";
       }
-      if (!u) { btn.textContent = "✉️ 계정 등록/로그인"; lvBadge.style.display = "none"; vBadge.style.display = "none"; return; }
+      if (logoutBtn) logoutBtn.style.display = u ? "inline-flex" : "none";
+      if (adminTab) adminTab.style.display = isAdminUser(u) ? "inline-flex" : "none";
+      if (!u) {
+        btn.textContent = "✉️ 계정 등록/로그인";
+        lvBadge.style.display = "none";
+        vBadge.style.display = "none";
+        const adminSec = document.getElementById("view-admin");
+        if (adminSec && adminSec.classList.contains("active")) switchView("quiz");
+        return;
+      }
       btn.textContent = `✉️ ${u.nickname}`;
       lvBadge.style.display = "inline-flex"; lvBadge.textContent = getLevelLabel(u.level);
       vBadge.style.display = "inline-flex";
@@ -1542,7 +1583,7 @@
 
     function exportDataJson() {
       const payload = {
-        version: "0.9.1",
+        version: "0.9.2",
         exported_at: new Date().toISOString(),
         privacy_note: "Excludes private user emails and profile maps.",
         nodeRegistry,
@@ -2390,6 +2431,74 @@
       `).join("");
     }
 
+    function maskEmail(email) {
+      if (!email || !email.includes("@")) return "-";
+      const [local, domain] = email.split("@");
+      return (local.slice(0, 1) || "*") + "***@" + domain;
+    }
+    function formatDateKst(iso) {
+      if (!iso) return "-";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "-";
+      return d.toLocaleDateString("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit" });
+    }
+    function renderAdminUsers() {
+      const tbody = document.getElementById("adminUsersBody");
+      const countEl = document.getElementById("adminUserCount");
+      if (!tbody) return;
+      const u = getCurrentUser();
+      if (!isAdminUser(u)) {
+        if (countEl) countEl.textContent = "권한 없음";
+        tbody.innerHTML = `<tr><td colspan="8" class="muted">관리자(Lv.4 이상)만 조회할 수 있습니다.</td></tr>`;
+        return;
+      }
+      const statsMap = new Map();
+      for (const p of Object.values(profiles)) {
+        statsMap.set(p.user_id, {
+          user_id: p.user_id,
+          nickname: p.nickname,
+          level: Number(p.level) || 1,
+          verified: Boolean(p.verified),
+          emailMasked: maskEmail(p.email),
+          created_at: p.created_at || "",
+          count: 0,
+          points: 0
+        });
+      }
+      for (const ck of ckData) {
+        const key = ck.author_id || ck.author || "anon";
+        if (!statsMap.has(key)) {
+          statsMap.set(key, {
+            user_id: key,
+            nickname: ck.author || "익명",
+            level: Number(ck.author_level) || 1,
+            verified: false,
+            emailMasked: "-",
+            created_at: "",
+            count: 0,
+            points: 0
+          });
+        }
+        const entry = statsMap.get(key);
+        entry.count += 1;
+        if (isCkVerified(ck)) entry.points += 30;
+      }
+      const rows = Array.from(statsMap.values()).sort((a, b) => b.points - a.points || b.count - a.count || a.nickname.localeCompare(b.nickname, "ko"));
+      if (countEl) countEl.textContent = `${rows.length}명`;
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><button class="btn" style="padding:2px 8px;font-size:0.82rem;" onclick="filterByAuthor('${r.nickname.replace(/'/g, "\'")}')">${r.nickname}</button></td>
+          <td><span class="pill level">${getLevelLabel(r.level)}</span></td>
+          <td><span class="pill ${r.verified ? "verified" : "unverified"}">${r.verified ? "인증" : "미인증"}</span></td>
+          <td class="muted">${r.emailMasked}</td>
+          <td>${r.count}</td>
+          <td><strong>${r.points} pt</strong></td>
+          <td class="muted">${formatDateKst(r.created_at)}</td>
+        </tr>
+      `).join("");
+    }
+
     function renderAll() {
       renderQuiz();
       renderStory();
@@ -2397,6 +2506,7 @@
       renderDomains();
       renderVault();
       renderHof();
+      renderAdminUsers();
     }
 
     function toast(msg) {
