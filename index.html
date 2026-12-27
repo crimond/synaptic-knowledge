@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="./icon-512.svg" />
   <link rel="apple-touch-icon" href="./icon-512.svg" />
-  <title>연지 v0.9.5.3 · Connecting Knowledge</title>
+  <title>연지 v0.9.5.4 · Connecting Knowledge</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -548,7 +548,7 @@
     <div class="splash-logo logo-mark" style="width:96px; height:96px;">
       <img src="./icon-512.svg" alt="연지 로고" width="76" height="76" style="width:76px;height:76px;border-radius:18px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;76&quot; height=&quot;76&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
     </div>
-    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.5.3</span></div>
+    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.5.4</span></div>
     <div class="splash-sub">Connecting Knowledge · 지식을 잇는 환승역</div>
     <button class="btn btn-primary" style="margin-top:8px;" onclick="dismissSplash()">시작하기</button>
   </div>
@@ -559,7 +559,7 @@
 <img src="./icon-512.svg" alt="연지 로고" width="28" height="28" style="width:28px;height:28px;border-radius:7px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
         <canvas id="headerLogoCanvas" width="26" height="26" style="display:none;"></canvas>
         <span>연지</span>
-        <span class="badge">v0.9.5.3</span>
+        <span class="badge">v0.9.5.4</span>
       </div>
       <nav id="navTabs">
         <button class="tab-btn active" data-view="quiz">퀴즈</button>
@@ -1130,8 +1130,8 @@
       }
     }
 
-    const STORAGE_KEY = "yeonji_ck_state_v0_9_5_3";
-    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_5_1";
+    const STORAGE_KEY = "yeonji_ck_state_v0_9_5_4";
+    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_5_3";
     const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6"; // Compatible with v0.7.6 profiles
 
     const LEVEL_LABELS = {
@@ -1495,7 +1495,7 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        version: "0.9.5.3",
+        version: "0.9.5.4",
         ckData,
         nodeRegistry,
         currentLang,
@@ -1639,10 +1639,43 @@
 
     /* --- CRUD --- */
     
-    /* --- Disambiguation (중의어) --- */
+    /* --- Disambiguation (중의어 · 분야/성격 직접 입력 연동 v0.9.5.4) --- */
     let selectedNodeIds = { a: null, m: null, b: null };
     let forceNewNodeRole = { a: false, m: false, b: false };
     let newNodeDisambig = { a: "", m: "", b: "" };
+    let newNodeDomain = { a: "", m: "", b: "" };
+    let newNodeKind = { a: "", m: "", b: "" };
+
+    function getRoleInputId(role) {
+      return role === "a" ? "ckA" : (role === "m" ? "ckM" : "ckB");
+    }
+    function getRoleBoxId(role) {
+      return role === "a" ? "disambigA" : (role === "m" ? "disambigM" : "disambigB");
+    }
+
+    function ensureNewNodeMeta(role, rawVal) {
+      const ctx = `${document.getElementById("ckHook")?.value.trim() || ""} ${document.getElementById("ckStory")?.value.trim() || ""}`.trim();
+      const guess = classifyNodeHeuristic(rawVal, ctx);
+      if (!newNodeDomain[role]) newNodeDomain[role] = guess.domains[0] || BOOK_DOMAINS[0];
+      if (!newNodeKind[role]) newNodeKind[role] = guess.kind || "concept";
+    }
+
+    function syncRoleTaxonomyToPending(role, rawVal) {
+      if (!rawVal) return;
+      ensureNewNodeMeta(role, rawVal);
+      if (!pendingTaxonomy[role] || pendingTaxonomy[role].label !== rawVal) {
+        pendingTaxonomy[role] = {
+          role,
+          label: rawVal,
+          domains: [newNodeDomain[role]],
+          kind: newNodeKind[role],
+          source: "manual"
+        };
+      } else {
+        pendingTaxonomy[role].domains = [newNodeDomain[role]];
+        pendingTaxonomy[role].kind = newNodeKind[role];
+      }
+    }
 
     function findMatchingNodes(query) {
       const q = (query || "").trim().toLowerCase();
@@ -1661,10 +1694,8 @@
     }
 
     function renderDisambigBox(role) {
-      const boxId = role === "a" ? "disambigA" : (role === "m" ? "disambigM" : "disambigB");
-      const inputId = role === "a" ? "ckA" : (role === "m" ? "ckM" : "ckB");
-      const box = document.getElementById(boxId);
-      const rawVal = document.getElementById(inputId)?.value.trim() || "";
+      const box = document.getElementById(getRoleBoxId(role));
+      const rawVal = document.getElementById(getRoleInputId(role))?.value.trim() || "";
       if (!box) return;
       if (!rawVal) {
         box.style.display = "none";
@@ -1676,17 +1707,26 @@
       const forceNew = forceNewNodeRole[role];
       const disVal = newNodeDisambig[role] || "";
 
-      let html = `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">`;
+      let html = `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">`;
       if (forceNew || matches.length === 0) {
+        ensureNewNodeMeta(role, rawVal);
+        const curDom = newNodeDomain[role];
+        const curKind = newNodeKind[role];
+        const domOpts = BOOK_DOMAINS.map(d => `<option value="${d}"${d === curDom ? " selected" : ""}>${d}</option>`).join("");
+        const kindOpts = ENTITY_KINDS.map(k => `<option value="${k.id}"${k.id === curKind ? " selected" : ""}>${k.label}</option>`).join("");
         html += `<span class="pill unverified">${matches.length === 0 ? "새 역(노드) 등록" : "새 의미로 분기"}</span>`;
         if (matches.length > 0) {
           html += `<button class="btn" type="button" style="padding:2px 7px;font-size:0.74rem;" onclick="cancelForceNewNode('${role}')">기존 후보 보기</button>`;
         }
         html += `</div>`;
-        html += `<input type="text" placeholder="의미 구분(disambiguation) 예: 마시는 잎차·음료 / 이동수단" value="${disVal.replace(/"/g, "&quot;")}" oninput="setNewNodeDisambig('${role}', this.value)" style="width:100%; background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:5px 8px; font-size:0.82rem;" />`;
+        html += `<div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:6px;">`;
+        html += `<label style="display:flex; flex-direction:column; gap:3px; font-size:0.74rem; color:var(--muted);">분야(1층 서적분류)<select onchange="setNewNodeDomain('${role}', this.value)" style="width:100%; background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:5px 7px; font-size:0.8rem;">${domOpts}</select></label>`;
+        html += `<label style="display:flex; flex-direction:column; gap:3px; font-size:0.74rem; color:var(--muted);">성격(2층 개체 성격)<select onchange="setNewNodeKind('${role}', this.value)" style="width:100%; background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:5px 7px; font-size:0.8rem;">${kindOpts}</select></label>`;
+        html += `</div>`;
+        html += `<input type="text" placeholder="의미 구분(선택 · 동음이의어 구별용) 예: 밤하늘·자연 / 독일 작곡가" value="${disVal.replace(/"/g, "&quot;")}" oninput="setNewNodeDisambig('${role}', this.value)" style="width:100%; background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:5px 8px; font-size:0.8rem;" />`;
       } else if (matches.length === 1 && chosenId === matches[0].id) {
         const m0 = matches[0];
-        html += `<div><span class="pill verified">기존 노드 연결</span> <strong>${m0.disp}</strong> <span class="muted">(${m0.disambiguation || "설명 없음"})</span></div>`;
+        html += `<div><span class="pill verified">기존 노드 연결</span> <strong>${m0.disp}</strong> <span class="muted">(${m0.disambiguation || "설명 없음"})</span> <span class="pill">${getEntityKindLabel(m0.kind)} · ${(m0.domains || []).join(", ")}</span></div>`;
         html += `<button class="btn" type="button" style="padding:2px 7px;font-size:0.74rem;" onclick="startForceNewNode('${role}')">+ 다른 의미로 추가</button></div>`;
       } else {
         html += `<span class="pill level">중의어 후보 ${matches.length}개 · 선택 필요</span>`;
@@ -1705,14 +1745,19 @@
     }
 
     function onCkNodeInput(role) {
-      const inputId = role === "a" ? "ckA" : (role === "m" ? "ckM" : "ckB");
-      const val = document.getElementById(inputId)?.value.trim() || "";
+      const val = document.getElementById(getRoleInputId(role))?.value.trim() || "";
       forceNewNodeRole[role] = false;
+      newNodeDomain[role] = "";
+      newNodeKind[role] = "";
       const matches = findMatchingNodes(val);
       if (matches.length === 1 && matches[0].disp === val) {
         selectedNodeIds[role] = matches[0].id;
       } else if (!matches.some(m => m.id === selectedNodeIds[role])) {
         selectedNodeIds[role] = null;
+      }
+      if (!selectedNodeIds[role] && val) {
+        ensureNewNodeMeta(role, val);
+        syncRoleTaxonomyToPending(role, val);
       }
       renderDisambigBox(role);
       runAiClassificationPreview();
@@ -1723,17 +1768,27 @@
       forceNewNodeRole[role] = false;
       const n = nodeRegistry[nodeId];
       if (n) {
-        const inputId = role === "a" ? "ckA" : (role === "m" ? "ckM" : "ckB");
-        document.getElementById(inputId).value = n.labels?.ko?.disp || nodeId;
+        ensureNodeTaxonomy(n);
+        document.getElementById(getRoleInputId(role)).value = n.labels?.ko?.disp || nodeId;
+        newNodeDomain[role] = n.domains?.[0] || "";
+        newNodeKind[role] = n.kind || "";
       }
       renderDisambigBox(role);
       runAiClassificationPreview();
     }
 
     function startForceNewNode(role) {
+      const val = document.getElementById(getRoleInputId(role))?.value.trim() || "";
       forceNewNodeRole[role] = true;
       selectedNodeIds[role] = null;
+      newNodeDomain[role] = "";
+      newNodeKind[role] = "";
+      if (val) {
+        ensureNewNodeMeta(role, val);
+        syncRoleTaxonomyToPending(role, val);
+      }
       renderDisambigBox(role);
+      runAiClassificationPreview();
     }
 
     function cancelForceNewNode(role) {
@@ -1743,6 +1798,20 @@
 
     function setNewNodeDisambig(role, val) {
       newNodeDisambig[role] = val;
+    }
+
+    function setNewNodeDomain(role, val) {
+      newNodeDomain[role] = val;
+      const rawVal = document.getElementById(getRoleInputId(role))?.value.trim() || "";
+      syncRoleTaxonomyToPending(role, rawVal);
+      runAiClassificationPreview();
+    }
+
+    function setNewNodeKind(role, val) {
+      newNodeKind[role] = val;
+      const rawVal = document.getElementById(getRoleInputId(role))?.value.trim() || "";
+      syncRoleTaxonomyToPending(role, rawVal);
+      runAiClassificationPreview();
     }
 
     function resolveNodeForRole(role, name) {
@@ -1756,16 +1825,18 @@
         if (exact.length === 1) return exact[0].id;
         if (exact.length > 1) return null;
       }
-      const dis = (newNodeDisambig[role] || "").trim() || (forceNewNodeRole[role] ? `${trimmed} (별도 의미)` : "사용자 등록 노드");
+      const cls = classifyNodeHeuristic(trimmed, newNodeDisambig[role] || "");
+      const chosenDomain = newNodeDomain[role] || cls.domains[0] || "인문";
+      const chosenKind = newNodeKind[role] || cls.kind || "concept";
+      const dis = (newNodeDisambig[role] || "").trim() || (forceNewNodeRole[role] ? `${chosenDomain} · ${getEntityKindLabel(chosenKind)}` : "사용자 등록 노드");
       const id = "node_" + trimmed.toLowerCase().replace(/[^a-z0-9가-힣]+/g, "_") + "_" + Date.now().toString(36).slice(-3) + "_" + role;
-      const cls = classifyNodeHeuristic(trimmed, dis);
       nodeRegistry[id] = {
         origin_lang: "ko",
         disambiguation: dis,
         aliases: [],
-        domains: cls.domains,
-        kind: cls.kind,
-        group_source: cls.source,
+        domains: [chosenDomain],
+        kind: chosenKind,
+        group_source: (newNodeDomain[role] || newNodeKind[role]) ? "manual" : cls.source,
         labels: { ko: { disp: trimmed } }
       };
       return id;
@@ -1876,6 +1947,8 @@
       const idx = ENTITY_KINDS.findIndex(k => k.id === s.kind);
       s.kind = ENTITY_KINDS[(idx + 1) % ENTITY_KINDS.length].id;
       s.source = "manual";
+      newNodeKind[role] = s.kind;
+      renderDisambigBox(role);
       runAiClassificationPreview();
     }
 
@@ -1887,6 +1960,8 @@
       const next = BOOK_DOMAINS[(idx + 1) % BOOK_DOMAINS.length];
       s.domains = [next];
       s.source = "manual";
+      newNodeDomain[role] = next;
+      renderDisambigBox(role);
       runAiClassificationPreview();
     }
 
@@ -1978,7 +2053,7 @@
 
     function exportDataJson() {
       const payload = {
-        version: "0.9.5.3",
+        version: "0.9.5.4",
         exported_at: new Date().toISOString(),
         privacy_note: "Excludes private user emails and profile maps.",
         nodeRegistry,
