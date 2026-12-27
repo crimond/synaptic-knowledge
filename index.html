@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="./icon-512.svg" />
   <link rel="apple-touch-icon" href="./icon-512.svg" />
-  <title>연지 v0.9.5.4 · Connecting Knowledge</title>
+  <title>연지 v0.9.5.5 · Connecting Knowledge</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -548,7 +548,7 @@
     <div class="splash-logo logo-mark" style="width:96px; height:96px;">
       <img src="./icon-512.svg" alt="연지 로고" width="76" height="76" style="width:76px;height:76px;border-radius:18px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;76&quot; height=&quot;76&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
     </div>
-    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.5.4</span></div>
+    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.5.5</span></div>
     <div class="splash-sub">Connecting Knowledge · 지식을 잇는 환승역</div>
     <button class="btn btn-primary" style="margin-top:8px;" onclick="dismissSplash()">시작하기</button>
   </div>
@@ -559,7 +559,7 @@
 <img src="./icon-512.svg" alt="연지 로고" width="28" height="28" style="width:28px;height:28px;border-radius:7px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
         <canvas id="headerLogoCanvas" width="26" height="26" style="display:none;"></canvas>
         <span>연지</span>
-        <span class="badge">v0.9.5.4</span>
+        <span class="badge">v0.9.5.5</span>
       </div>
       <nav id="navTabs">
         <button class="tab-btn active" data-view="quiz">퀴즈</button>
@@ -746,6 +746,7 @@
             <option value="취미">취미</option>
             <option value="과학">과학</option>
             <option value="IT">IT</option>
+            <option value="기타">기타</option>
           </select>
           <select id="domainKindFilter" onchange="setEntityKindFilter(this.value)" title="2층 개체 성격 필터">
             <option value="">2층 개체 성격: 전체</option>
@@ -755,6 +756,7 @@
             <option value="place">장소</option>
             <option value="tech">기술·사물</option>
             <option value="concept">개념</option>
+            <option value="other">기타</option>
           </select>
           <span class="muted" id="domainFilterSummary"></span>
         </div>
@@ -1130,8 +1132,8 @@
       }
     }
 
-    const STORAGE_KEY = "yeonji_ck_state_v0_9_5_4";
-    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_5_3";
+    const STORAGE_KEY = "yeonji_ck_state_v0_9_5_5";
+    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_5_4";
     const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6"; // Compatible with v0.7.6 profiles
 
     const LEVEL_LABELS = {
@@ -1152,7 +1154,7 @@
 
     const BOOK_DOMAINS = [
       "예술", "스포츠", "문학", "인문", "역사",
-      "경제/경영", "자기계발", "취미", "과학", "IT"
+      "경제/경영", "자기계발", "취미", "과학", "IT", "기타"
     ];
 
     const ENTITY_KINDS = [
@@ -1161,7 +1163,8 @@
       { id: "emotion", label: "감정" },
       { id: "place", label: "장소" },
       { id: "tech", label: "기술·사물" },
-      { id: "concept", label: "개념" }
+      { id: "concept", label: "개념" },
+      { id: "other", label: "기타" }
     ];
 
     function getEntityKindLabel(kind) {
@@ -1495,7 +1498,7 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        version: "0.9.5.4",
+        version: "0.9.5.5",
         ckData,
         nodeRegistry,
         currentLang,
@@ -1639,7 +1642,7 @@
 
     /* --- CRUD --- */
     
-    /* --- Disambiguation (중의어 · 분야/성격 직접 입력 연동 v0.9.5.4) --- */
+    /* --- Disambiguation (중의어 · 분야/성격 직접 입력 연동 v0.9.5.5) --- */
     let selectedNodeIds = { a: null, m: null, b: null };
     let forceNewNodeRole = { a: false, m: false, b: false };
     let newNodeDisambig = { a: "", m: "", b: "" };
@@ -2053,7 +2056,7 @@
 
     function exportDataJson() {
       const payload = {
-        version: "0.9.5.4",
+        version: "0.9.5.5",
         exported_at: new Date().toISOString(),
         privacy_note: "Excludes private user emails and profile maps.",
         nodeRegistry,
