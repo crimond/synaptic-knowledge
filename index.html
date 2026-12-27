@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="./icon-512.svg" />
   <link rel="apple-touch-icon" href="./icon-512.svg" />
-  <title>연지 v0.9.0 · Connecting Knowledge</title>
+  <title>연지 v0.9.1 · Connecting Knowledge</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -155,6 +155,14 @@
       border-color: var(--accent);
       font-weight: 700;
     }
+    .btn-locked {
+      opacity: 0.48;
+      cursor: not-allowed;
+      filter: grayscale(0.35);
+    }
+    .btn-locked:hover {
+      border-color: var(--border);
+    }
     .btn-danger {
       background: rgba(248, 113, 113, 0.16);
       color: #fecaca;
@@ -186,9 +194,9 @@
       border-color: rgba(167, 139, 250, 0.35);
     }
     main {
-      max-width: 1080px;
+      max-width: 880px;
       margin: 0 auto;
-      padding: 18px 16px 56px;
+      padding: 20px 18px 56px;
     }
     .view-section { display: none; }
     .view-section.active { display: block; }
@@ -456,7 +464,7 @@
 
     .map-split {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 280px;
+      grid-template-columns: minmax(0, 1.35fr) 240px;
       gap: 14px;
       align-items: start;
     }
@@ -538,7 +546,7 @@
     <div class="splash-logo logo-mark" style="width:96px; height:96px;">
       <img src="./icon-512.svg" alt="연지 로고" width="76" height="76" style="width:76px;height:76px;border-radius:18px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;76&quot; height=&quot;76&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
     </div>
-    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.0</span></div>
+    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.1</span></div>
     <div class="splash-sub">Connecting Knowledge · 지식을 잇는 환승역</div>
     <button class="btn btn-primary" style="margin-top:8px;" onclick="dismissSplash()">시작하기</button>
   </div>
@@ -549,7 +557,7 @@
 <img src="./icon-512.svg" alt="연지 로고" width="28" height="28" style="width:28px;height:28px;border-radius:7px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
         <canvas id="headerLogoCanvas" width="26" height="26" style="display:none;"></canvas>
         <span>연지</span>
-        <span class="badge">v0.9.0</span>
+        <span class="badge">v0.9.1</span>
       </div>
       <nav id="navTabs">
         <button class="tab-btn active" data-view="quiz">퀴즈</button>
@@ -575,7 +583,7 @@
         <span id="sessionUserBadge" class="pill unverified" style="display:none;">미인증</span>
       </div>
       <div class="route-controls">
-        <button class="btn btn-primary" onclick="openAddModal()">+ CK 등록</button>
+        <button class="btn btn-primary" id="addCkBtn" onclick="openAddModal()">+ CK 등록</button>
         <span id="sbStatusBadge" class="pill unverified" title="Supabase 연결 상태">DB: 로컬모드</span>
         <button class="btn" onclick="syncFromSupabase()" title="Supabase에서 최신 데이터 불러오기">DB 동기화</button>
         <button class="btn" onclick="exportDataJson()" title="이메일 등 개인정보를 제외한 공유용 data.json 다운로드">JSON 저장</button>
@@ -798,7 +806,7 @@
           <option value="1">Lv.1 입문 (Explorer)</option>
           <option value="2">Lv.2 연결자 (Connector)</option>
           <option value="3">Lv.3 환승역장 (Station Master)</option>
-          <option value="4">Lv.4 설계자 (Architect)</option>
+          <option value="4">Lv.4 설계자 · 관리자 (Architect)</option>
         </select>
       </div>
       <div id="authError" style="color:var(--danger); font-size:0.82rem; margin-bottom:10px;"></div>
@@ -1060,8 +1068,8 @@
       }
     }
 
-    const STORAGE_KEY = "yeonji_ck_state_v0_9_0";
-    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_8_8";
+    const STORAGE_KEY = "yeonji_ck_state_v0_9_1";
+    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_0";
     const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6"; // Compatible with v0.7.6 profiles
 
     const LEVEL_LABELS = {
@@ -1259,6 +1267,15 @@
     }
     function getLevelLabel(lv) { return LEVEL_LABELS[Number(lv) || 1] || `Lv.${lv}`; }
     function getCurrentUser() { return currentUserId && profiles[currentUserId] ? profiles[currentUserId] : null; }
+    function isAdminUser(u = getCurrentUser()) {
+      return Boolean(u && Number(u.level) >= 4);
+    }
+    function canEditCk(ck, u = getCurrentUser()) {
+      if (!u || !ck) return false;
+      if (isAdminUser(u)) return true;
+      return Boolean(ck.author_id && ck.author_id === u.user_id);
+    }
+
 
     function loadProfiles() {
       try {
@@ -1300,7 +1317,7 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        version: "0.9.0",
+        version: "0.9.1",
         ckData,
         nodeRegistry,
         currentLang,
@@ -1409,6 +1426,11 @@
       const btn = document.getElementById("authBtn");
       const lvBadge = document.getElementById("sessionLevelBadge");
       const vBadge = document.getElementById("sessionUserBadge");
+      const addBtn = document.getElementById("addCkBtn");
+      if (addBtn) {
+        addBtn.classList.toggle("btn-locked", !u);
+        addBtn.title = u ? "새 CK 등록" : "로그인이 필요합니다";
+      }
       if (!u) { btn.textContent = "✉️ 계정 등록/로그인"; lvBadge.style.display = "none"; vBadge.style.display = "none"; return; }
       btn.textContent = `✉️ ${u.nickname}`;
       lvBadge.style.display = "inline-flex"; lvBadge.textContent = getLevelLabel(u.level);
@@ -1420,7 +1442,15 @@
     /* --- CRUD --- */
     function openAddModal(editId = null) {
       const u = getCurrentUser();
-      if (!u) { openAuthModal(); toast("먼저 이메일·닉네임·레벨을 등록해 주세요."); return; }
+      if (!u) { toast("로그인이 필요합니다."); openAuthModal(); return; }
+      if (editId) {
+        const target = ckData.find(c => c.id === editId);
+        if (!target) return;
+        if (!canEditCk(target, u)) {
+          toast("작성자 본인 또는 관리자(Lv.4)만 수정할 수 있습니다.");
+          return;
+        }
+      }
       editingCkId = editId;
       if (editId) {
         const ck = ckData.find(c => c.id === editId);
@@ -1441,7 +1471,14 @@
 
     function submitCk() {
       const u = getCurrentUser();
-      if (!u) return openAuthModal();
+      if (!u) { toast("로그인이 필요합니다."); return openAuthModal(); }
+      if (editingCkId) {
+        const target = ckData.find(c => c.id === editingCkId);
+        if (target && !canEditCk(target, u)) {
+          toast("작성자 본인 또는 관리자(Lv.4)만 수정할 수 있습니다.");
+          return;
+        }
+      }
       const aName = document.getElementById("ckA").value.trim();
       const mName = document.getElementById("ckM").value.trim();
       const bName = document.getElementById("ckB").value.trim();
@@ -1455,7 +1492,7 @@
         const idx = ckData.findIndex(c => c.id === editingCkId);
         if (idx !== -1) { ckData[idx] = { ...ckData[idx], a, m, b, hook, hint, story }; currentIdx = idx; }
       } else {
-        ckData.push({ id: "ck_" + Date.now().toString(36), a, m, b, hook, hint, story, author_id: u.user_id, author: u.nickname, author_level: u.level || 1, likes: 0, dislikes: 0, comments: [] });
+        ckData.push({ id: "ck_" + Date.now().toString(36), a, m, b, hook, hint, story, author_id: u ? u.user_id : null, author: u ? u.nickname : "익명", author_level: u ? (u.level || 1) : 1, likes: 0, dislikes: 0, comments: [] });
         currentIdx = ckData.length - 1;
       }
       editingCkId = null;
@@ -1469,6 +1506,13 @@
     }
 
     function deleteCk(id) {
+      const u = getCurrentUser();
+      if (!u) { toast("로그인이 필요합니다."); openAuthModal(); return; }
+      const target = ckData.find(c => c.id === id);
+      if (target && !canEditCk(target, u)) {
+        toast("작성자 본인 또는 관리자(Lv.4)만 삭제할 수 있습니다.");
+        return;
+      }
       if (!confirm("이 CK를 삭제할까요?")) return;
       ckData = ckData.filter(c => c.id !== id);
       vaultIds.delete(id);
@@ -1498,7 +1542,7 @@
 
     function exportDataJson() {
       const payload = {
-        version: "0.9.0",
+        version: "0.9.1",
         exported_at: new Date().toISOString(),
         privacy_note: "Excludes private user emails and profile maps.",
         nodeRegistry,
@@ -2260,8 +2304,8 @@
             <button class="btn" onclick="voteCk('${ck.id}', 1)">👍 ${ck.likes || 0}</button>
             <button class="btn" onclick="voteCk('${ck.id}', -1)">👎 ${ck.dislikes || 0}</button>
             <button class="btn" onclick="toggleVault('${ck.id}')">${inVault ? "창고에 있음" : "창고 담기"}</button>
-            <button class="btn" onclick="openAddModal('${ck.id}')">수정</button>
-            <button class="btn btn-danger" onclick="deleteCk('${ck.id}')">삭제</button>
+            <button class="btn${canEditCk(ck) ? "" : " btn-locked"}" onclick="openAddModal('${ck.id}')" title="${!getCurrentUser() ? "로그인이 필요합니다" : (canEditCk(ck) ? "CK 수정" : "작성자 본인 또는 관리자(Lv.4)만 수정 가능")}">수정</button>
+            <button class="btn btn-danger${canEditCk(ck) ? "" : " btn-locked"}" onclick="deleteCk('${ck.id}')" title="${!getCurrentUser() ? "로그인이 필요합니다" : (canEditCk(ck) ? "CK 삭제" : "작성자 본인 또는 관리자(Lv.4)만 삭제 가능")}">삭제</button>
           </div>
         </div>
         <div class="story-conclusion-box"><span>⚡</span><span>${ck.hook || ""}</span></div>
