@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="./icon-512.svg" />
   <link rel="apple-touch-icon" href="./icon-512.svg" />
-  <title>연지 v0.9.3 · Connecting Knowledge</title>
+  <title>연지 v0.9.4 · Connecting Knowledge</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -546,7 +546,7 @@
     <div class="splash-logo logo-mark" style="width:96px; height:96px;">
       <img src="./icon-512.svg" alt="연지 로고" width="76" height="76" style="width:76px;height:76px;border-radius:18px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;76&quot; height=&quot;76&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
     </div>
-    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.3</span></div>
+    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.4</span></div>
     <div class="splash-sub">Connecting Knowledge · 지식을 잇는 환승역</div>
     <button class="btn btn-primary" style="margin-top:8px;" onclick="dismissSplash()">시작하기</button>
   </div>
@@ -557,7 +557,7 @@
 <img src="./icon-512.svg" alt="연지 로고" width="28" height="28" style="width:28px;height:28px;border-radius:7px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
         <canvas id="headerLogoCanvas" width="26" height="26" style="display:none;"></canvas>
         <span>연지</span>
-        <span class="badge">v0.9.3</span>
+        <span class="badge">v0.9.4</span>
       </div>
       <nav id="navTabs">
         <button class="tab-btn active" data-view="quiz">퀴즈</button>
@@ -758,7 +758,7 @@
         <div class="row-actions" style="justify-content:space-between; margin-bottom:10px;">
           <div>
             <strong>🛡️ 관리자 사용자 현황</strong>
-            <div class="muted" style="margin-top:2px;">Lv.4 이상 관리자 전용 · 이메일은 마스킹 표시되며 등급 승격은 DB/운영자 정책으로 관리됩니다.</div>
+            <div class="muted" style="margin-top:2px;">Lv.4 이상 관리자 전용 · 전체 이메일이 표시되며 등급 승격은 DB/운영자 정책으로 관리됩니다.</div>
           </div>
           <span class="pill level" id="adminUserCount">0명</span>
         </div>
@@ -769,7 +769,7 @@
               <th>사용자 이름</th>
               <th>등급</th>
               <th>인증</th>
-              <th>이메일(마스킹)</th>
+              <th>이메일</th>
               <th>등록 CK</th>
               <th>보상포인트</th>
               <th>등록일자</th>
@@ -832,7 +832,6 @@
 
       <div id="authError" style="color:var(--danger); font-size:0.82rem; margin-bottom:10px;"></div>
       <div class="row-actions" style="justify-content:flex-end;">
-        <button class="btn" onclick="logoutUser()">로그아웃</button>
         <button class="btn" onclick="closeModal('authModal')">닫기</button>
         <button class="btn btn-primary" onclick="saveAccount()">저장 및 로그인</button>
       </div>
@@ -1089,8 +1088,8 @@
       }
     }
 
-    const STORAGE_KEY = "yeonji_ck_state_v0_9_3";
-    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_2";
+    const STORAGE_KEY = "yeonji_ck_state_v0_9_4";
+    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_3";
     const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6"; // Compatible with v0.7.6 profiles
 
     const LEVEL_LABELS = {
@@ -1306,6 +1305,23 @@
         profiles = parsed.profiles || {};
         currentUserId = parsed.currentUserId && profiles[parsed.currentUserId] ? parsed.currentUserId : null;
       } catch (e) { console.warn("프로필 로드 실패:", e); }
+      // Ensure 2 sample AI collaborator profiles exist for rich admin/map demo
+      const seedUsers = [
+        { user_id: "usr_demo_1", email: "gemini@yeonji.app", nickname: "선로지기", level: 3, verified: true, created_at: "2026-12-20T09:00:00.000Z" },
+        { user_id: "usr_demo_2", email: "station@yeonji.app", nickname: "역무원", level: 2, verified: true, created_at: "2026-12-21T10:30:00.000Z" }
+      ];
+      let addedSeed = false;
+      for (const su of seedUsers) {
+        if (!profiles[su.user_id]) {
+          profiles[su.user_id] = {
+            ...su,
+            verification: { status: "verified", sent_at: su.created_at, verified_at: su.created_at },
+            updated_at: su.created_at
+          };
+          addedSeed = true;
+        }
+      }
+      if (addedSeed) saveProfiles();
     }
     function saveProfiles() {
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify({ profiles, currentUserId }));
@@ -1338,7 +1354,7 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        version: "0.9.3",
+        version: "0.9.4",
         ckData,
         nodeRegistry,
         currentLang,
@@ -1574,7 +1590,7 @@
 
     function exportDataJson() {
       const payload = {
-        version: "0.9.3",
+        version: "0.9.4",
         exported_at: new Date().toISOString(),
         privacy_note: "Excludes private user emails and profile maps.",
         nodeRegistry,
@@ -2461,7 +2477,7 @@
           nickname: p.nickname,
           level: Number(p.level) || 1,
           verified: Boolean(p.verified),
-          emailMasked: maskEmail(p.email),
+          emailFull: p.email || "-",
           created_at: p.created_at || "",
           count: 0,
           points: 0
@@ -2475,7 +2491,7 @@
             nickname: ck.author || "익명",
             level: Number(ck.author_level) || 1,
             verified: false,
-            emailMasked: "-",
+            emailFull: "-",
             created_at: "",
             count: 0,
             points: 0
@@ -2493,7 +2509,7 @@
           <td><button class="btn" style="padding:2px 8px;font-size:0.82rem;" onclick="filterByAuthor('${r.nickname.replace(/'/g, "\'")}')">${r.nickname}</button></td>
           <td><span class="pill level">${getLevelLabel(r.level)}</span></td>
           <td><span class="pill ${r.verified ? "verified" : "unverified"}">${r.verified ? "인증" : "미인증"}</span></td>
-          <td class="muted">${r.emailMasked}</td>
+          <td>${r.emailFull}</td>
           <td>${r.count}</td>
           <td><strong>${r.points} pt</strong></td>
           <td class="muted">${formatDateKst(r.created_at)}</td>
