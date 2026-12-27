@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="./icon-512.svg" />
   <link rel="apple-touch-icon" href="./icon-512.svg" />
-  <title>연지 v0.9.4.1 · Connecting Knowledge</title>
+  <title>연지 v0.9.5 · Connecting Knowledge</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -546,7 +546,7 @@
     <div class="splash-logo logo-mark" style="width:96px; height:96px;">
       <img src="./icon-512.svg" alt="연지 로고" width="76" height="76" style="width:76px;height:76px;border-radius:18px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;76&quot; height=&quot;76&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
     </div>
-    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.4.1</span></div>
+    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.5</span></div>
     <div class="splash-sub">Connecting Knowledge · 지식을 잇는 환승역</div>
     <button class="btn btn-primary" style="margin-top:8px;" onclick="dismissSplash()">시작하기</button>
   </div>
@@ -557,7 +557,7 @@
 <img src="./icon-512.svg" alt="연지 로고" width="28" height="28" style="width:28px;height:28px;border-radius:7px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
         <canvas id="headerLogoCanvas" width="26" height="26" style="display:none;"></canvas>
         <span>연지</span>
-        <span class="badge">v0.9.4.1</span>
+        <span class="badge">v0.9.5</span>
       </div>
       <nav id="navTabs">
         <button class="tab-btn active" data-view="quiz">퀴즈</button>
@@ -724,11 +724,37 @@
     <section class="view-section" id="view-domains">
       <div class="card-panel">
         <div class="row-actions" style="justify-content: space-between; margin-bottom:10px;">
-          <strong>역 목록 (지식 허브)</strong>
+          <strong>역 목록 (2층 그룹핑 · 지식 허브)</strong>
           <div class="row-actions">
+            <button class="btn" onclick="resetTaxonomyFilters()">필터 초기화</button>
             <button class="btn" onclick="setDomainSort('count')">🔗 CK 연결순</button>
             <button class="btn" onclick="setDomainSort('name')">🔤 이름순</button>
           </div>
+        </div>
+        <div class="row-actions" style="margin-bottom:10px;">
+          <select id="domainBookFilter" onchange="setBookDomainFilter(this.value)" title="1층 서적분류 필터">
+            <option value="">1층 서적분류: 전체(10종)</option>
+            <option value="예술">예술</option>
+            <option value="스포츠">스포츠</option>
+            <option value="문학">문학</option>
+            <option value="인문">인문</option>
+            <option value="역사">역사</option>
+            <option value="경제/경영">경제/경영</option>
+            <option value="자기계발">자기계발</option>
+            <option value="취미">취미</option>
+            <option value="과학">과학</option>
+            <option value="IT">IT</option>
+          </select>
+          <select id="domainKindFilter" onchange="setEntityKindFilter(this.value)" title="2층 개체 성격 필터">
+            <option value="">2층 개체 성격: 전체</option>
+            <option value="person">인물</option>
+            <option value="year">연도·숫자</option>
+            <option value="emotion">감정</option>
+            <option value="place">장소</option>
+            <option value="tech">기술·사물</option>
+            <option value="concept">개념</option>
+          </select>
+          <span class="muted" id="domainFilterSummary"></span>
         </div>
         <div id="domainListContainer"></div>
       </div>
@@ -866,6 +892,13 @@
         <label for="ckStory">스토리</label>
         <textarea id="ckStory" rows="3"></textarea>
       </div>
+      <div id="aiClassifyPanel" class="story-box" style="margin-bottom:12px;">
+        <div class="row-actions" style="justify-content:space-between; margin-bottom:6px;">
+          <strong style="font-size:0.86rem;">✨ AI/규칙 역 분류 추천 (확인 후 저장)</strong>
+          <button class="btn" type="button" onclick="runAiClassificationPreview()">분류 추천 새로고침</button>
+        </div>
+        <div id="aiClassifyChips" class="muted" style="font-size:0.82rem;">역 이름과 스토리를 입력하면 A·★M·B 분류 칩이 표시됩니다.</div>
+      </div>
       <div class="row-actions" style="justify-content:flex-end;">
         <button class="btn" onclick="closeModal('addModal')">취소</button>
         <button class="btn btn-primary" onclick="submitCk()">저장</button>
@@ -1001,11 +1034,15 @@
         const nodeIds = [ck.a, ck.m, ck.b].filter(Boolean);
         const nodePayload = nodeIds.map(id => {
           const n = nodeRegistry[id] || { origin_lang: "ko", disambiguation: "", aliases: [], labels: { ko: { disp: id } } };
+          ensureNodeTaxonomy(n);
           return {
             id,
             origin_lang: n.origin_lang || "ko",
             disambiguation: n.disambiguation || "",
             aliases: n.aliases || [],
+            domains: n.domains || [],
+            kind: n.kind || "concept",
+            group_source: n.group_source || "rule",
             labels: n.labels || { ko: { disp: id } }
           };
         });
@@ -1088,8 +1125,8 @@
       }
     }
 
-    const STORAGE_KEY = "yeonji_ck_state_v0_9_4_1";
-    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_4";
+    const STORAGE_KEY = "yeonji_ck_state_v0_9_5";
+    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_4_1";
     const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6"; // Compatible with v0.7.6 profiles
 
     const LEVEL_LABELS = {
@@ -1106,6 +1143,81 @@
       { stroke: "rgba(192, 132, 252, 0.72)", fill: "rgba(192, 132, 252, 0.14)", label: "#e9d5ff" },
       { stroke: "rgba(248, 113, 113, 0.72)", fill: "rgba(248, 113, 113, 0.13)", label: "#fecaca" }
     ];
+
+
+    const BOOK_DOMAINS = [
+      "예술", "스포츠", "문학", "인문", "역사",
+      "경제/경영", "자기계발", "취미", "과학", "IT"
+    ];
+
+    const ENTITY_KINDS = [
+      { id: "person", label: "인물" },
+      { id: "year", label: "연도·숫자" },
+      { id: "emotion", label: "감정" },
+      { id: "place", label: "장소" },
+      { id: "tech", label: "기술·사물" },
+      { id: "concept", label: "개념" }
+    ];
+
+    function getEntityKindLabel(kind) {
+      return ENTITY_KINDS.find(k => k.id === kind)?.label || "개념";
+    }
+
+    function classifyNodeHeuristic(label, contextText = "") {
+      const text = `${label || ""} ${contextText || ""}`.toLowerCase();
+      const raw = (label || "").trim();
+
+      // 2층: 개체 성격(kind)
+      let kind = "concept";
+      let kindSource = "rule";
+      if (/^\d{2,4}(년)?$|6\.25|전쟁|세기|원년/.test(raw)) {
+        kind = "year";
+      } else if (/행복|슬픔|우울|희망|분노|불안|기쁨|감정|향수/.test(text)) {
+        kind = "emotion";
+      } else if (/베토벤|링컨|세종|다빈치|아인슈타인|동포|인물|작가|화가|음악가/.test(text)) {
+        kind = "person";
+      } else if (/인천|하와이|교토|둔황|빈|에티오피아|서울|도시|섬|해협|대륙|제국|학교|대학/.test(text)) {
+        kind = "place";
+      } else if (/렌즈|프로젝터|벨크로|우주복|나침반|자철석|gps|활자|유니코드|종이|차|커피|백신|자동차|골프/.test(text)) {
+        kind = "tech";
+      }
+
+      // 1층: 서적분류(domains, 최대 2개)
+      const domains = [];
+      const addDom = (d) => { if (!domains.includes(d) && domains.length < 2) domains.push(d); };
+      if (/베토벤|음악|미술|오리가미|다도|예술|조형|영화|렌즈|프로젝터/.test(text)) addDom("예술");
+      if (/스포츠|골프|경기|운동|올림픽/.test(text)) addDom("스포츠");
+      if (/문학|소설|시|고전|서사|문자|한글/.test(text)) addDom("문학");
+      if (/철학|카페|인문|감정|행복|우울|희망|사유|윤리/.test(text)) addDom("인문");
+      if (/역사|전쟁|6\.25|실크로드|둔황|이주|제국|성금|백신|우두/.test(text)) addDom("역사");
+      if (/경제|경영|무역|시장|성금|브랜드|기업|금융/.test(text)) addDom("경제/경영");
+      if (/습관|자기계발|목표|루틴|성장/.test(text)) addDom("자기계발");
+      if (/취미|커피|차|여행|수집|종이접기/.test(text)) addDom("취미");
+      if (/과학|물리|의학|면역|생체|자철석|난류|렌즈|우주/.test(text)) addDom("과학");
+      if (/it|유니코드|gps|위성|디지털|컴퓨터|ai|소프트웨어/.test(text)) addDom("IT");
+
+      if (!domains.length) {
+        if (kind === "year") addDom("역사");
+        else if (kind === "emotion") addDom("인문");
+        else if (kind === "person") addDom("인문");
+        else if (kind === "place") addDom("역사");
+        else if (kind === "tech") addDom("과학");
+        else addDom("인문");
+      }
+
+      return { domains, kind, confidence: 0.78, source: kindSource };
+    }
+
+    function ensureNodeTaxonomy(node) {
+      if (!node) return;
+      const disp = node.labels?.ko?.disp || node.disambiguation || "";
+      if (!Array.isArray(node.domains) || !node.domains.length || !node.kind) {
+        const guess = classifyNodeHeuristic(disp, node.disambiguation || "");
+        node.domains = Array.isArray(node.domains) && node.domains.length ? node.domains : guess.domains;
+        node.kind = node.kind || guess.kind;
+        node.group_source = node.group_source || "rule";
+      }
+    }
 
     let nodeRegistry = {
       node_inha: { origin_lang: "ko", disambiguation: "인천 소재 대학교", aliases: ["인하대학교"], labels: { ko: { disp: "인하대" }, en: { disp: "Inha Univ." }, ja: { disp: "仁荷大" } } },
@@ -1378,7 +1490,7 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        version: "0.9.4.1",
+        version: "0.9.5",
         ckData,
         nodeRegistry,
         currentLang,
@@ -1410,7 +1522,16 @@
         if (disp === trimmed || (n.aliases || []).includes(trimmed)) return id;
       }
       const id = "node_" + trimmed.toLowerCase().replace(/[^a-z0-9가-힣]+/g, "_") + "_" + Date.now().toString(36).slice(-3);
-      nodeRegistry[id] = { origin_lang: "ko", disambiguation: "사용자 등록 노드", aliases: [], labels: { ko: { disp: trimmed } } };
+      const cls = classifyNodeHeuristic(trimmed);
+      nodeRegistry[id] = {
+        origin_lang: "ko",
+        disambiguation: "사용자 등록 노드",
+        aliases: [],
+        domains: cls.domains,
+        kind: cls.kind,
+        group_source: cls.source,
+        labels: { ko: { disp: trimmed } }
+      };
       return id;
     }
 
@@ -1538,7 +1659,97 @@
         document.getElementById("ckModalTitle").textContent = "새 CK 등록";
         ["ckA","ckM","ckB","ckHook","ckHint","ckStory"].forEach(id => document.getElementById(id).value = "");
       }
+      runAiClassificationPreview();
       document.getElementById("addModal").classList.add("open");
+    }
+
+
+    let bookDomainFilter = "";
+    let entityKindFilter = "";
+    let pendingTaxonomy = { a: null, m: null, b: null };
+
+    function setBookDomainFilter(val) { bookDomainFilter = val || ""; renderDomains(); }
+    function setEntityKindFilter(val) { entityKindFilter = val || ""; renderDomains(); }
+    function resetTaxonomyFilters() {
+      bookDomainFilter = "";
+      entityKindFilter = "";
+      const bEl = document.getElementById("domainBookFilter");
+      const kEl = document.getElementById("domainKindFilter");
+      if (bEl) bEl.value = "";
+      if (kEl) kEl.value = "";
+      renderDomains();
+    }
+
+    function runAiClassificationPreview() {
+      const aName = document.getElementById("ckA")?.value.trim() || "";
+      const mName = document.getElementById("ckM")?.value.trim() || "";
+      const bName = document.getElementById("ckB")?.value.trim() || "";
+      const hook = document.getElementById("ckHook")?.value.trim() || "";
+      const story = document.getElementById("ckStory")?.value.trim() || "";
+      const ctx = `${hook} ${story}`.trim();
+
+      const buildSlot = (role, name, existingId) => {
+        if (!name) return null;
+        const existingNode = existingId ? nodeRegistry[existingId] : null;
+        const base = classifyNodeHeuristic(name, ctx);
+        const cur = pendingTaxonomy[role] && pendingTaxonomy[role].label === name
+          ? pendingTaxonomy[role]
+          : {
+              role,
+              label: name,
+              domains: existingNode?.domains?.length ? [...existingNode.domains] : base.domains,
+              kind: existingNode?.kind || base.kind,
+              source: existingNode?.group_source || "ai"
+            };
+        return cur;
+      };
+
+      const targetCk = editingCkId ? ckData.find(c => c.id === editingCkId) : null;
+      pendingTaxonomy = {
+        a: buildSlot("a", aName, targetCk?.a),
+        m: buildSlot("m", mName, targetCk?.m),
+        b: buildSlot("b", bName, targetCk?.b)
+      };
+
+      const chipContainer = document.getElementById("aiClassifyChips");
+      if (!chipContainer) return;
+      const slots = [pendingTaxonomy.a, pendingTaxonomy.m, pendingTaxonomy.b].filter(Boolean);
+      if (!slots.length) {
+        chipContainer.innerHTML = "역 이름과 스토리를 입력하면 A·★M·B 분류 칩이 표시됩니다.";
+        return;
+      }
+      chipContainer.innerHTML = slots.map(s => {
+        const domText = (s.domains || []).join(", ") || "미분류";
+        return `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:6px;">
+            <span class="pill level">${s.role.toUpperCase()}: ${s.label}</span>
+            <span class="pill verified">성격: ${getEntityKindLabel(s.kind)}</span>
+            <span class="pill">분야: ${domText}</span>
+            <button class="btn" type="button" style="padding:2px 7px;font-size:0.75rem;" onclick="cycleSlotKind('${s.role}')">성격 변경</button>
+            <button class="btn" type="button" style="padding:2px 7px;font-size:0.75rem;" onclick="cycleSlotDomain('${s.role}')">분야 변경</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function cycleSlotKind(role) {
+      const s = pendingTaxonomy[role];
+      if (!s) return;
+      const idx = ENTITY_KINDS.findIndex(k => k.id === s.kind);
+      s.kind = ENTITY_KINDS[(idx + 1) % ENTITY_KINDS.length].id;
+      s.source = "manual";
+      runAiClassificationPreview();
+    }
+
+    function cycleSlotDomain(role) {
+      const s = pendingTaxonomy[role];
+      if (!s) return;
+      const cur = s.domains?.[0] || BOOK_DOMAINS[0];
+      const idx = BOOK_DOMAINS.indexOf(cur);
+      const next = BOOK_DOMAINS[(idx + 1) % BOOK_DOMAINS.length];
+      s.domains = [next];
+      s.source = "manual";
+      runAiClassificationPreview();
     }
 
     function submitCk() {
@@ -1556,6 +1767,14 @@
       const bName = document.getElementById("ckB").value.trim();
       if (!aName || !mName || !bName) { toast("출발·환승·도착 역을 모두 입력해 주세요."); return; }
       const a = ensureNodeByName(aName), m = ensureNodeByName(mName), b = ensureNodeByName(bName);
+      for (const [role, nodeId] of [["a", a], ["m", m], ["b", b]]) {
+        const pt = pendingTaxonomy[role];
+        if (pt && nodeRegistry[nodeId]) {
+          nodeRegistry[nodeId].domains = pt.domains?.length ? pt.domains : classifyNodeHeuristic(pt.label, story).domains;
+          nodeRegistry[nodeId].kind = pt.kind || classifyNodeHeuristic(pt.label, story).kind;
+          nodeRegistry[nodeId].group_source = pt.source || "ai";
+        }
+      }
       const hook = document.getElementById("ckHook").value.trim() || `${getNodeDisp(a)}—${getNodeDisp(m)}—${getNodeDisp(b)}`;
       const hint = document.getElementById("ckHint").value.trim();
       const story = document.getElementById("ckStory").value.trim();
@@ -1614,7 +1833,7 @@
 
     function exportDataJson() {
       const payload = {
-        version: "0.9.4.1",
+        version: "0.9.5",
         exported_at: new Date().toISOString(),
         privacy_note: "Excludes private user emails and profile maps.",
         nodeRegistry,
@@ -2429,18 +2648,42 @@
 
     function renderDomains() {
       const counts = getNodeCounts();
-      const ids = Object.keys(nodeRegistry).sort((a, b) =>
-        domainSort === "count" ? (counts[b] || 0) - (counts[a] || 0) || getNodeDisp(a).localeCompare(getNodeDisp(b), "ko") : getNodeDisp(a).localeCompare(getNodeDisp(b), "ko")
-      );
-      document.getElementById("domainListContainer").innerHTML = ids.map(id => `
+      for (const n of Object.values(nodeRegistry)) ensureNodeTaxonomy(n);
+      const ids = Object.keys(nodeRegistry)
+        .filter(id => {
+          const n = nodeRegistry[id];
+          if (bookDomainFilter && !(n.domains || []).includes(bookDomainFilter)) return false;
+          if (entityKindFilter && (n.kind || "concept") !== entityKindFilter) return false;
+          return true;
+        })
+        .sort((a, b) =>
+          domainSort === "count" ? (counts[b] || 0) - (counts[a] || 0) || getNodeDisp(a).localeCompare(getNodeDisp(b), "ko") : getNodeDisp(a).localeCompare(getNodeDisp(b), "ko")
+        );
+      const sumEl = document.getElementById("domainFilterSummary");
+      if (sumEl) {
+        const parts = [];
+        if (bookDomainFilter) parts.push(`분야: ${bookDomainFilter}`);
+        if (entityKindFilter) parts.push(`성격: ${getEntityKindLabel(entityKindFilter)}`);
+        sumEl.textContent = `${ids.length}개 역 표시` + (parts.length ? ` (${parts.join(" · ")})` : "");
+      }
+      document.getElementById("domainListContainer").innerHTML = ids.map(id => {
+        const n = nodeRegistry[id];
+        const domChips = (n.domains || []).map(d => `<span class="pill">${d}</span>`).join(" ");
+        const kindChip = `<span class="pill verified">${getEntityKindLabel(n.kind || "concept")}</span>`;
+        return `
         <div class="list-row">
-          <div><strong>${getNodeDisp(id)}</strong> <span class="muted">(${nodeRegistry[id].disambiguation || ""})</span></div>
+          <div>
+            <strong>${getNodeDisp(id)}</strong>
+            <span class="muted">(${n.disambiguation || ""})</span>
+            <div class="row-actions" style="margin-top:4px;">${kindChip} ${domChips}</div>
+          </div>
           <div class="row-actions">
             <span class="muted">CK ${counts[id] || 0}개</span>
             <button class="btn" onclick="domainFilter='${id}'; switchView('list'); renderList();">CK 리스트</button>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("") || `<div class="muted">선택한 그룹 조건에 맞는 역이 없습니다.</div>`;
     }
 
     function renderVault() {
