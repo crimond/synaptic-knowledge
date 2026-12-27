@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="./icon-512.svg" />
   <link rel="apple-touch-icon" href="./icon-512.svg" />
-  <title>연지 v0.9.4 · Connecting Knowledge</title>
+  <title>연지 v0.9.4.1 · Connecting Knowledge</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -546,7 +546,7 @@
     <div class="splash-logo logo-mark" style="width:96px; height:96px;">
       <img src="./icon-512.svg" alt="연지 로고" width="76" height="76" style="width:76px;height:76px;border-radius:18px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;76&quot; height=&quot;76&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
     </div>
-    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.4</span></div>
+    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.4.1</span></div>
     <div class="splash-sub">Connecting Knowledge · 지식을 잇는 환승역</div>
     <button class="btn btn-primary" style="margin-top:8px;" onclick="dismissSplash()">시작하기</button>
   </div>
@@ -557,7 +557,7 @@
 <img src="./icon-512.svg" alt="연지 로고" width="28" height="28" style="width:28px;height:28px;border-radius:7px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
         <canvas id="headerLogoCanvas" width="26" height="26" style="display:none;"></canvas>
         <span>연지</span>
-        <span class="badge">v0.9.4</span>
+        <span class="badge">v0.9.4.1</span>
       </div>
       <nav id="navTabs">
         <button class="tab-btn active" data-view="quiz">퀴즈</button>
@@ -1088,8 +1088,8 @@
       }
     }
 
-    const STORAGE_KEY = "yeonji_ck_state_v0_9_4";
-    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_3";
+    const STORAGE_KEY = "yeonji_ck_state_v0_9_4_1";
+    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_4";
     const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6"; // Compatible with v0.7.6 profiles
 
     const LEVEL_LABELS = {
@@ -1148,7 +1148,7 @@
         hook: "하와이 이주 동포의 성금으로 세워진 대학",
         hint: "사탕수수 농장",
         story: "인천을 떠나 하와이로 이주한 동포들이 모은 성금이 인하대학교 설립의 밑거름이 되었습니다.",
-        author_id: "usr_demo_1", author: "선로지기", author_level: 3, likes: 4, dislikes: 0, comments: []
+        author_id: "usr_demo_1", author: "제니(선로지기)", author_level: 3, likes: 4, dislikes: 0, comments: []
       },
       {
         id: "ck_002",
@@ -1164,7 +1164,7 @@
         hook: "폭스바겐 골프 자동차와 스포츠 골프는 관련 없다",
         hint: "독일어 Golfstrom",
         story: "폭스바겐 골프는 멕시코만 난류(걸프스트림)에서 이름을 빌렸을 뿐 스포츠 골프와는 무관합니다.",
-        author_id: "usr_demo_1", author: "선로지기", author_level: 3, likes: 7, dislikes: 0, comments: []
+        author_id: "usr_demo_1", author: "제니(선로지기)", author_level: 3, likes: 7, dislikes: 0, comments: []
       },
       {
         id: "ck_004",
@@ -1180,7 +1180,7 @@
         hook: "고원 원두가 유럽의 사유 공간으로 이어진 노선",
         hint: "카페 문화",
         story: "에티오피아에서 출발한 커피는 교역로를 거쳐 빈의 카페 문화 속에서 철학·예술 담론을 품었습니다.",
-        author_id: "usr_demo_1", author: "선로지기", author_level: 3, likes: 6, dislikes: 0, comments: []
+        author_id: "usr_demo_1", author: "제니(선로지기)", author_level: 3, likes: 6, dislikes: 0, comments: []
       },
       {
         id: "ck_006",
@@ -1204,7 +1204,7 @@
         hook: "산책길 씨앗의 갈고리가 무중력 장비를 잠그다",
         hint: "생체모방공학",
         story: "개옷에 달라붙던 우엉 씨앗의 미세 갈고리 구조에서 착안한 벨크로는 우주복 체결의 핵심이 되었습니다.",
-        author_id: "usr_demo_1", author: "선로지기", author_level: 3, likes: 9, dislikes: 0, comments: []
+        author_id: "usr_demo_1", author: "제니(선로지기)", author_level: 3, likes: 9, dislikes: 0, comments: []
       },
       {
         id: "ck_009",
@@ -1221,6 +1221,22 @@
         hint: "예방의학",
         story: "우두 접종에서 출발한 백신 개념은 개인의 항체를 넘어 공동체 차원의 집단면역으로 확장되었습니다.",
         author_id: "usr_demo_2", author: "역무원", author_level: 2, likes: 4, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_011",
+        a: "node_wasp_nest", m: "node_paper", b: "node_origami",
+        hook: "말벌집의 섬유 구조가 종이와 조형 예술로 이어지다",
+        hint: "목질 섬유",
+        story: "말벌이 나무 섬유를 씹어 만든 둥지에서 영감을 얻은 종이 문화는 접는 기하학인 오리가미로 꽃피었습니다.",
+        author_id: "usr_demo_1", author: "제니(선로지기)", author_level: 3, likes: 6, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_012",
+        a: "node_compass", m: "node_silk_road", b: "node_dunhuang",
+        hook: "방향을 찾는 감각이 사막 교역로의 환승역을 잇다",
+        hint: "항법과 대상",
+        story: "나침반과 항법 지식이 더해지며 동서 교역로는 둔황 같은 거점 도시를 중심으로 더 촘촘해졌습니다.",
+        author_id: "usr_demo_1", author: "제니(선로지기)", author_level: 3, likes: 5, dislikes: 0, comments: []
       }
     ];
 
@@ -1307,8 +1323,9 @@
       } catch (e) { console.warn("프로필 로드 실패:", e); }
       // Ensure 2 sample AI collaborator profiles exist for rich admin/map demo
       const seedUsers = [
-        { user_id: "usr_demo_1", email: "gemini@yeonji.app", nickname: "선로지기", level: 3, verified: true, created_at: "2026-12-20T09:00:00.000Z" },
-        { user_id: "usr_demo_2", email: "station@yeonji.app", nickname: "역무원", level: 2, verified: true, created_at: "2026-12-21T10:30:00.000Z" }
+        { user_id: "usr_demo_1", email: "jenny@yeonji.app", nickname: "제니(선로지기)", level: 3, verified: true, created_at: "2026-12-20T09:00:00.000Z" },
+        { user_id: "usr_demo_2", email: "station@yeonji.app", nickname: "역무원", level: 2, verified: true, created_at: "2026-12-21T10:30:00.000Z" },
+        { user_id: "usr_demo_3", email: "architect@yeonji.app", nickname: "설계자K", level: 4, verified: true, created_at: "2026-12-19T08:00:00.000Z" }
       ];
       let addedSeed = false;
       for (const su of seedUsers) {
@@ -1318,6 +1335,13 @@
             verification: { status: "verified", sent_at: su.created_at, verified_at: su.created_at },
             updated_at: su.created_at
           };
+          addedSeed = true;
+        }
+      }
+      for (const p of Object.values(profiles)) {
+        if (!p.verified) {
+          p.verified = true;
+          p.verification = { ...(p.verification || {}), status: "verified", verified_at: p.verification?.verified_at || new Date().toISOString() };
           addedSeed = true;
         }
       }
@@ -1354,7 +1378,7 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        version: "0.9.4",
+        version: "0.9.4.1",
         ckData,
         nodeRegistry,
         currentLang,
@@ -1590,7 +1614,7 @@
 
     function exportDataJson() {
       const payload = {
-        version: "0.9.4",
+        version: "0.9.4.1",
         exported_at: new Date().toISOString(),
         privacy_note: "Excludes private user emails and profile maps.",
         nodeRegistry,
@@ -2322,7 +2346,7 @@
       quizFlipped = false;
       document.getElementById("vaultCount").textContent = vaultIds.size;
       if (!ck) return;
-      document.getElementById("introText").textContent = ck.hook ? `힌트 요약: ${ck.hook}` : "카드를 클릭하면 환승역이 공개됩니다";
+      document.getElementById("introText").textContent = "카드를 클릭하면 환승역과 한 줄 결말이 공개됩니다";
       document.getElementById("quizCounter").textContent = `${currentIdx + 1} / ${ckData.length}`;
       document.getElementById("quizA").textContent = getNodeDisp(ck.a);
       document.getElementById("quizB").textContent = getNodeDisp(ck.b);
