@@ -207,6 +207,18 @@
       padding: 16px;
       margin-bottom: 14px;
     }
+    .intro-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(96, 165, 250, 0.16), rgba(52, 211, 153, 0.12));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
 
     .quiz-banner-card {
       background: linear-gradient(180deg, rgba(25, 35, 66, 0.92), rgba(15, 23, 42, 0.96));
@@ -321,6 +333,30 @@
       border: 1px solid rgba(148, 163, 184, 0.45);
     }
 
+    .quiz-card {
+      perspective: 1000px;
+      margin: 12px 0;
+    }
+    .quiz-stage {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+    .node-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 12px;
+      text-align: center;
+    }
+    .node-box.bridge {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: linear-gradient(180deg, rgba(52, 211, 153, 0.08), var(--panel-2));
+    }
+    .node-role { font-size: 0.76rem; color: var(--muted); margin-bottom: 6px; }
+    .node-label { font-size: 1.2rem; font-weight: 800; }
+    .node-sub { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
     .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .list-row {
       display: flex;
@@ -465,7 +501,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 560px;
+      max-width: 520px;
       max-height: calc(100vh - 32px);
       overflow-y: auto;
       background: var(--panel);
@@ -485,43 +521,6 @@
       padding: 8px 10px;
       font-size: 0.9rem;
     }
-
-    /* v0.9.5.3 Disambiguation / Homonym UI */
-    .disambig-box {
-      margin-top: 6px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(11, 16, 32, 0.75);
-      border: 1px solid rgba(96, 165, 250, 0.35);
-      font-size: 0.8rem;
-    }
-    .disambig-candidate {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 5px 8px;
-      border-radius: 7px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      margin-bottom: 5px;
-    }
-    .disambig-candidate.selected {
-      border-color: var(--accent-2);
-      background: rgba(52, 211, 153, 0.14);
-    }
-    .disambig-branch-row {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: 6px;
-      align-items: center;
-      margin-top: 6px;
-    }
-    .disambig-branch-row input {
-      padding: 5px 8px;
-      font-size: 0.8rem;
-    }
-
     .toast {
       position: fixed;
       right: 16px;
@@ -537,13 +536,14 @@
     }
     .toast.show { display: block; }
     @media (max-width: 720px) {
+      .quiz-stage { grid-template-columns: 1fr; }
       .list-main { flex-direction: column; align-items: flex-start; gap: 3px; }
       .list-hook { white-space: normal; }
     }
   </style>
 </head>
 <body>
-  <!-- Splash Screen -->
+  <!-- Splash Screen (v0.6.3 style restored) -->
   <div id="splashScreen" onclick="dismissSplash()">
     <div class="splash-logo logo-mark" style="width:96px; height:96px;">
       <img src="./icon-512.svg" alt="연지 로고" width="76" height="76" style="width:76px;height:76px;border-radius:18px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;76&quot; height=&quot;76&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
@@ -556,7 +556,7 @@
   <header>
     <div class="top-row">
       <div class="brand">
-        <img src="./icon-512.svg" alt="연지 로고" width="28" height="28" style="width:28px;height:28px;border-radius:7px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
+<img src="./icon-512.svg" alt="연지 로고" width="28" height="28" style="width:28px;height:28px;border-radius:7px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
         <canvas id="headerLogoCanvas" width="26" height="26" style="display:none;"></canvas>
         <span>연지</span>
         <span class="badge">v0.9.5.3</span>
@@ -589,7 +589,7 @@
       <div class="route-controls">
         <button class="btn btn-primary" id="addCkBtn" onclick="openAddModal()">+ CK 등록</button>
         <span id="sbStatusBadge" class="pill unverified" title="Supabase 연결 상태">DB: 로컬모드</span>
-        <button class="btn" onclick="syncFromSupabase(true)" title="Supabase에서 최신 데이터 불러오기">DB 동기화</button>
+        <button class="btn" onclick="syncFromSupabase()" title="Supabase에서 최신 데이터 불러오기">DB 동기화</button>
         <button class="btn" onclick="exportDataJson()" title="이메일 등 개인정보를 제외한 공유용 data.json 다운로드">JSON 저장</button>
         <button class="btn" id="policyToggle" onclick="togglePolicy()">초기: 무조건 지급</button>
         <button class="btn btn-danger" onclick="resetLocalData()">초기화</button>
@@ -841,7 +841,7 @@
     </section>
   </main>
 
-  <!-- Auth Modal -->
+  <!-- Auth Modal: Email + Nickname + Level -->
   <div class="modal-backdrop" id="authModal">
     <div class="modal">
       <h3 style="margin-top:0;">사용자 등록 / 로그인 (이메일 · 닉네임)</h3>
@@ -857,6 +857,7 @@
         <label for="authNick">닉네임 (공개 표시, 2~16자)</label>
         <input id="authNick" type="text" maxlength="16" placeholder="예: 리키아빠" />
       </div>
+
       <div id="authError" style="color:var(--danger); font-size:0.82rem; margin-bottom:10px;"></div>
       <div class="row-actions" style="justify-content:flex-end;">
         <button class="btn" onclick="closeModal('authModal')">닫기</button>
@@ -865,29 +866,25 @@
     </div>
   </div>
 
-  <!-- CK Create / Edit Modal (v0.9.5.3 Disambiguation + Branching) -->
+  <!-- CK Create / Edit Modal -->
   <div class="modal-backdrop" id="addModal">
     <div class="modal">
       <h3 id="ckModalTitle" style="margin-top:0;">새 CK 등록</h3>
-
       <div class="field">
         <label for="ckA">출발 역 (A)</label>
-        <input id="ckA" type="text" placeholder="예: 인천 또는 차" />
-        <div id="disambigA" class="disambig-box" style="display:none;"></div>
+        <input id="ckA" type="text" placeholder="예: 인천" oninput="onCkNodeInput('a')" onfocus="onCkNodeInput('a')" />
+        <div id="disambigA" class="story-box" style="display:none; margin-top:6px; padding:8px 10px; font-size:0.82rem;"></div>
       </div>
-
       <div class="field">
         <label for="ckM">환승 역 (★ M)</label>
-        <input id="ckM" type="text" placeholder="예: 인하대 또는 커피" />
-        <div id="disambigM" class="disambig-box" style="display:none;"></div>
+        <input id="ckM" type="text" placeholder="예: 인하대" oninput="onCkNodeInput('m')" onfocus="onCkNodeInput('m')" />
+        <div id="disambigM" class="story-box" style="display:none; margin-top:6px; padding:8px 10px; font-size:0.82rem;"></div>
       </div>
-
       <div class="field">
         <label for="ckB">도착 역 (B)</label>
-        <input id="ckB" type="text" placeholder="예: 하와이 또는 골프" />
-        <div id="disambigB" class="disambig-box" style="display:none;"></div>
+        <input id="ckB" type="text" placeholder="예: 하와이" oninput="onCkNodeInput('b')" onfocus="onCkNodeInput('b')" />
+        <div id="disambigB" class="story-box" style="display:none; margin-top:6px; padding:8px 10px; font-size:0.82rem;"></div>
       </div>
-
       <div class="field">
         <label for="ckHook">한 줄 훅</label>
         <input id="ckHook" type="text" placeholder="예: 이주 동포의 성금으로 세운 대학" />
@@ -900,7 +897,6 @@
         <label for="ckStory">스토리</label>
         <textarea id="ckStory" rows="3"></textarea>
       </div>
-
       <div id="aiClassifyPanel" class="story-box" style="margin-bottom:12px;">
         <div class="row-actions" style="justify-content:space-between; margin-bottom:6px;">
           <strong style="font-size:0.86rem;">✨ AI/규칙 역 분류 추천 (확인 후 저장)</strong>
@@ -908,7 +904,6 @@
         </div>
         <div id="aiClassifyChips" class="muted" style="font-size:0.82rem;">역 이름과 스토리를 입력하면 A·★M·B 분류 칩이 표시됩니다.</div>
       </div>
-
       <div class="row-actions" style="position:sticky; bottom:-18px; background:var(--panel); padding:10px 0 4px; border-top:1px solid var(--border); justify-content:flex-end; z-index:2;">
         <button class="btn" onclick="closeModal('addModal')">취소</button>
         <button class="btn btn-primary" onclick="submitCk()">저장</button>
@@ -919,6 +914,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
+
+    // --- Supabase 연동 설정 (v0.9.0) ---
+    // Supabase 대시보드 > Project Settings > API 에서 Project URL과 anon(public) key를 입력하세요.
     const SUPABASE_CONFIG = {
       url: window.YEONJI_SUPABASE_URL || localStorage.getItem("yeonji_sb_url") || "",
       anonKey: window.YEONJI_SUPABASE_ANON_KEY || localStorage.getItem("yeonji_sb_anon_key") || ""
@@ -1013,6 +1011,7 @@
           currentIdx = Math.min(Math.max(0, currentIdx), ckData.length - 1);
         }
 
+        // Vault sync if logged in
         const u = getCurrentUser();
         if (u) {
           const vaultRows = await sbFetch(`vault_items?user_key=eq.${encodeURIComponent(u.user_id)}&select=ck_id`);
@@ -1132,8 +1131,8 @@
     }
 
     const STORAGE_KEY = "yeonji_ck_state_v0_9_5_3";
-    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_5_2";
-    const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6";
+    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_5_1";
+    const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6"; // Compatible with v0.7.6 profiles
 
     const LEVEL_LABELS = {
       1: "Lv.1 입문",
@@ -1149,6 +1148,7 @@
       { stroke: "rgba(192, 132, 252, 0.72)", fill: "rgba(192, 132, 252, 0.14)", label: "#e9d5ff" },
       { stroke: "rgba(248, 113, 113, 0.72)", fill: "rgba(248, 113, 113, 0.13)", label: "#fecaca" }
     ];
+
 
     const BOOK_DOMAINS = [
       "예술", "스포츠", "문학", "인문", "역사",
@@ -1172,8 +1172,9 @@
       const text = `${label || ""} ${contextText || ""}`.toLowerCase();
       const raw = (label || "").trim();
 
+      // 2층: 개체 성격(kind)
       let kind = "concept";
-      const kindSource = "rule";
+      let kindSource = "rule";
       if (/^\d{2,4}(년)?$|6\.25|전쟁|세기|원년/.test(raw)) {
         kind = "year";
       } else if (/행복|슬픔|우울|희망|분노|불안|기쁨|감정|향수/.test(text)) {
@@ -1186,6 +1187,7 @@
         kind = "tech";
       }
 
+      // 1층: 서적분류(domains, 최대 2개)
       const domains = [];
       const addDom = (d) => { if (!domains.includes(d) && domains.length < 2) domains.push(d); };
       if (/베토벤|음악|미술|오리가미|다도|예술|조형|영화|렌즈|프로젝터/.test(text)) addDom("예술");
@@ -1233,7 +1235,7 @@
       node_gulf_stream: { origin_lang: "ko", disambiguation: "대서양 난류", aliases: [], labels: { ko: { disp: "걸프스트림" }, en: { disp: "Gulf Stream" }, ja: { disp: "メキシコ湾流" } } },
       node_silk_road: { origin_lang: "ko", disambiguation: "동서 교역로", aliases: [], labels: { ko: { disp: "실크로드" }, en: { disp: "Silk Road" }, ja: { disp: "シルクロード" } } },
       node_dunhuang: { origin_lang: "ko", disambiguation: "사막 오아시스 관문", aliases: [], labels: { ko: { disp: "둔황" }, en: { disp: "Dunhuang" }, ja: { disp: "敦煌" } } },
-      node_coffee: { origin_lang: "ko", disambiguation: "원두 추출 음료", aliases: [], labels: { ko: { disp: "커피" }, en: { disp: "Coffee" }, ja: { disp: "コーヒー" } } },
+      node_coffee: { origin_lang: "ko", disambiguation: "사용자 등록 노드", aliases: [], labels: { ko: { disp: "커피" }, en: { disp: "Coffee" }, ja: { disp: "コーヒー" } } },
       node_ethiopia: { origin_lang: "ko", disambiguation: "커피 발상지 국가", aliases: [], labels: { ko: { disp: "에티오피아" }, en: { disp: "Ethiopia" }, ja: { disp: "エチオピア" } } },
       node_vienna: { origin_lang: "ko", disambiguation: "카페 문화의 도시", aliases: [], labels: { ko: { disp: "빈" }, en: { disp: "Vienna" }, ja: { disp: "ウィーン" } } },
       node_hangul: { origin_lang: "ko", disambiguation: "훈민정음 문자 체계", aliases: [], labels: { ko: { disp: "한글" }, en: { disp: "Hangul" }, ja: { disp: "ハングル" } } },
@@ -1257,18 +1259,102 @@
     };
 
     let ckData = [
-      { id: "ck_001", a: "node_incheon", m: "node_inha", b: "node_hawaii", hook: "하와이 이주 동포의 성금으로 세워진 대학", hint: "사탕수수 농장", story: "인천을 떠나 하와이로 이주한 동포들이 모은 성금이 인하대학교 설립의 밑거름이 되었습니다.", author_id: "usr_demo_1", author: "제니(선로지기)", author_level: 3, likes: 4, dislikes: 0, comments: [] },
-      { id: "ck_002", a: "node_incheon", m: "node_tea", b: "node_kyoto", hook: "항구와 다도 문화가 만나는 접점", hint: "잎차", story: "무역과 교류의 역사 속에서 차(茶) 문화는 지역 간 감각을 잇는 환승역 역할을 합니다.", author_id: "usr_demo_2", author: "역무원", author_level: 2, likes: 2, dislikes: 0, comments: [] },
-      { id: "ck_003", a: "node_gulf_stream", m: "node_vw_golf", b: "node_golf", hook: "폭스바겐 골프 자동차와 스포츠 골프는 관련 없다", hint: "독일어 Golfstrom", story: "폭스바겐 골프는 멕시코만 난류(걸프스트림)에서 이름을 빌렸을 뿐 스포츠 골프와는 무관합니다.", author_id: "usr_demo_1", author: "제니(선로지기)", author_level: 3, likes: 7, dislikes: 0, comments: [] },
-      { id: "ck_004", a: "node_silk_road", m: "node_dunhuang", b: "node_tea", hook: "사막 오아시스에서 교차한 차 무역의 기억", hint: "막고굴과 대상", story: "둔황은 동서 교역의 관문으로, 차와 비단·불교 문화가 함께 이동하던 환승역이었습니다.", author_id: "usr_demo_2", author: "역무원", author_level: 2, likes: 5, dislikes: 0, comments: [] },
-      { id: "ck_005", a: "node_ethiopia", m: "node_coffee", b: "node_vienna", hook: "고원 원두가 유럽의 사유 공간으로 이어진 노선", hint: "카페 문화", story: "에티오피아에서 출발한 커피는 교역로를 거쳐 빈의 카페 문화 속에서 철학·예술 담론을 품었습니다.", author_id: "usr_demo_1", author: "제니(선로지기)", author_level: 3, likes: 6, dislikes: 0, comments: [] },
-      { id: "ck_006", a: "node_hangul", m: "node_typographic", b: "node_unicode", hook: "조합 원리를 지닌 문자가 디지털 표준에 닿기까지", hint: "초성·중성·종성", story: "문자 설계의 과학성과 인쇄 기술의 축적은 유니코드 시대의 다국어 표현 체계로 확장되었습니다.", author_id: "usr_demo_3", author: "설계자K", author_level: 4, likes: 8, dislikes: 0, comments: [] },
-      { id: "ck_007", a: "node_lighthouse", m: "node_fresnel", b: "node_projector", hook: "바다의 빛을 모으던 렌즈가 거실의 스크린으로", hint: "계단식 집광", story: "등대 광량을 극대화하기 위해 고안된 프레넬 렌즈는 얇고 가벼운 광학계로 초단초점 프로젝터에도 쓰입니다.", author_id: "usr_demo_2", author: "역무원", author_level: 2, likes: 3, dislikes: 0, comments: [] },
-      { id: "ck_008", a: "node_burdock", m: "node_velcro", b: "node_spacesuit", hook: "산책길 씨앗의 갈고리가 무중력 장비를 잠그다", hint: "생체모방공학", story: "개옷에 달라붙던 우엉 씨앗의 미세 갈고리 구조에서 착안한 벨크로는 우주복 체결의 핵심이 되었습니다.", author_id: "usr_demo_1", author: "제니(선로지기)", author_level: 3, likes: 9, dislikes: 0, comments: [] },
-      { id: "ck_009", a: "node_lodestone", m: "node_compass", b: "node_gps", hook: "자석 바늘의 방향 감각이 위성 좌표계로 진화", hint: "항법의 역사", story: "천연 자철석과 나침반이 열었던 대항해의 길은 오늘날 인공위성 기반 GPS 항법으로 이어집니다.", author_id: "usr_demo_3", author: "설계자K", author_level: 4, likes: 5, dislikes: 0, comments: [] },
-      { id: "ck_010", a: "node_cowpox", m: "node_vaccine", b: "node_herd_immunity", hook: "작은 면역 실험이 사회 전체의 방패가 되다", hint: "예방의학", story: "우두 접종에서 출발한 백신 개념은 개인의 항체를 넘어 공동체 차원의 집단면역으로 확장되었습니다.", author_id: "usr_demo_2", author: "역무원", author_level: 2, likes: 4, dislikes: 0, comments: [] },
-      { id: "ck_011", a: "node_wasp_nest", m: "node_paper", b: "node_origami", hook: "말벌집의 섬유 구조가 종이와 조형 예술로 이어지다", hint: "목질 섬유", story: "말벌이 나무 섬유를 씹어 만든 둥지에서 영감을 얻은 종이 문화는 접는 기하학인 오리가미로 꽃피었습니다.", author_id: "usr_demo_1", author: "제니(선로지기)", author_level: 3, likes: 6, dislikes: 0, comments: [] },
-      { id: "ck_012", a: "node_compass", m: "node_silk_road", b: "node_dunhuang", hook: "방향을 찾는 감각이 사막 교역로의 환승역을 잇다", hint: "항법과 대상", story: "나침반과 항법 지식이 더해지며 동서 교역로는 둔황 같은 거점 도시를 중심으로 더 촘촘해졌습니다.", author_id: "usr_demo_1", author: "제니(선로지기)", author_level: 3, likes: 5, dislikes: 0, comments: [] }
+      {
+        id: "ck_001",
+        a: "node_incheon", m: "node_inha", b: "node_hawaii",
+        hook: "하와이 이주 동포의 성금으로 세워진 대학",
+        hint: "사탕수수 농장",
+        story: "인천을 떠나 하와이로 이주한 동포들이 모은 성금이 인하대학교 설립의 밑거름이 되었습니다.",
+        author_id: "usr_demo_1", author: "제니(선로지기)", author_level: 3, likes: 4, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_002",
+        a: "node_incheon", m: "node_tea", b: "node_kyoto",
+        hook: "항구와 다도 문화가 만나는 접점",
+        hint: "잎차",
+        story: "무역과 교류의 역사 속에서 차(茶) 문화는 지역 간 감각을 잇는 환승역 역할을 합니다.",
+        author_id: "usr_demo_2", author: "역무원", author_level: 2, likes: 2, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_003",
+        a: "node_gulf_stream", m: "node_vw_golf", b: "node_golf",
+        hook: "폭스바겐 골프 자동차와 스포츠 골프는 관련 없다",
+        hint: "독일어 Golfstrom",
+        story: "폭스바겐 골프는 멕시코만 난류(걸프스트림)에서 이름을 빌렸을 뿐 스포츠 골프와는 무관합니다.",
+        author_id: "usr_demo_1", author: "제니(선로지기)", author_level: 3, likes: 7, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_004",
+        a: "node_silk_road", m: "node_dunhuang", b: "node_tea",
+        hook: "사막 오아시스에서 교차한 차 무역의 기억",
+        hint: "막고굴과 대상",
+        story: "둔황은 동서 교역의 관문으로, 차와 비단·불교 문화가 함께 이동하던 환승역이었습니다.",
+        author_id: "usr_demo_2", author: "역무원", author_level: 2, likes: 5, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_005",
+        a: "node_ethiopia", m: "node_coffee", b: "node_vienna",
+        hook: "고원 원두가 유럽의 사유 공간으로 이어진 노선",
+        hint: "카페 문화",
+        story: "에티오피아에서 출발한 커피는 교역로를 거쳐 빈의 카페 문화 속에서 철학·예술 담론을 품었습니다.",
+        author_id: "usr_demo_1", author: "제니(선로지기)", author_level: 3, likes: 6, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_006",
+        a: "node_hangul", m: "node_typographic", b: "node_unicode",
+        hook: "조합 원리를 지닌 문자가 디지털 표준에 닿기까지",
+        hint: "초성·중성·종성",
+        story: "문자 설계의 과학성과 인쇄 기술의 축적은 유니코드 시대의 다국어 표현 체계로 확장되었습니다.",
+        author_id: "usr_demo_3", author: "설계자K", author_level: 4, likes: 8, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_007",
+        a: "node_lighthouse", m: "node_fresnel", b: "node_projector",
+        hook: "바다의 빛을 모으던 렌즈가 거실의 스크린으로",
+        hint: "계단식 집광",
+        story: "등대 광량을 극대화하기 위해 고안된 프레넬 렌즈는 얇고 가벼운 광학계로 초단초점 프로젝터에도 쓰입니다.",
+        author_id: "usr_demo_2", author: "역무원", author_level: 2, likes: 3, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_008",
+        a: "node_burdock", m: "node_velcro", b: "node_spacesuit",
+        hook: "산책길 씨앗의 갈고리가 무중력 장비를 잠그다",
+        hint: "생체모방공학",
+        story: "개옷에 달라붙던 우엉 씨앗의 미세 갈고리 구조에서 착안한 벨크로는 우주복 체결의 핵심이 되었습니다.",
+        author_id: "usr_demo_1", author: "제니(선로지기)", author_level: 3, likes: 9, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_009",
+        a: "node_lodestone", m: "node_compass", b: "node_gps",
+        hook: "자석 바늘의 방향 감각이 위성 좌표계로 진화",
+        hint: "항법의 역사",
+        story: "천연 자철석과 나침반이 열었던 대항해의 길은 오늘날 인공위성 기반 GPS 항법으로 이어집니다.",
+        author_id: "usr_demo_3", author: "설계자K", author_level: 4, likes: 5, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_010",
+        a: "node_cowpox", m: "node_vaccine", b: "node_herd_immunity",
+        hook: "작은 면역 실험이 사회 전체의 방패가 되다",
+        hint: "예방의학",
+        story: "우두 접종에서 출발한 백신 개념은 개인의 항체를 넘어 공동체 차원의 집단면역으로 확장되었습니다.",
+        author_id: "usr_demo_2", author: "역무원", author_level: 2, likes: 4, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_011",
+        a: "node_wasp_nest", m: "node_paper", b: "node_origami",
+        hook: "말벌집의 섬유 구조가 종이와 조형 예술로 이어지다",
+        hint: "목질 섬유",
+        story: "말벌이 나무 섬유를 씹어 만든 둥지에서 영감을 얻은 종이 문화는 접는 기하학인 오리가미로 꽃피었습니다.",
+        author_id: "usr_demo_1", author: "제니(선로지기)", author_level: 3, likes: 6, dislikes: 0, comments: []
+      },
+      {
+        id: "ck_012",
+        a: "node_compass", m: "node_silk_road", b: "node_dunhuang",
+        hook: "방향을 찾는 감각이 사막 교역로의 환승역을 잇다",
+        hint: "항법과 대상",
+        story: "나침반과 항법 지식이 더해지며 동서 교역로는 둔황 같은 거점 도시를 중심으로 더 촘촘해졌습니다.",
+        author_id: "usr_demo_1", author: "제니(선로지기)", author_level: 3, likes: 5, dislikes: 0, comments: []
+      }
     ];
 
     let profiles = {};
@@ -1283,123 +1369,11 @@
     let vaultIds = new Set();
     let editingCkId = null;
 
+    // Global Map state (positions, pins, capsule toggle)
     let showCapsules = true;
-    let nodePositions = {};
+    let nodePositions = {}; // id -> { x, y, pinned }
     let dragState = { active: false, nodeId: null, moved: false, startX: 0, startY: 0 };
 
-    /* --- v0.9.5.3 Disambiguation State --- */
-    let disambigState = {
-      a: { mode: "auto", selectedNodeId: null, disambiguation: "" },
-      m: { mode: "auto", selectedNodeId: null, disambiguation: "" },
-      b: { mode: "auto", selectedNodeId: null, disambiguation: "" }
-    };
-
-    function findMatchingNodes(query) {
-      const q = (query || "").trim().toLowerCase();
-      if (!q) return [];
-      const matches = [];
-      for (const [id, n] of Object.entries(nodeRegistry)) {
-        const ko = n.labels?.ko?.disp || "";
-        const aliases = Array.isArray(n.aliases) ? n.aliases : [];
-        const disamb = n.disambiguation || "";
-        const hit =
-          ko.toLowerCase().includes(q) ||
-          aliases.some(a => String(a).toLowerCase().includes(q)) ||
-          disamb.toLowerCase().includes(q);
-        if (hit) {
-          matches.push({ id, disp: ko || id, disambiguation: disamb, aliases, node: n });
-        }
-      }
-      return matches.slice(0, 5);
-    }
-
-    function onRoleInputChange(role) {
-      const inputId = role === "a" ? "ckA" : (role === "m" ? "ckM" : "ckB");
-      const val = document.getElementById(inputId)?.value.trim() || "";
-      const st = disambigState[role];
-      if (!val) {
-        st.mode = "auto";
-        st.selectedNodeId = null;
-      } else if (st.selectedNodeId && nodeRegistry[st.selectedNodeId]) {
-        const curDisp = nodeRegistry[st.selectedNodeId].labels?.ko?.disp || "";
-        if (curDisp !== val) st.selectedNodeId = null;
-      }
-      renderDisambigPanel(role);
-      runAiClassificationPreview();
-    }
-
-    function selectDisambigNode(role, nodeId) {
-      const st = disambigState[role];
-      const n = nodeRegistry[nodeId];
-      if (!n) return;
-      st.mode = "existing";
-      st.selectedNodeId = nodeId;
-      st.disambiguation = n.disambiguation || "";
-      const inputId = role === "a" ? "ckA" : (role === "m" ? "ckM" : "ckB");
-      const inp = document.getElementById(inputId);
-      if (inp) inp.value = n.labels?.ko?.disp || nodeId;
-      renderDisambigPanel(role);
-      runAiClassificationPreview();
-    }
-
-    function toggleBranchNewMeaning(role) {
-      const st = disambigState[role];
-      st.mode = st.mode === "branch" ? "auto" : "branch";
-      st.selectedNodeId = null;
-      renderDisambigPanel(role);
-    }
-
-    function updateBranchDisambig(role, val) {
-      disambigState[role].disambiguation = val;
-    }
-
-    function renderDisambigPanel(role) {
-      const boxId = role === "a" ? "disambigA" : (role === "m" ? "disambigM" : "disambigB");
-      const inputId = role === "a" ? "ckA" : (role === "m" ? "ckM" : "ckB");
-      const box = document.getElementById(boxId);
-      const val = document.getElementById(inputId)?.value.trim() || "";
-      if (!box) return;
-      if (!val) {
-        box.style.display = "none";
-        box.innerHTML = "";
-        return;
-      }
-      const st = disambigState[role];
-      const matches = findMatchingNodes(val);
-      const candidateHtml = matches.length
-        ? matches.map(m => {
-            const isSel = st.selectedNodeId === m.id;
-            return `
-              <div class="disambig-candidate${isSel ? " selected" : ""}">
-                <div>
-                  <strong>${m.disp}</strong>
-                  <span class="muted">· ${m.disambiguation || "의미 구분 없음"}</span>
-                </div>
-                <button class="btn" type="button" style="padding:2px 8px;font-size:0.75rem;" onclick="selectDisambigNode('${role}','${m.id}')">
-                  ${isSel ? "선택됨 ✓" : "이 의미 선택"}
-                </button>
-              </div>
-            `;
-          }).join("")
-        : `<div class="muted" style="margin-bottom:4px;">기존 등록된 중의어 후보가 없습니다. 새 노드로 생성됩니다.</div>`;
-
-      const branchChecked = st.mode === "branch";
-      const safeDisamb = (st.disambiguation || "").replace(/"/g, "&quot;");
-      box.style.display = "block";
-      box.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
-          <strong style="color:#93c5fd;">중의어 확인 (${matches.length}건)</strong>
-          <button class="btn" type="button" style="padding:2px 8px;font-size:0.75rem;" onclick="toggleBranchNewMeaning('${role}')">
-            ${branchChecked ? "분기 취소" : "+ 새 의미(노드)로 분기"}
-          </button>
-        </div>
-        ${candidateHtml}
-        <div class="disambig-branch-row">
-          <span class="muted" style="font-size:0.76rem;">${branchChecked ? "새 의미 구분:" : "의미 구분(선택):"}</span>
-          <input type="text" value="${safeDisamb}" placeholder="예: 마시는 잎차, 해치백 자동차, 인천 소재 대학" oninput="updateBranchDisambig('${role}', this.value)" />
-        </div>
-      `;
-    }
 
     function renderBrandLogos() {
       const ids = ["headerLogoCanvas", "splashLogoCanvas", "guideLogoCanvas"];
@@ -1446,22 +1420,25 @@
     }
     function getLevelLabel(lv) { return LEVEL_LABELS[Number(lv) || 1] || `Lv.${lv}`; }
     function getCurrentUser() { return currentUserId && profiles[currentUserId] ? profiles[currentUserId] : null; }
-    function isAdminUser(u = getCurrentUser()) { return Boolean(u && Number(u.level) >= 4); }
+    function isAdminUser(u = getCurrentUser()) {
+      return Boolean(u && Number(u.level) >= 4);
+    }
     function canEditCk(ck, u = getCurrentUser()) {
       if (!u || !ck) return false;
       if (isAdminUser(u)) return true;
       return Boolean(ck.author_id && ck.author_id === u.user_id);
     }
 
+
     function loadProfiles() {
       try {
         const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          profiles = parsed.profiles || {};
-          currentUserId = parsed.currentUserId && profiles[parsed.currentUserId] ? parsed.currentUserId : null;
-        }
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        profiles = parsed.profiles || {};
+        currentUserId = parsed.currentUserId && profiles[parsed.currentUserId] ? parsed.currentUserId : null;
       } catch (e) { console.warn("프로필 로드 실패:", e); }
+      // Ensure 2 sample AI collaborator profiles exist for rich admin/map demo
       const seedUsers = [
         { user_id: "usr_demo_1", email: "jenny@yeonji.app", nickname: "제니(선로지기)", level: 3, verified: true, created_at: "2026-12-20T09:00:00.000Z" },
         { user_id: "usr_demo_2", email: "station@yeonji.app", nickname: "역무원", level: 2, verified: true, created_at: "2026-12-21T10:30:00.000Z" },
@@ -1543,31 +1520,17 @@
       return counts;
     }
 
-    function ensureNodeByName(name, role = null) {
+    function ensureNodeByName(name) {
       const trimmed = (name || "").trim();
-      const st = role ? disambigState[role] : null;
-      const customDisamb = (st?.disambiguation || "").trim();
-
-      if (st?.mode === "existing" && st.selectedNodeId && nodeRegistry[st.selectedNodeId]) {
-        if (customDisamb) nodeRegistry[st.selectedNodeId].disambiguation = customDisamb;
-        return st.selectedNodeId;
+      for (const [id, n] of Object.entries(nodeRegistry)) {
+        const disp = n.labels?.ko?.disp || "";
+        if (disp === trimmed || (n.aliases || []).includes(trimmed)) return id;
       }
-
-      if (st?.mode !== "branch") {
-        for (const [id, n] of Object.entries(nodeRegistry)) {
-          const disp = n.labels?.ko?.disp || "";
-          if (disp === trimmed || (n.aliases || []).includes(trimmed)) {
-            if (customDisamb) n.disambiguation = customDisamb;
-            return id;
-          }
-        }
-      }
-
       const id = "node_" + trimmed.toLowerCase().replace(/[^a-z0-9가-힣]+/g, "_") + "_" + Date.now().toString(36).slice(-3);
-      const cls = classifyNodeHeuristic(trimmed, customDisamb);
+      const cls = classifyNodeHeuristic(trimmed);
       nodeRegistry[id] = {
         origin_lang: "ko",
-        disambiguation: customDisamb || (st?.mode === "branch" ? "새 의미 분기 노드" : "사용자 등록 노드"),
+        disambiguation: "사용자 등록 노드",
         aliases: [],
         domains: cls.domains,
         kind: cls.kind,
@@ -1599,6 +1562,7 @@
       return Array.from(map.values()).sort((a, b) => b.points - a.points || b.count - a.count || a.nickname.localeCompare(b.nickname, "ko"));
     }
 
+    /* --- Auth --- */
     function openAuthModal() {
       const u = getCurrentUser();
       document.getElementById("authEmail").value = u ? u.email : "";
@@ -1673,6 +1637,140 @@
       vBadge.textContent = u.verified ? "인증됨" : "미인증";
     }
 
+    /* --- CRUD --- */
+    
+    /* --- Disambiguation (중의어) --- */
+    let selectedNodeIds = { a: null, m: null, b: null };
+    let forceNewNodeRole = { a: false, m: false, b: false };
+    let newNodeDisambig = { a: "", m: "", b: "" };
+
+    function findMatchingNodes(query) {
+      const q = (query || "").trim().toLowerCase();
+      if (!q) return [];
+      const matches = [];
+      for (const [id, n] of Object.entries(nodeRegistry)) {
+        ensureNodeTaxonomy(n);
+        const disp = (n.labels?.ko?.disp || n.disambiguation || id).trim();
+        const aliases = Array.isArray(n.aliases) ? n.aliases : [];
+        const hit = disp.toLowerCase() === q || disp.toLowerCase().includes(q) || aliases.some(a => String(a).toLowerCase().includes(q));
+        if (hit) {
+          matches.push({ id, disp, disambiguation: n.disambiguation || "", domains: n.domains || [], kind: n.kind || "concept" });
+        }
+      }
+      return matches;
+    }
+
+    function renderDisambigBox(role) {
+      const boxId = role === "a" ? "disambigA" : (role === "m" ? "disambigM" : "disambigB");
+      const inputId = role === "a" ? "ckA" : (role === "m" ? "ckM" : "ckB");
+      const box = document.getElementById(boxId);
+      const rawVal = document.getElementById(inputId)?.value.trim() || "";
+      if (!box) return;
+      if (!rawVal) {
+        box.style.display = "none";
+        box.innerHTML = "";
+        return;
+      }
+      const matches = findMatchingNodes(rawVal);
+      const chosenId = selectedNodeIds[role];
+      const forceNew = forceNewNodeRole[role];
+      const disVal = newNodeDisambig[role] || "";
+
+      let html = `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">`;
+      if (forceNew || matches.length === 0) {
+        html += `<span class="pill unverified">${matches.length === 0 ? "새 역(노드) 등록" : "새 의미로 분기"}</span>`;
+        if (matches.length > 0) {
+          html += `<button class="btn" type="button" style="padding:2px 7px;font-size:0.74rem;" onclick="cancelForceNewNode('${role}')">기존 후보 보기</button>`;
+        }
+        html += `</div>`;
+        html += `<input type="text" placeholder="의미 구분(disambiguation) 예: 마시는 잎차·음료 / 이동수단" value="${disVal.replace(/"/g, "&quot;")}" oninput="setNewNodeDisambig('${role}', this.value)" style="width:100%; background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:5px 8px; font-size:0.82rem;" />`;
+      } else if (matches.length === 1 && chosenId === matches[0].id) {
+        const m0 = matches[0];
+        html += `<div><span class="pill verified">기존 노드 연결</span> <strong>${m0.disp}</strong> <span class="muted">(${m0.disambiguation || "설명 없음"})</span></div>`;
+        html += `<button class="btn" type="button" style="padding:2px 7px;font-size:0.74rem;" onclick="startForceNewNode('${role}')">+ 다른 의미로 추가</button></div>`;
+      } else {
+        html += `<span class="pill level">중의어 후보 ${matches.length}개 · 선택 필요</span>`;
+        html += `<button class="btn" type="button" style="padding:2px 7px;font-size:0.74rem;" onclick="startForceNewNode('${role}')">+ 새 의미로 추가</button></div>`;
+        html += `<div style="display:flex; flex-direction:column; gap:4px;">`;
+        for (const m of matches) {
+          const active = chosenId === m.id;
+          html += `<button type="button" class="btn ${active ? "btn-primary" : ""}" style="text-align:left; padding:5px 8px; font-size:0.8rem;" onclick="selectExistingNode('${role}', '${m.id}')">`
+            + `<strong>${m.disp}</strong> · ${m.disambiguation || "의미 미기재"} <span class="muted">[${getEntityKindLabel(m.kind)} · ${(m.domains||[]).join(",")}]</span>`
+            + `</button>`;
+        }
+        html += `</div>`;
+      }
+      box.innerHTML = html;
+      box.style.display = "block";
+    }
+
+    function onCkNodeInput(role) {
+      const inputId = role === "a" ? "ckA" : (role === "m" ? "ckM" : "ckB");
+      const val = document.getElementById(inputId)?.value.trim() || "";
+      forceNewNodeRole[role] = false;
+      const matches = findMatchingNodes(val);
+      if (matches.length === 1 && matches[0].disp === val) {
+        selectedNodeIds[role] = matches[0].id;
+      } else if (!matches.some(m => m.id === selectedNodeIds[role])) {
+        selectedNodeIds[role] = null;
+      }
+      renderDisambigBox(role);
+      runAiClassificationPreview();
+    }
+
+    function selectExistingNode(role, nodeId) {
+      selectedNodeIds[role] = nodeId;
+      forceNewNodeRole[role] = false;
+      const n = nodeRegistry[nodeId];
+      if (n) {
+        const inputId = role === "a" ? "ckA" : (role === "m" ? "ckM" : "ckB");
+        document.getElementById(inputId).value = n.labels?.ko?.disp || nodeId;
+      }
+      renderDisambigBox(role);
+      runAiClassificationPreview();
+    }
+
+    function startForceNewNode(role) {
+      forceNewNodeRole[role] = true;
+      selectedNodeIds[role] = null;
+      renderDisambigBox(role);
+    }
+
+    function cancelForceNewNode(role) {
+      forceNewNodeRole[role] = false;
+      renderDisambigBox(role);
+    }
+
+    function setNewNodeDisambig(role, val) {
+      newNodeDisambig[role] = val;
+    }
+
+    function resolveNodeForRole(role, name) {
+      const trimmed = (name || "").trim();
+      if (!forceNewNodeRole[role] && selectedNodeIds[role] && nodeRegistry[selectedNodeIds[role]]) {
+        return selectedNodeIds[role];
+      }
+      if (!forceNewNodeRole[role]) {
+        const matches = findMatchingNodes(trimmed);
+        const exact = matches.filter(m => m.disp === trimmed);
+        if (exact.length === 1) return exact[0].id;
+        if (exact.length > 1) return null;
+      }
+      const dis = (newNodeDisambig[role] || "").trim() || (forceNewNodeRole[role] ? `${trimmed} (별도 의미)` : "사용자 등록 노드");
+      const id = "node_" + trimmed.toLowerCase().replace(/[^a-z0-9가-힣]+/g, "_") + "_" + Date.now().toString(36).slice(-3) + "_" + role;
+      const cls = classifyNodeHeuristic(trimmed, dis);
+      nodeRegistry[id] = {
+        origin_lang: "ko",
+        disambiguation: dis,
+        aliases: [],
+        domains: cls.domains,
+        kind: cls.kind,
+        group_source: cls.source,
+        labels: { ko: { disp: trimmed } }
+      };
+      return id;
+    }
+
     function openAddModal(editId = null) {
       const u = getCurrentUser();
       if (!u) { toast("로그인이 필요합니다."); openAuthModal(); return; }
@@ -1685,11 +1783,6 @@
         }
       }
       editingCkId = editId;
-      disambigState = {
-        a: { mode: "auto", selectedNodeId: null, disambiguation: "" },
-        m: { mode: "auto", selectedNodeId: null, disambiguation: "" },
-        b: { mode: "auto", selectedNodeId: null, disambiguation: "" }
-      };
       if (editId) {
         const ck = ckData.find(c => c.id === editId);
         if (!ck) return;
@@ -1697,9 +1790,6 @@
         document.getElementById("ckA").value = getNodeDisp(ck.a);
         document.getElementById("ckM").value = getNodeDisp(ck.m);
         document.getElementById("ckB").value = getNodeDisp(ck.b);
-        disambigState.a = { mode: "existing", selectedNodeId: ck.a, disambiguation: nodeRegistry[ck.a]?.disambiguation || "" };
-        disambigState.m = { mode: "existing", selectedNodeId: ck.m, disambiguation: nodeRegistry[ck.m]?.disambiguation || "" };
-        disambigState.b = { mode: "existing", selectedNodeId: ck.b, disambiguation: nodeRegistry[ck.b]?.disambiguation || "" };
         document.getElementById("ckHook").value = ck.hook || "";
         document.getElementById("ckHint").value = ck.hint || "";
         document.getElementById("ckStory").value = ck.story || "";
@@ -1707,12 +1797,10 @@
         document.getElementById("ckModalTitle").textContent = "새 CK 등록";
         ["ckA","ckM","ckB","ckHook","ckHint","ckStory"].forEach(id => document.getElementById(id).value = "");
       }
-      renderDisambigPanel("a");
-      renderDisambigPanel("m");
-      renderDisambigPanel("b");
       runAiClassificationPreview();
       document.getElementById("addModal").classList.add("open");
     }
+
 
     let bookDomainFilter = "";
     let entityKindFilter = "";
@@ -1740,8 +1828,7 @@
 
       const buildSlot = (role, name, existingId) => {
         if (!name) return null;
-        const selectedId = disambigState[role]?.selectedNodeId || existingId;
-        const existingNode = selectedId ? nodeRegistry[selectedId] : null;
+        const existingNode = existingId ? nodeRegistry[existingId] : null;
         const base = classifyNodeHeuristic(name, ctx);
         const cur = pendingTaxonomy[role] && pendingTaxonomy[role].label === name
           ? pendingTaxonomy[role]
@@ -1817,13 +1904,14 @@
       const mName = document.getElementById("ckM").value.trim();
       const bName = document.getElementById("ckB").value.trim();
       if (!aName || !mName || !bName) { toast("출발·환승·도착 역을 모두 입력해 주세요."); return; }
-      const a = ensureNodeByName(aName, "a");
-      const m = ensureNodeByName(mName, "m");
-      const b = ensureNodeByName(bName, "b");
-      const hook = document.getElementById("ckHook").value.trim() || `${getNodeDisp(a)}—${getNodeDisp(m)}—${getNodeDisp(b)}`;
-      const hint = document.getElementById("ckHint").value.trim();
-      const story = document.getElementById("ckStory").value.trim();
-
+      const a = resolveNodeForRole("a", aName);
+      const m = resolveNodeForRole("m", mName);
+      const b = resolveNodeForRole("b", bName);
+      if (!a || !m || !b) {
+        toast("중의어 후보가 여러 개입니다. 각 역의 후보를 선택하거나 새 의미로 추가해 주세요.");
+        renderDisambigBox("a"); renderDisambigBox("m"); renderDisambigBox("b");
+        return;
+      }
       for (const [role, nodeId] of [["a", a], ["m", m], ["b", b]]) {
         const pt = pendingTaxonomy[role];
         if (pt && nodeRegistry[nodeId]) {
@@ -1832,6 +1920,9 @@
           nodeRegistry[nodeId].group_source = pt.source || "ai";
         }
       }
+      const hook = document.getElementById("ckHook").value.trim() || `${getNodeDisp(a)}—${getNodeDisp(m)}—${getNodeDisp(b)}`;
+      const hint = document.getElementById("ckHint").value.trim();
+      const story = document.getElementById("ckStory").value.trim();
 
       if (editingCkId) {
         const idx = ckData.findIndex(c => c.id === editingCkId);
@@ -1926,7 +2017,10 @@
       });
     });
 
-    /* --- Map Engine --- */
+
+    /* --- 솜방망이(Capsule) Map Engine --- */
+
+    // --- Gentle Physics / Wobble Settling Engine ---
     let mapAnimFrame = null;
     let mapAnimActive = false;
 
@@ -1979,6 +2073,7 @@
       const W = 760, H = 440;
       const cx = W / 2, cy = H / 2;
 
+      // If only 1 CK exists (3 nodes), lay them out cleanly centered horizontally
       if (ids.length === 3 && ckData.length === 1) {
         const ck0 = ckData[0];
         nodePositions[ck0.a] = { x: 185, y: 225, baseX: 185, baseY: 225, pinned: false, vx: 0, vy: 0 };
@@ -1986,6 +2081,7 @@
         nodePositions[ck0.b] = { x: 575, y: 225, baseX: 575, baseY: 225, pinned: false, vx: 0, vy: 0 };
         return;
       }
+      // Seed initial positions in a clean multi-ring / golden-angle scatter (NOT a single border ring)
       ids.forEach((id, i) => {
         const cur = nodePositions[id];
         if (!cur || cur.x < 40 || cur.x > W - 40 || cur.y < 40 || cur.y > H - 40) {
@@ -2012,13 +2108,14 @@
 
       for (let iter = 0; iter < iterations; iter++) {
         const temp = 1 - iter / iterations;
+        // Repulsion between all nodes
         for (let i = 0; i < ids.length; i++) {
           const a = nodePositions[ids[i]];
           for (let j = i + 1; j < ids.length; j++) {
             const b = nodePositions[ids[j]];
-            const dx = b.x - a.x;
-            const dy = b.y - a.y;
-            const dist = Math.hypot(dx, dy) || 0.01;
+            let dx = b.x - a.x;
+            let dy = b.y - a.y;
+            let dist = Math.hypot(dx, dy) || 0.01;
             const minDist = 92;
             if (dist < minDist * 2.2) {
               const force = (minDist * minDist) / (dist * dist) * 1.35;
@@ -2030,6 +2127,7 @@
           }
         }
 
+        // Spring attraction along CK edges
         for (const [u, v] of edges) {
           const a = nodePositions[u], b = nodePositions[v];
           if (!a || !b) continue;
@@ -2044,6 +2142,7 @@
           if (!b.pinned) { b.vx -= fx; b.vy -= fy; }
         }
 
+        // Gentle center gravity + aspect ratio correction
         for (const id of ids) {
           const p = nodePositions[id];
           if (p.pinned) continue;
@@ -2055,4 +2154,837 @@
           p.x += Math.max(-stepCap, Math.min(stepCap, p.vx));
           p.y += Math.max(-stepCap, Math.min(stepCap, p.vy));
           p.x = Math.max(62, Math.min(W - 62, p.x));
-          p.y = Math.max(5
+          p.y = Math.max(54, Math.min(H - 64, p.y));
+        }
+      }
+    }
+
+    function ensureGlobalPositions() {
+      const activeIdSet = new Set(ckData.flatMap(c => [c.a, c.m, c.b]).filter(Boolean));
+      const ids = Array.from(activeIdSet);
+      const needsInit = ids.some(id => !nodePositions[id] || nodePositions[id].x < 60 || nodePositions[id].x > 700 || nodePositions[id].y < 55 || nodePositions[id].y > 385);
+      if (needsInit) {
+        layoutGlobalForceDirected(110);
+      }
+    }
+
+    function resetGlobalLayout() {
+      nodePositions = {};
+      layoutGlobalForceDirected(140);
+      saveState();
+      drawGlobalMap();
+      toast("전체 지도 배치가 네트워크 형태로 재정렬되었습니다.");
+    }
+
+    function toggleCapsules() {
+      showCapsules = !showCapsules;
+      drawGlobalMap();
+    }
+
+    // Draw a rounded 솜방망이 (capsule / pill) wrapping A -> M -> B
+    function drawCottonSwabCapsule(ctx, pA, pM, pB, style, radius = 34, labelText = "") {
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // Outer filled cushion (솜방망이)
+      ctx.strokeStyle = style.fill;
+      ctx.lineWidth = radius * 2;
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pM.x, pM.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.stroke();
+
+      // Dashed capsule outline
+      ctx.strokeStyle = style.stroke;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pM.x, pM.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Optional capsule label pill near midpoint M
+      if (labelText) {
+        const lx = pM.x;
+        const ly = pM.y - radius - 14;
+        ctx.font = "600 11px sans-serif";
+        const tw = Math.min(200, ctx.measureText(labelText).width + 16);
+        ctx.fillStyle = "rgba(11, 16, 32, 0.88)";
+        ctx.strokeStyle = style.stroke;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(lx - tw / 2, ly - 10, tw, 20, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = style.label;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(labelText, lx, ly);
+      }
+      ctx.restore();
+    }
+
+    function distToSegment(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+      let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    let singleExpandedCks = new Set();
+    let singlePositions = {};
+    let singleDrag = { active: false, nodeId: null, moved: false, startX: 0, startY: 0 };
+    let singleHover = { nodeId: null, ckIdx: -1 };
+    let globalHover = { nodeId: null, ckIdx: -1 };
+
+    function openCurrentStory() {
+      if (ckData.length) { switchView("story"); renderStory(); }
+    }
+
+    function resetSingleExpansion() {
+      singleExpandedCks = new Set();
+      singlePositions = {};
+      singleHover = { nodeId: null, ckIdx: -1 };
+    }
+
+    function collapseSingleMap() {
+      resetSingleExpansion();
+      drawSingleMap();
+      toast("단일 구간이 초기화되었습니다.");
+    }
+
+    function unpinSingleNodes() {
+      Object.values(singlePositions).forEach(p => { p.pinned = false; });
+      singlePositions = {};
+      ensureSinglePositions();
+      drawSingleMap();
+      toast("단일 지도 핀 고정이 해제되었습니다.");
+    }
+
+    function unpinGlobalNodes() {
+      Object.values(nodePositions).forEach(p => { p.pinned = false; });
+      saveState();
+      drawGlobalMap();
+      toast("전체 지도 핀 고정이 해제되었습니다.");
+    }
+
+    function getSingleActiveCks() {
+      const base = ckData[currentIdx];
+      if (!base) return [];
+      const list = [base];
+      for (const id of singleExpandedCks) {
+        const found = ckData.find(c => c.id === id);
+        if (found && !list.some(x => x.id === found.id)) list.push(found);
+      }
+      return list;
+    }
+
+    function ensureSinglePositions() {
+      const base = ckData[currentIdx];
+      if (!base) return;
+      const activeCks = getSingleActiveCks();
+      const ids = Array.from(new Set(activeCks.flatMap(c => [c.a, c.m, c.b]).filter(Boolean)));
+      const defaults = {
+        [base.a]: { x: 170, y: 230 },
+        [base.m]: { x: 390, y: 170 },
+        [base.b]: { x: 600, y: 250 }
+      };
+      let extraIdx = 0;
+      for (const id of ids) {
+        if (!singlePositions[id]) {
+          if (defaults[id]) {
+            singlePositions[id] = { ...defaults[id], pinned: false };
+          } else {
+            const angle = extraIdx * 1.35 + 0.4;
+            const rad = 115 + (extraIdx % 2) * 45;
+            singlePositions[id] = {
+              x: Math.max(85, Math.min(675, 390 + Math.cos(angle) * rad * 1.35)),
+              y: Math.max(85, Math.min(355, 220 + Math.sin(angle) * rad * 0.72)),
+              pinned: false
+            };
+            extraIdx++;
+          }
+        }
+      }
+    }
+
+    function updateSingleHoverPanel() {
+      const el = document.getElementById("singleHoverInfo");
+      if (!el) return;
+      const activeCks = getSingleActiveCks();
+      const ck = singleHover.ckIdx >= 0 ? activeCks[singleHover.ckIdx] : activeCks[0];
+      if (!ck) return;
+      const relatedCount = singleHover.nodeId
+        ? ckData.filter(c => c.a === singleHover.nodeId || c.m === singleHover.nodeId || c.b === singleHover.nodeId).length
+        : 0;
+      el.innerHTML = `
+        <strong>선택 예정 CK</strong><br />
+        <div style="margin-top:4px; color:#93c5fd; font-weight:700;">
+          ${getNodeDisp(ck.a)} — ★ ${getNodeDisp(ck.m)} — ${getNodeDisp(ck.b)}
+        </div>
+        <div class="muted" style="margin-top:4px;">${ck.hook || ""}</div>
+        ${singleHover.nodeId ? `<div style="margin-top:6px; color:#6ee7b7;">호버 노드: ${getNodeDisp(singleHover.nodeId)} (연결 ${relatedCount}건)</div>` : ""}
+      `;
+    }
+
+    function drawSingleMap() {
+      const canvas = document.getElementById("singleCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const base = ckData[currentIdx];
+      if (!base) return;
+      ensureSinglePositions();
+      const activeCks = getSingleActiveCks();
+      const counts = getNodeCounts();
+      const ids = Array.from(new Set(activeCks.flatMap(c => [c.a, c.m, c.b]).filter(Boolean)));
+
+      // 1. Capsules
+      activeCks.forEach((ck, i) => {
+        const pA = singlePositions[ck.a], pM = singlePositions[ck.m], pB = singlePositions[ck.b];
+        if (!pA || !pM || !pB) return;
+        const isHovered = singleHover.ckIdx === i;
+        const baseStyle = CAPSULE_COLORS[(currentIdx + i) % CAPSULE_COLORS.length];
+        const style = isHovered
+          ? { stroke: "#fbbf24", fill: "rgba(251, 191, 36, 0.24)", label: "#fde68a" }
+          : baseStyle;
+        const radius = i === 0 ? 44 : 30;
+        const lbl = isHovered ? `▶ ${getNodeDisp(ck.a)}—★${getNodeDisp(ck.m)}—${getNodeDisp(ck.b)}` : "";
+        drawCottonSwabCapsule(ctx, pA, pM, pB, style, radius, lbl);
+      });
+
+      // 2. Spine lines
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.72)";
+      ctx.lineWidth = 2.6;
+      for (const ck of activeCks) {
+        const pA = singlePositions[ck.a], pM = singlePositions[ck.m], pB = singlePositions[ck.b];
+        if (pA && pM) { ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pM.x, pM.y); ctx.stroke(); }
+        if (pM && pB) { ctx.beginPath(); ctx.moveTo(pM.x, pM.y); ctx.lineTo(pB.x, pB.y); ctx.stroke(); }
+      }
+
+      // 3. Nodes + v0.7.5-style expansion badge (+N)
+      for (const id of ids) {
+        const p = singlePositions[id];
+        if (!p) continue;
+        const isBridge = id === base.m;
+        const isHovered = singleHover.nodeId === id;
+        const c = counts[id] || 1;
+        const r = (isBridge ? 28 : 23) + (isHovered ? 3 : 0);
+        ctx.fillStyle = isBridge ? "#34d399" : "#60a5fa";
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = isHovered ? "#ffffff" : (p.pinned ? "#fbbf24" : "#081124");
+        ctx.lineWidth = isHovered || p.pinned ? 3.2 : 2.2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#081124";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`${c}건`, p.x, p.y);
+
+        const extraCks = ckData.filter(x => (x.a === id || x.m === id || x.b === id) && !activeCks.some(a => a.id === x.id)).length;
+        if (extraCks > 0) {
+          ctx.fillStyle = "#fbbf24";
+          ctx.beginPath(); ctx.roundRect(p.x + r - 6, p.y - r - 10, 34, 18, 9); ctx.fill();
+          ctx.fillStyle = "#081124";
+          ctx.font = "bold 10px sans-serif";
+          ctx.fillText(`+${extraCks}`, p.x + r + 11, p.y - r - 1);
+        }
+
+        const label = (p.pinned ? "📌 " : "") + (isBridge ? "★ " : "") + getNodeDisp(id);
+        ctx.font = "bold 12px sans-serif";
+        const tw = ctx.measureText(label).width + 18;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+        ctx.beginPath(); ctx.roundRect(p.x - tw / 2, p.y + r + 7, tw, 22, 11); ctx.fill();
+        ctx.strokeStyle = isHovered ? "#fbbf24" : "rgba(148,163,184,0.45)";
+        ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = "#eef2ff";
+        ctx.fillText(label, p.x, p.y + r + 18);
+      }
+      updateSingleHoverPanel();
+    }
+
+    function drawGlobalMap() {
+      ensureGlobalPositions();
+      const canvas = document.getElementById("globalCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const activeIdSet = new Set(ckData.flatMap(c => [c.a, c.m, c.b]).filter(Boolean));
+      const ids = Array.from(activeIdSet);
+      const counts = getNodeCounts();
+      document.getElementById("globalStats").textContent = `노드 ${ids.length}개 · CK ${ckData.length}개`;
+
+      // 1. Draw 솜방망이 capsules for each CK
+      if (showCapsules) {
+        ckData.forEach((ck, i) => {
+          const pA = nodePositions[ck.a], pM = nodePositions[ck.m], pB = nodePositions[ck.b];
+          if (!pA || !pM || !pB) return;
+          const isHovered = globalHover.ckIdx === i;
+          const baseCol = CAPSULE_COLORS[i % CAPSULE_COLORS.length];
+          const style = isHovered
+            ? { stroke: "#fbbf24", fill: "rgba(251, 191, 36, 0.22)", label: "#fde68a" }
+            : { stroke: baseCol.stroke, fill: "rgba(96, 165, 250, 0.05)", label: baseCol.label };
+          const shortLabel = isHovered ? `${getNodeDisp(ck.a)}—★${getNodeDisp(ck.m)}—${getNodeDisp(ck.b)}` : "";
+          drawCottonSwabCapsule(ctx, pA, pM, pB, style, isHovered ? 28 : 22, shortLabel);
+        });
+      }
+
+      // 2. Draw spine edges
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.45)";
+      ctx.lineWidth = 2;
+      for (const ck of ckData) {
+        const pA = nodePositions[ck.a], pM = nodePositions[ck.m], pB = nodePositions[ck.b];
+        if (pA && pM) { ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pM.x, pM.y); ctx.stroke(); }
+        if (pM && pB) { ctx.beginPath(); ctx.moveTo(pM.x, pM.y); ctx.lineTo(pB.x, pB.y); ctx.stroke(); }
+      }
+
+      // 3. Draw nodes with count and pin indicator
+      for (const id of ids) {
+        const p = nodePositions[id];
+        if (!p) continue;
+        const c = counts[id] || 0;
+        const r = Math.min(26, 17 + c * 2);
+        ctx.fillStyle = c >= 2 ? "#34d399" : "#60a5fa";
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = p.pinned ? "#fbbf24" : "#081124";
+        ctx.lineWidth = p.pinned ? 3 : 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#081124";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(c), p.x, p.y);
+
+        // Node name label
+        const label = (p.pinned ? "📌 " : "") + getNodeDisp(id);
+        ctx.font = "600 12px sans-serif";
+        const tw = ctx.measureText(label).width + 14;
+        ctx.fillStyle = "rgba(11, 16, 32, 0.9)";
+        ctx.beginPath(); ctx.roundRect(p.x - tw / 2, p.y + r + 5, tw, 20, 10); ctx.fill();
+        ctx.strokeStyle = "rgba(148,163,184,0.35)"; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = "#eef2ff";
+        ctx.fillText(label, p.x, p.y + r + 15);
+      }
+    }
+
+    function getCanvasCoords(canvas, evt) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (evt.clientX - rect.left) * (canvas.width / rect.width),
+        y: (evt.clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function findNodeAt(x, y) {
+      const ids = Object.keys(nodeRegistry);
+      const counts = getNodeCounts();
+      for (const id of ids) {
+        const p = nodePositions[id];
+        if (!p) continue;
+        const r = Math.min(26, 17 + (counts[id] || 0) * 2) + 4;
+        if (Math.hypot(x - p.x, y - p.y) <= r) return id;
+      }
+      return null;
+    }
+
+    function setupCanvasInteractions() {
+      const sc = document.getElementById("singleCanvas");
+      sc.addEventListener("pointerdown", e => {
+        const { x, y } = getCanvasCoords(sc, e);
+        const ids = Array.from(new Set(getSingleActiveCks().flatMap(c => [c.a, c.m, c.b]).filter(Boolean)));
+        const hit = ids.find(id => singlePositions[id] && Math.hypot(x - singlePositions[id].x, y - singlePositions[id].y) <= 34);
+        if (hit) {
+          singleDrag = { active: true, nodeId: hit, moved: false, startX: x, startY: y };
+          sc.setPointerCapture(e.pointerId);
+        }
+      });
+      sc.addEventListener("pointermove", e => {
+        if (!singleDrag.active || !singleDrag.nodeId) return;
+        const { x, y } = getCanvasCoords(sc, e);
+        if (Math.hypot(x - singleDrag.startX, y - singleDrag.startY) > 4) singleDrag.moved = true;
+        singlePositions[singleDrag.nodeId].x = Math.max(55, Math.min(sc.width - 55, x));
+        singlePositions[singleDrag.nodeId].y = Math.max(55, Math.min(sc.height - 55, y));
+        singlePositions[singleDrag.nodeId].baseX = singlePositions[singleDrag.nodeId].x;
+        singlePositions[singleDrag.nodeId].baseY = singlePositions[singleDrag.nodeId].y;
+        singlePositions[singleDrag.nodeId].pinned = true;
+        drawSingleMap();
+      });
+      sc.addEventListener("pointerup", e => {
+        if (!singleDrag.active) return;
+        const hit = singleDrag.nodeId;
+        const moved = singleDrag.moved;
+        singleDrag = { active: false, nodeId: null, moved: false, startX: 0, startY: 0 };
+        if (!moved && hit) {
+          const related = ckData.filter(c => c.a === hit || c.m === hit || c.b === hit);
+          const unexpanded = related.filter(c => c.id !== ckData[currentIdx]?.id && !singleExpandedCks.has(c.id));
+          if (unexpanded.length) {
+            unexpanded.forEach(c => singleExpandedCks.add(c.id));
+            drawSingleMap();
+            toast(`${getNodeDisp(hit)} 연결 솜방망이 ${unexpanded.length}개 확장됨`);
+          } else {
+            toast(`${getNodeDisp(hit)}에 추가로 펼칠 연결이 없습니다. (더블클릭 → 스토리)`);
+          }
+        }
+      });
+      sc.addEventListener("dblclick", () => openCurrentStory());
+
+      const gc = document.getElementById("globalCanvas");
+      gc.addEventListener("pointerdown", e => {
+        const { x, y } = getCanvasCoords(gc, e);
+        const hit = findNodeAt(x, y);
+        if (hit) {
+          dragState = { active: true, nodeId: hit, moved: false, startX: x, startY: y };
+          gc.setPointerCapture(e.pointerId);
+        }
+      });
+
+      gc.addEventListener("pointermove", e => {
+        if (!dragState.active || !dragState.nodeId) return;
+        const { x, y } = getCanvasCoords(gc, e);
+        if (Math.hypot(x - dragState.startX, y - dragState.startY) > 4) dragState.moved = true;
+        nodePositions[dragState.nodeId].x = Math.max(40, Math.min(gc.width - 40, x));
+        nodePositions[dragState.nodeId].y = Math.max(40, Math.min(gc.height - 40, y));
+        nodePositions[dragState.nodeId].baseX = nodePositions[dragState.nodeId].x;
+        nodePositions[dragState.nodeId].baseY = nodePositions[dragState.nodeId].y;
+        nodePositions[dragState.nodeId].pinned = true;
+        drawGlobalMap();
+      });
+
+      gc.addEventListener("pointerup", e => {
+        if (dragState.active) {
+          if (dragState.moved) saveState();
+          dragState.active = false;
+          dragState.nodeId = null;
+          return;
+        }
+        // Not dragging a node -> check capsule click to open story
+        const { x, y } = getCanvasCoords(gc, e);
+        for (let i = ckData.length - 1; i >= 0; i--) {
+          const ck = ckData[i];
+          const pA = nodePositions[ck.a], pM = nodePositions[ck.m], pB = nodePositions[ck.b];
+          if (!pA || !pM || !pB) continue;
+          const d1 = distToSegment(x, y, pA.x, pA.y, pM.x, pM.y);
+          const d2 = distToSegment(x, y, pM.x, pM.y, pB.x, pB.y);
+          if (Math.min(d1, d2) <= 32) {
+            currentIdx = i;
+            saveState();
+            switchView("story");
+            renderStory();
+            return;
+          }
+        }
+      });
+
+      gc.addEventListener("dblclick", e => {
+        const { x, y } = getCanvasCoords(gc, e);
+        const hit = findNodeAt(x, y);
+        if (hit && nodePositions[hit]) {
+          nodePositions[hit].pinned = !nodePositions[hit].pinned;
+          saveState();
+          drawGlobalMap();
+          toast(`${getNodeDisp(hit)} 핀 ${nodePositions[hit].pinned ? "고정됨" : "해제됨"}`);
+        }
+      });
+
+      // Mouse hover for Single Canvas
+      sc.addEventListener("pointermove", e => {
+        if (singleDrag.active) return;
+        const { x, y } = getCanvasCoords(sc, e);
+        const activeCks = getSingleActiveCks();
+        const ids = Array.from(new Set(activeCks.flatMap(c => [c.a, c.m, c.b]).filter(Boolean)));
+        const hitNode = ids.find(id => singlePositions[id] && Math.hypot(x - singlePositions[id].x, y - singlePositions[id].y) <= 32) || null;
+        let hitCk = -1;
+        for (let i = activeCks.length - 1; i >= 0; i--) {
+          const ck = activeCks[i];
+          const pA = singlePositions[ck.a], pM = singlePositions[ck.m], pB = singlePositions[ck.b];
+          if (!pA || !pM || !pB) continue;
+          if (Math.min(distToSegment(x, y, pA.x, pA.y, pM.x, pM.y), distToSegment(x, y, pM.x, pM.y, pB.x, pB.y)) <= 30) {
+            hitCk = i; break;
+          }
+        }
+        if (hitNode !== singleHover.nodeId || hitCk !== singleHover.ckIdx) {
+          singleHover = { nodeId: hitNode, ckIdx: hitCk };
+          sc.style.cursor = hitNode ? "grab" : (hitCk >= 0 ? "pointer" : "grab");
+          drawSingleMap();
+        }
+      });
+      sc.addEventListener("pointerleave", () => {
+        singleHover = { nodeId: null, ckIdx: -1 };
+        drawSingleMap();
+      });
+
+      // Mouse hover for Global Canvas
+      gc.addEventListener("pointermove", e => {
+        if (dragState.active) return;
+        const { x, y } = getCanvasCoords(gc, e);
+        const hitNode = findNodeAt(x, y);
+        let hitCk = -1;
+        for (let i = ckData.length - 1; i >= 0; i--) {
+          const ck = ckData[i];
+          const pA = nodePositions[ck.a], pM = nodePositions[ck.m], pB = nodePositions[ck.b];
+          if (!pA || !pM || !pB) continue;
+          if (Math.min(distToSegment(x, y, pA.x, pA.y, pM.x, pM.y), distToSegment(x, y, pM.x, pM.y, pB.x, pB.y)) <= 30) {
+            hitCk = i; break;
+          }
+        }
+        if (hitNode !== globalHover.nodeId || hitCk !== globalHover.ckIdx) {
+          globalHover = { nodeId: hitNode, ckIdx: hitCk };
+          gc.style.cursor = hitNode ? "grab" : (hitCk >= 0 ? "pointer" : "grab");
+          drawGlobalMap();
+          const el = document.getElementById("globalHoverInfo");
+          if (el) {
+            if (hitNode) {
+              const cnt = ckData.filter(c => c.a === hitNode || c.m === hitNode || c.b === hitNode).length;
+              el.innerHTML = `<strong>노드 호버</strong><br /><span style="color:#6ee7b7; font-weight:700;">${getNodeDisp(hitNode)}</span> · 연결 ${cnt}건`;
+            } else if (hitCk >= 0) {
+              const ck = ckData[hitCk];
+              el.innerHTML = `<strong>솜방망이 호버</strong><br /><span style="color:#fde68a; font-weight:700;">${getNodeDisp(ck.a)}—★${getNodeDisp(ck.m)}—${getNodeDisp(ck.b)}</span><div class="muted">${ck.hook || ""}</div>`;
+            } else {
+              el.innerHTML = `<strong>호버 정보</strong><br /><span class="muted">마우스를 노드나 캡슐 위에 올려보세요.</span>`;
+            }
+          }
+        }
+      });
+      gc.addEventListener("pointerleave", () => {
+        globalHover = { nodeId: null, ckIdx: -1 };
+        drawGlobalMap();
+      });
+    }
+
+    /* --- Views --- */
+    function switchView(view) {
+      if (quizFlipTimer) { clearTimeout(quizFlipTimer); quizFlipTimer = null; }
+      if (view === "quiz") {
+        quizFlipped = false;
+        const card = document.getElementById("quizFlipCard");
+        if (card) card.classList.remove("is-flipped");
+        const mEl = document.getElementById("quizM");
+        if (mEl) { mEl.textContent = "?"; mEl.classList.remove("revealed"); }
+      }
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+      document.querySelectorAll(".view-section").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
+      if (view === "map") { drawSingleMap(); startMapPhysics(); }
+      if (view === "global") { drawGlobalMap(); startMapPhysics(); }
+    }
+    function prevCk() { if (!ckData.length) return; currentIdx = (currentIdx - 1 + ckData.length) % ckData.length; saveState(); renderAll(); }
+    function nextCk() { if (!ckData.length) return; currentIdx = (currentIdx + 1) % ckData.length; saveState(); renderAll(); }
+    function toggleHint() {
+      const el = document.getElementById("quizHintBox");
+      const ck = ckData[currentIdx];
+      el.textContent = ck?.hint ? `힌트: ${ck.hint}` : "등록된 힌트가 없습니다.";
+      el.style.display = el.style.display === "none" ? "block" : "none";
+    }
+    function revealBridge() { switchView("story"); }
+    function setListSort(mode) { listSort = mode; renderList(); }
+    function setDomainSort(mode) { domainSort = mode; renderDomains(); }
+    function clearDomainFilter() { domainFilter = null; authorFilter = null; renderList(); }
+    function filterByAuthor(authorName) {
+      authorFilter = authorName;
+      domainFilter = null;
+      switchView("list");
+      renderList();
+      toast(`${authorName} 님이 등록한 CK 리스트를 표시합니다.`);
+    }
+
+    let quizFlipped = false;
+    let quizFlipTimer = null;
+    function flipQuizBridge() {
+      const ck = ckData[currentIdx];
+      if (!ck) return;
+      if (quizFlipTimer) {
+        clearTimeout(quizFlipTimer);
+        quizFlipTimer = null;
+      }
+      quizFlipped = true;
+      const card = document.getElementById("quizFlipCard");
+      const mEl = document.getElementById("quizM");
+      if (card) card.classList.add("is-flipped");
+      if (mEl) {
+        mEl.textContent = `★ ${getNodeDisp(ck.m)}`;
+        mEl.classList.add("revealed");
+      }
+      quizFlipTimer = setTimeout(() => {
+        quizFlipTimer = null;
+        switchView("story");
+        renderStory();
+      }, 620);
+    }
+
+    function renderQuiz() {
+      const ck = ckData[currentIdx];
+      if (quizFlipTimer) { clearTimeout(quizFlipTimer); quizFlipTimer = null; }
+      quizFlipped = false;
+      document.getElementById("vaultCount").textContent = vaultIds.size;
+      if (!ck) return;
+      document.getElementById("introText").textContent = "카드를 클릭하면 환승역과 한 줄 결말이 공개됩니다";
+      document.getElementById("quizCounter").textContent = `${currentIdx + 1} / ${ckData.length}`;
+      document.getElementById("quizA").textContent = getNodeDisp(ck.a);
+      document.getElementById("quizB").textContent = getNodeDisp(ck.b);
+      const card = document.getElementById("quizFlipCard");
+      if (card) card.classList.remove("is-flipped");
+      const mEl = document.getElementById("quizM");
+      mEl.textContent = "?";
+      mEl.classList.remove("revealed");
+      document.getElementById("quizBackRoute").textContent = `${getNodeDisp(ck.a)} — ★ ${getNodeDisp(ck.m)} — ${getNodeDisp(ck.b)}`;
+      document.getElementById("quizBackHook").textContent = ck.hook || "";
+      document.getElementById("quizHintBox").style.display = "none";
+    }
+
+    function renderStory() {
+      const ck = ckData[currentIdx];
+      const panel = document.getElementById("storyPanel");
+      if (!ck) { panel.innerHTML = "표시할 CK가 없습니다."; return; }
+      const inVault = vaultIds.has(ck.id);
+      const authorProfile = profiles[ck.author_id];
+      const lv = authorProfile ? (authorProfile.level || 1) : (ck.author_level || 1);
+      const authorBadge = `<span class="pill level">${getLevelLabel(lv)}</span>` +
+        (authorProfile ? ` <span class="pill ${authorProfile.verified ? "verified" : "unverified"}">${authorProfile.verified ? "인증" : "미인증"}</span>` : "");
+      const wikiUrl = (label) => `https://${currentLang === "en" ? "en" : (currentLang === "ja" ? "ja" : "ko")}.wikipedia.org/wiki/${encodeURIComponent(label)}`;
+      const makeNodePill = (nodeId, isBridge = false) => {
+        const label = getNodeDisp(nodeId);
+        return `<span class="story-node-pill${isBridge ? " bridge" : ""}">${isBridge ? "★ " : ""}${label} <a class="wiki-link" href="${wikiUrl(label)}" target="_blank" rel="noopener noreferrer" title="${label} 위키백과">[W]</a></span>`;
+      };
+      panel.innerHTML = `
+        <div class="row-actions" style="justify-content:space-between;">
+          <div class="story-route-row">
+            ${makeNodePill(ck.a, false)}
+            <span class="muted" style="font-weight:700;">—</span>
+            ${makeNodePill(ck.m, true)}
+            <span class="muted" style="font-weight:700;">—</span>
+            ${makeNodePill(ck.b, false)}
+          </div>
+          <div class="row-actions">
+            <button class="btn" onclick="voteCk('${ck.id}', 1)">👍 ${ck.likes || 0}</button>
+            <button class="btn" onclick="voteCk('${ck.id}', -1)">👎 ${ck.dislikes || 0}</button>
+            <button class="btn" onclick="toggleVault('${ck.id}')">${inVault ? "창고에 있음" : "창고 담기"}</button>
+            <button class="btn${canEditCk(ck) ? "" : " btn-locked"}" onclick="openAddModal('${ck.id}')" title="${!getCurrentUser() ? "로그인이 필요합니다" : (canEditCk(ck) ? "CK 수정" : "작성자 본인 또는 관리자(Lv.4)만 수정 가능")}">수정</button>
+            <button class="btn btn-danger${canEditCk(ck) ? "" : " btn-locked"}" onclick="deleteCk('${ck.id}')" title="${!getCurrentUser() ? "로그인이 필요합니다" : (canEditCk(ck) ? "CK 삭제" : "작성자 본인 또는 관리자(Lv.4)만 삭제 가능")}">삭제</button>
+          </div>
+        </div>
+        <div class="story-conclusion-box"><span>⚡</span><span>${ck.hook || ""}</span></div>
+        <div class="story-box">${ck.story || ""}</div>
+        <div class="muted" style="margin-top:10px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          작성자: <button class="btn" style="padding:2px 8px;font-size:0.8rem;" onclick="filterByAuthor('${(ck.author || "익명").replace(/'/g, "\\'")}')"><strong>${ck.author || "익명"}</strong></button> ${authorBadge}
+        </div>
+      `;
+      document.getElementById("commentList").innerHTML = (ck.comments || []).map(c =>
+        `<div class="list-row"><div><strong>${c.author}</strong> <span class="pill level">${getLevelLabel(c.author_level || 1)}</span> <span class="muted" style="margin-left:6px;">${c.text}</span></div></div>`
+      ).join("") || `<div class="muted">아직 댓글이 없습니다.</div>`;
+    }
+
+    function renderList() {
+      const items = ckData
+        .filter(c => (!domainFilter || c.a === domainFilter || c.m === domainFilter || c.b === domainFilter) && (!authorFilter || (c.author || "익명") === authorFilter))
+        .slice()
+        .sort((a, b) => listSort === "popular" ? ((b.likes || 0) - (b.dislikes || 0)) - ((a.likes || 0) - (a.dislikes || 0)) : 0);
+      document.getElementById("listFilterLabel").textContent = authorFilter
+        ? `CK 리스트 · 작성자: ${authorFilter} (${items.length}건)`
+        : (domainFilter ? `CK 리스트 · 역 필터: ${getNodeDisp(domainFilter)} (${items.length}건)` : `CK 리스트 (${items.length}건)`);
+      document.getElementById("ckListContainer").innerHTML = items.map(ck => {
+        const idx = ckData.findIndex(x => x.id === ck.id);
+        return `<div class="list-row">
+          <div class="list-main" onclick="currentIdx=${idx}; switchView('story'); renderStory();">
+            <strong style="white-space:nowrap;">${getNodeDisp(ck.a)} — ★ ${getNodeDisp(ck.m)} — ${getNodeDisp(ck.b)}</strong>
+            <span class="list-hook">${ck.hook || ""}</span>
+          </div>
+          <div class="row-actions" style="flex-shrink:0;">
+            <span class="muted">👍 ${ck.likes || 0}</span>
+            <button class="btn" onclick="toggleVault('${ck.id}')">${vaultIds.has(ck.id) ? "★" : "☆"}</button>
+            <button class="btn" onclick="currentIdx=${idx}; resetSingleExpansion(); switchView('map'); drawSingleMap();">지도뷰</button>
+            <button class="btn" onclick="currentIdx=${idx}; switchView('story'); renderStory();">열기</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderDomains() {
+      const counts = getNodeCounts();
+      for (const n of Object.values(nodeRegistry)) ensureNodeTaxonomy(n);
+      const ids = Object.keys(nodeRegistry)
+        .filter(id => {
+          const n = nodeRegistry[id];
+          if (bookDomainFilter && !(n.domains || []).includes(bookDomainFilter)) return false;
+          if (entityKindFilter && (n.kind || "concept") !== entityKindFilter) return false;
+          return true;
+        })
+        .sort((a, b) =>
+          domainSort === "count" ? (counts[b] || 0) - (counts[a] || 0) || getNodeDisp(a).localeCompare(getNodeDisp(b), "ko") : getNodeDisp(a).localeCompare(getNodeDisp(b), "ko")
+        );
+      const sumEl = document.getElementById("domainFilterSummary");
+      if (sumEl) {
+        const parts = [];
+        if (bookDomainFilter) parts.push(`분야: ${bookDomainFilter}`);
+        if (entityKindFilter) parts.push(`성격: ${getEntityKindLabel(entityKindFilter)}`);
+        sumEl.textContent = `${ids.length}개 역 표시` + (parts.length ? ` (${parts.join(" · ")})` : "");
+      }
+      document.getElementById("domainListContainer").innerHTML = ids.map(id => {
+        const n = nodeRegistry[id];
+        const domChips = (n.domains || []).map(d => `<span class="pill">${d}</span>`).join(" ");
+        const kindChip = `<span class="pill verified">${getEntityKindLabel(n.kind || "concept")}</span>`;
+        return `
+        <div class="list-row">
+          <div>
+            <strong>${getNodeDisp(id)}</strong>
+            <span class="muted">(${n.disambiguation || ""})</span>
+            <div class="row-actions" style="margin-top:4px;">${kindChip} ${domChips}</div>
+          </div>
+          <div class="row-actions">
+            <span class="muted">CK ${counts[id] || 0}개</span>
+            <button class="btn" onclick="domainFilter='${id}'; switchView('list'); renderList();">CK 리스트</button>
+          </div>
+        </div>
+      `;
+      }).join("") || `<div class="muted">선택한 그룹 조건에 맞는 역이 없습니다.</div>`;
+    }
+
+    function renderVault() {
+      const items = ckData.filter(c => vaultIds.has(c.id));
+      document.getElementById("vaultListContainer").innerHTML = items.length
+        ? items.map(ck => {
+            const idx = ckData.findIndex(x => x.id === ck.id);
+            return `<div class="list-row">
+              <div class="list-main" onclick="currentIdx=${idx}; switchView('story'); renderStory();">
+                <strong>${getNodeDisp(ck.a)} — ★ ${getNodeDisp(ck.m)} — ${getNodeDisp(ck.b)}</strong>
+                <span class="list-hook">${ck.hook || ""}</span>
+              </div>
+              <button class="btn" onclick="toggleVault('${ck.id}')">제거</button>
+            </div>`;
+          }).join("")
+        : `<div class="muted">창고에 담긴 CK가 없습니다.</div>`;
+    }
+
+    function renderHof() {
+      const rows = computePointsByAuthor();
+      document.getElementById("hofBody").innerHTML = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><button class="btn" style="padding:2px 8px;font-size:0.82rem;" onclick="filterByAuthor('${r.nickname.replace(/'/g, "\\'")}')">${r.nickname}</button></td>
+          <td><span class="pill level">${getLevelLabel(r.level)}</span></td>
+          <td><span class="pill ${r.verified ? "verified" : "unverified"}">${r.verified ? "인증" : "미인증"}</span></td>
+          <td>${r.count}</td>
+          <td><strong>${r.points} pt</strong></td>
+        </tr>
+      `).join("");
+    }
+
+    function maskEmail(email) {
+      if (!email || !email.includes("@")) return "-";
+      const [local, domain] = email.split("@");
+      return (local.slice(0, 1) || "*") + "***@" + domain;
+    }
+    function formatDateKst(iso) {
+      if (!iso) return "-";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "-";
+      return d.toLocaleDateString("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit" });
+    }
+    function renderAdminUsers() {
+      const tbody = document.getElementById("adminUsersBody");
+      const countEl = document.getElementById("adminUserCount");
+      if (!tbody) return;
+      const u = getCurrentUser();
+      if (!isAdminUser(u)) {
+        if (countEl) countEl.textContent = "권한 없음";
+        tbody.innerHTML = `<tr><td colspan="8" class="muted">관리자(Lv.4 이상)만 조회할 수 있습니다.</td></tr>`;
+        return;
+      }
+      const statsMap = new Map();
+      for (const p of Object.values(profiles)) {
+        statsMap.set(p.user_id, {
+          user_id: p.user_id,
+          nickname: p.nickname,
+          level: Number(p.level) || 1,
+          verified: Boolean(p.verified),
+          emailFull: p.email || "-",
+          created_at: p.created_at || "",
+          count: 0,
+          points: 0
+        });
+      }
+      for (const ck of ckData) {
+        const key = ck.author_id || ck.author || "anon";
+        if (!statsMap.has(key)) {
+          statsMap.set(key, {
+            user_id: key,
+            nickname: ck.author || "익명",
+            level: Number(ck.author_level) || 1,
+            verified: false,
+            emailFull: "-",
+            created_at: "",
+            count: 0,
+            points: 0
+          });
+        }
+        const entry = statsMap.get(key);
+        entry.count += 1;
+        if (isCkVerified(ck)) entry.points += 30;
+      }
+      const rows = Array.from(statsMap.values()).sort((a, b) => b.points - a.points || b.count - a.count || a.nickname.localeCompare(b.nickname, "ko"));
+      if (countEl) countEl.textContent = `${rows.length}명`;
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><button class="btn" style="padding:2px 8px;font-size:0.82rem;" onclick="filterByAuthor('${r.nickname.replace(/'/g, "\'")}')">${r.nickname}</button></td>
+          <td><span class="pill level">${getLevelLabel(r.level)}</span></td>
+          <td><span class="pill ${r.verified ? "verified" : "unverified"}">${r.verified ? "인증" : "미인증"}</span></td>
+          <td>${r.emailFull}</td>
+          <td>${r.count}</td>
+          <td><strong>${r.points} pt</strong></td>
+          <td class="muted">${formatDateKst(r.created_at)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAll() {
+      renderQuiz();
+      renderStory();
+      renderList();
+      renderDomains();
+      renderVault();
+      renderHof();
+      renderAdminUsers();
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    document.getElementById("navTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".tab-btn");
+      if (btn) switchView(btn.dataset.view);
+    });
+    document.getElementById("langSelect").addEventListener("change", e => {
+      currentLang = e.target.value;
+      saveState();
+      renderAll();
+    });
+
+    (async function initApp() {
+      loadProfiles();
+      await loadExternalData();
+      loadState();
+      ensureGlobalPositions();
+      setupCanvasInteractions();
+      document.getElementById("langSelect").value = currentLang;
+      renderBrandLogos();
+      renderAuthHeader();
+      renderAll();
+      setSupabaseStatus(false, hasSupabaseConfig() ? "DB: 연결중..." : "DB: 로컬모드");
+      if (hasSupabaseConfig()) {
+        syncFromSupabase(false);
+      }
+      setTimeout(dismissSplash, 1400);
+    })();
+  </script>
+</body>
+</html>
