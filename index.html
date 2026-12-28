@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="./icon-512.svg" />
   <link rel="apple-touch-icon" href="./icon-512.svg" />
-  <title>연지 v0.9.5.7 · Connecting Knowledge</title>
+  <title>연지 v0.9.5.8 · Connecting Knowledge</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -548,7 +548,7 @@
     <div class="splash-logo logo-mark" style="width:96px; height:96px;">
       <img src="./icon-512.svg" alt="연지 로고" width="76" height="76" style="width:76px;height:76px;border-radius:18px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;76&quot; height=&quot;76&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
     </div>
-    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.5.7</span></div>
+    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.5.8</span></div>
     <div class="splash-sub">Connecting Knowledge · 지식을 잇는 환승역</div>
     <button class="btn btn-primary" style="margin-top:8px;" onclick="dismissSplash()">시작하기</button>
   </div>
@@ -559,7 +559,7 @@
 <img src="./icon-512.svg" alt="연지 로고" width="28" height="28" style="width:28px;height:28px;border-radius:7px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
         <canvas id="headerLogoCanvas" width="26" height="26" style="display:none;"></canvas>
         <span>연지</span>
-        <span class="badge">v0.9.5.7</span>
+        <span class="badge">v0.9.5.8</span>
       </div>
       <nav id="navTabs">
         <button class="tab-btn active" data-view="quiz">퀴즈</button>
@@ -757,6 +757,11 @@
             <option value="tech">기술·사물</option>
             <option value="concept">개념</option>
             <option value="other">기타</option>
+          </select>
+          <select id="nodeConnFilter" onchange="setNodeConnFilter(this.value)" title="연결 상태 필터">
+            <option value="connected" selected>연결됨 (CK ≥ 1)</option>
+            <option value="detached">미연결 (CK 0개)</option>
+            <option value="all">전체 역</option>
           </select>
           <span class="muted" id="domainFilterSummary"></span>
         </div>
@@ -1085,6 +1090,17 @@
       }
     }
 
+    async function sbDeleteNode(nodeId) {
+      if (!hasSupabaseConfig()) return;
+      try {
+        await sbFetch(`nodes?id=eq.${encodeURIComponent(nodeId)}`, { method: "DELETE" });
+        setSupabaseStatus(true, "DB: Supabase 연결됨");
+      } catch (err) {
+        console.warn("Supabase 노드 삭제 실패:", err);
+        setSupabaseStatus(false, "DB: 연결오류");
+      }
+    }
+
     async function pushCommentToSupabase(ckId, comment) {
       if (!hasSupabaseConfig()) return;
       try {
@@ -1125,8 +1141,8 @@
       }
     }
 
-    const STORAGE_KEY = "yeonji_ck_state_v0_9_5_7";
-    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_5_6";
+    const STORAGE_KEY = "yeonji_ck_state_v0_9_5_8";
+    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_5_7";
     const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6"; // Compatible with v0.7.6 profiles
 
     const LEVEL_LABELS = {
@@ -1491,7 +1507,7 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        version: "0.9.5.7",
+        version: "0.9.5.8",
         ckData,
         nodeRegistry,
         currentLang,
@@ -1884,18 +1900,45 @@
 
     let bookDomainFilter = "";
     let entityKindFilter = "";
+    let nodeConnFilter = "connected";
     let pendingTaxonomy = { a: null, m: null, b: null };
 
     function setBookDomainFilter(val) { bookDomainFilter = val || ""; renderDomains(); }
     function setEntityKindFilter(val) { entityKindFilter = val || ""; renderDomains(); }
+    function setNodeConnFilter(val) { nodeConnFilter = val || "connected"; renderDomains(); }
     function resetTaxonomyFilters() {
       bookDomainFilter = "";
       entityKindFilter = "";
+      nodeConnFilter = "connected";
       const bEl = document.getElementById("domainBookFilter");
       const kEl = document.getElementById("domainKindFilter");
+      const cEl = document.getElementById("nodeConnFilter");
       if (bEl) bEl.value = "";
       if (kEl) kEl.value = "";
+      if (cEl) cEl.value = "connected";
       renderDomains();
+    }
+
+    async function deleteDetachedNode(nodeId) {
+      const u = getCurrentUser();
+      if (!isAdminUser(u)) {
+        toast("미연결 역 정리는 관리자(Lv.4 이상)만 가능합니다.");
+        return;
+      }
+      const counts = getNodeCounts();
+      if ((counts[nodeId] || 0) > 0) {
+        toast("연결된 CK가 있어 삭제할 수 없습니다.");
+        return;
+      }
+      const label = getNodeDisp(nodeId);
+      if (!confirm(`미연결 역 '${label}' (CK 0개)을(를) 정리(삭제)할까요?`)) return;
+      delete nodeRegistry[nodeId];
+      delete nodePositions[nodeId];
+      delete singlePositions[nodeId];
+      saveState();
+      await sbDeleteNode(nodeId);
+      renderDomains();
+      toast(`미연결 역 '${label}'을(를) 정리했습니다.`);
     }
 
     function runAiClassificationPreview() {
@@ -2008,7 +2051,10 @@
       const hint = document.getElementById("ckHint").value.trim();
       const story = document.getElementById("ckStory").value.trim();
 
+      let prevNodeIds = [];
       if (editingCkId) {
+        const prevCk = ckData.find(c => c.id === editingCkId);
+        if (prevCk) prevNodeIds = [prevCk.a, prevCk.m, prevCk.b].filter(Boolean);
         const idx = ckData.findIndex(c => c.id === editingCkId);
         if (idx !== -1) { ckData[idx] = { ...ckData[idx], a, m, b, hook, hint, story }; currentIdx = idx; }
       } else {
@@ -2022,7 +2068,14 @@
       if (savedCk) upsertCkToSupabase(savedCk);
       closeModal("addModal");
       renderAll();
-      toast("CK가 저장되었습니다.");
+      const countsAfter = getNodeCounts();
+      const detachedAfter = Array.from(new Set(prevNodeIds.filter(id => id && ![a, m, b].includes(id) && (countsAfter[id] || 0) === 0)));
+      if (detachedAfter.length) {
+        const names = detachedAfter.map(id => getNodeDisp(id)).join(", ");
+        toast(`CK가 저장되었습니다. 연결이 끊긴 역(${names})은 '역 목록 > 미연결 (CK 0개)'에서 관리할 수 있어요.`);
+      } else {
+        toast("CK가 저장되었습니다.");
+      }
     }
 
     function deleteCk(id) {
@@ -2034,10 +2087,19 @@
         return;
       }
       if (!confirm("이 CK를 삭제할까요?")) return;
+      const prevNodeIds = [target.a, target.m, target.b].filter(Boolean);
       ckData = ckData.filter(c => c.id !== id);
       vaultIds.delete(id);
       currentIdx = Math.max(0, Math.min(currentIdx, ckData.length - 1));
-      saveState(); deleteCkFromSupabase(id); renderAll(); toast("CK가 삭제되었습니다.");
+      saveState(); deleteCkFromSupabase(id); renderAll();
+      const countsAfter = getNodeCounts();
+      const detachedAfter = Array.from(new Set(prevNodeIds.filter(nid => nid && (countsAfter[nid] || 0) === 0)));
+      if (detachedAfter.length) {
+        const names = detachedAfter.map(nid => getNodeDisp(nid)).join(", ");
+        toast(`CK가 삭제되었습니다. 미연결 역(${names})은 '역 목록 > 미연결 (CK 0개)'에서 정리할 수 있어요.`);
+      } else {
+        toast("CK가 삭제되었습니다.");
+      }
     }
     function voteCk(id, delta) {
       const ck = ckData.find(c => c.id === id); if (!ck) return;
@@ -2062,7 +2124,7 @@
 
     function exportDataJson() {
       const payload = {
-        version: "0.9.5.7",
+        version: "0.9.5.8",
         exported_at: new Date().toISOString(),
         privacy_note: "Excludes private user emails and profile maps.",
         nodeRegistry,
@@ -2890,9 +2952,15 @@
     function renderDomains() {
       const counts = getNodeCounts();
       for (const n of Object.values(nodeRegistry)) ensureNodeTaxonomy(n);
-      const ids = Object.keys(nodeRegistry)
+      const allIds = Object.keys(nodeRegistry);
+      const detachedTotal = allIds.filter(id => (counts[id] || 0) === 0).length;
+      const canDeleteDetached = isAdminUser();
+      const ids = allIds
         .filter(id => {
           const n = nodeRegistry[id];
+          const cnt = counts[id] || 0;
+          if (nodeConnFilter === "connected" && cnt === 0) return false;
+          if (nodeConnFilter === "detached" && cnt > 0) return false;
           if (bookDomainFilter && !(n.domains || []).includes(bookDomainFilter)) return false;
           if (entityKindFilter && (n.kind || "concept") !== entityKindFilter) return false;
           return true;
@@ -2903,28 +2971,37 @@
       const sumEl = document.getElementById("domainFilterSummary");
       if (sumEl) {
         const parts = [];
+        if (nodeConnFilter === "connected") parts.push("연결됨");
+        else if (nodeConnFilter === "detached") parts.push("미연결 0개");
+        else parts.push("전체");
         if (bookDomainFilter) parts.push(`분야: ${bookDomainFilter}`);
         if (entityKindFilter) parts.push(`성격: ${getEntityKindLabel(entityKindFilter)}`);
-        sumEl.textContent = `${ids.length}개 역 표시` + (parts.length ? ` (${parts.join(" · ")})` : "");
+        sumEl.textContent = `${ids.length}개 역 표시 · 미연결 ${detachedTotal}개 (${parts.join(" · ")})`;
       }
       document.getElementById("domainListContainer").innerHTML = ids.map(id => {
         const n = nodeRegistry[id];
+        const cnt = counts[id] || 0;
         const domChips = (n.domains || []).map(d => `<span class="pill">${d}</span>`).join(" ");
         const kindChip = `<span class="pill verified">${getEntityKindLabel(n.kind || "concept")}</span>`;
+        const detachedBadge = cnt === 0 ? `<span class="pill unverified">미연결</span>` : "";
+        const delBtn = (cnt === 0 && canDeleteDetached)
+          ? `<button class="btn btn-danger" onclick="deleteDetachedNode('${id}')">정리(삭제)</button>`
+          : "";
         return `
         <div class="list-row">
           <div>
             <strong>${getNodeDisp(id)}</strong>
             <span class="muted">(${n.disambiguation || ""})</span>
-            <div class="row-actions" style="margin-top:4px;">${kindChip} ${domChips}</div>
+            <div class="row-actions" style="margin-top:4px;">${kindChip} ${domChips} ${detachedBadge}</div>
           </div>
           <div class="row-actions">
-            <span class="muted">CK ${counts[id] || 0}개</span>
+            <span class="muted">CK ${cnt}개</span>
             <button class="btn" onclick="domainFilter='${id}'; switchView('list'); renderList();">CK 리스트</button>
+            ${delBtn}
           </div>
         </div>
       `;
-      }).join("") || `<div class="muted">선택한 그룹 조건에 맞는 역이 없습니다.</div>`;
+      }).join("") || `<div class="muted">선택한 조건에 맞는 역이 없습니다.</div>`;
     }
 
     function renderVault() {
