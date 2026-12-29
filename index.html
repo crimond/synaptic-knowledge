@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="./icon-512.svg" />
   <link rel="apple-touch-icon" href="./icon-512.svg" />
-  <title>연지 v0.9.5.9 · Connecting Knowledge</title>
+  <title>연지 v0.9.6.0 · Connecting Knowledge</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -452,10 +452,11 @@
     th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
     canvas {
       width: 100%;
-      height: 400px;
-      background: radial-gradient(circle at 50% 45%, #111c36 0%, #0a1020 100%);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      height: 430px;
+      background: radial-gradient(circle at 50% 45%, #142244 0%, #080e1d 100%);
+      border: 1.5px solid rgba(96, 165, 250, 0.48);
+      box-shadow: inset 0 0 28px rgba(96, 165, 250, 0.08);
+      border-radius: 14px;
       display: block;
       cursor: grab;
       touch-action: none;
@@ -548,7 +549,7 @@
     <div class="splash-logo logo-mark" style="width:96px; height:96px;">
       <img src="./icon-512.svg" alt="연지 로고" width="76" height="76" style="width:76px;height:76px;border-radius:18px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;76&quot; height=&quot;76&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
     </div>
-    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.5.9</span></div>
+    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.6.0</span></div>
     <div class="splash-sub">Connecting Knowledge · 지식을 잇는 환승역</div>
     <button class="btn btn-primary" style="margin-top:8px;" onclick="dismissSplash()">시작하기</button>
   </div>
@@ -559,7 +560,7 @@
 <img src="./icon-512.svg" alt="연지 로고" width="28" height="28" style="width:28px;height:28px;border-radius:7px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
         <canvas id="headerLogoCanvas" width="26" height="26" style="display:none;"></canvas>
         <span>연지</span>
-        <span class="badge">v0.9.5.9</span>
+        <span class="badge">v0.9.6.0</span>
       </div>
       <nav id="navTabs">
         <button class="tab-btn active" data-view="quiz">퀴즈</button>
@@ -740,6 +741,7 @@
             <option value="스포츠">스포츠</option>
             <option value="문학">문학</option>
             <option value="인문">인문</option>
+            <option value="종교">종교</option>
             <option value="역사">역사</option>
             <option value="경제/경영">경제/경영</option>
             <option value="자기계발">자기계발</option>
@@ -1142,8 +1144,8 @@
       }
     }
 
-    const STORAGE_KEY = "yeonji_ck_state_v0_9_5_9";
-    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_5_8";
+    const STORAGE_KEY = "yeonji_ck_state_v0_9_6_0";
+    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_5_9";
     const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6"; // Compatible with v0.7.6 profiles
 
     const LEVEL_LABELS = {
@@ -1163,7 +1165,7 @@
 
 
     const BOOK_DOMAINS = [
-      "예술", "스포츠", "문학", "인문", "역사",
+      "예술", "스포츠", "문학", "인문", "종교", "역사",
       "경제/경영", "자기계발", "취미", "과학", "IT", "기타"
     ];
 
@@ -1509,7 +1511,7 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        version: "0.9.5.9",
+        version: "0.9.6.0",
         ckData,
         nodeRegistry,
         currentLang,
@@ -2126,7 +2128,7 @@
 
     function exportDataJson() {
       const payload = {
-        version: "0.9.5.9",
+        version: "0.9.6.0",
         exported_at: new Date().toISOString(),
         privacy_note: "Excludes private user emails and profile maps.",
         nodeRegistry,
@@ -2330,13 +2332,22 @@
     }
 
     // Draw a rounded 솜방망이 (capsule / pill) wrapping A -> M -> B
-    function drawCottonSwabCapsule(ctx, pA, pM, pB, style, radius = 34, labelText = "") {
+    function drawCottonSwabCapsule(ctx, pA, pM, pB, style, radius = 38, labelText = "") {
       ctx.save();
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      // Outer filled cushion (솜방망이)
-      ctx.strokeStyle = style.fill;
+      // Outer crisp border around the whole 솜방망이 perimeter
+      ctx.strokeStyle = style.stroke;
+      ctx.lineWidth = radius * 2 + 6;
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pM.x, pM.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.stroke();
+
+      // Inner dark cushion backing to separate border cleanly
+      ctx.strokeStyle = "#0e172e";
       ctx.lineWidth = radius * 2;
       ctx.beginPath();
       ctx.moveTo(pA.x, pA.y);
@@ -2344,10 +2355,19 @@
       ctx.lineTo(pB.x, pB.y);
       ctx.stroke();
 
-      // Dashed capsule outline
+      // Tinted 솜방망이 fill cushion
+      ctx.strokeStyle = style.fill;
+      ctx.lineWidth = radius * 2 - 2;
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pM.x, pM.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.stroke();
+
+      // Dashed center guide line
       ctx.strokeStyle = style.stroke;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([7, 5]);
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([8, 6]);
       ctx.beginPath();
       ctx.moveTo(pA.x, pA.y);
       ctx.lineTo(pM.x, pM.y);
@@ -2501,14 +2521,14 @@
         const style = isHovered
           ? { stroke: "#fbbf24", fill: "rgba(251, 191, 36, 0.24)", label: "#fde68a" }
           : baseStyle;
-        const radius = i === 0 ? 44 : 30;
+        const radius = i === 0 ? 50 : 34;
         const lbl = isHovered ? `▶ ${getNodeDisp(ck.a)}—★${getNodeDisp(ck.m)}—${getNodeDisp(ck.b)}` : "";
         drawCottonSwabCapsule(ctx, pA, pM, pB, style, radius, lbl);
       });
 
       // 2. Spine lines
-      ctx.strokeStyle = "rgba(226, 232, 240, 0.72)";
-      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = "rgba(241, 245, 249, 0.92)";
+      ctx.lineWidth = 3.8;
       for (const ck of activeCks) {
         const pA = singlePositions[ck.a], pM = singlePositions[ck.m], pB = singlePositions[ck.b];
         if (pA && pM) { ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pM.x, pM.y); ctx.stroke(); }
@@ -2522,7 +2542,7 @@
         const isBridge = id === base.m;
         const isHovered = singleHover.nodeId === id;
         const c = counts[id] || 1;
-        const r = (isBridge ? 28 : 23) + (isHovered ? 3 : 0);
+        const r = (isBridge ? 31 : 26) + (isHovered ? 4 : 0);
         ctx.fillStyle = isBridge ? "#34d399" : "#60a5fa";
         ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = isHovered ? "#ffffff" : (p.pinned ? "#fbbf24" : "#081124");
@@ -2664,19 +2684,42 @@
         drawSingleMap();
       });
       sc.addEventListener("pointerup", e => {
-        if (!singleDrag.active) return;
-        const hit = singleDrag.nodeId;
-        const moved = singleDrag.moved;
-        singleDrag = { active: false, nodeId: null, moved: false, startX: 0, startY: 0 };
-        if (!moved && hit) {
-          const related = ckData.filter(c => c.a === hit || c.m === hit || c.b === hit);
-          const unexpanded = related.filter(c => c.id !== ckData[currentIdx]?.id && !singleExpandedCks.has(c.id));
-          if (unexpanded.length) {
-            unexpanded.forEach(c => singleExpandedCks.add(c.id));
-            drawSingleMap();
-            toast(`${getNodeDisp(hit)} 연결 솜방망이 ${unexpanded.length}개 확장됨`);
-          } else {
-            toast(`${getNodeDisp(hit)}에 추가로 펼칠 연결이 없습니다. (더블클릭 → 스토리)`);
+        if (singleDrag.active) {
+          const hit = singleDrag.nodeId;
+          const moved = singleDrag.moved;
+          singleDrag = { active: false, nodeId: null, moved: false, startX: 0, startY: 0 };
+          if (!moved && hit) {
+            const related = ckData.filter(c => c.a === hit || c.m === hit || c.b === hit);
+            const unexpanded = related.filter(c => c.id !== ckData[currentIdx]?.id && !singleExpandedCks.has(c.id));
+            if (unexpanded.length) {
+              unexpanded.forEach(c => singleExpandedCks.add(c.id));
+              drawSingleMap();
+              toast(`${getNodeDisp(hit)} 연결 솜방망이 ${unexpanded.length}개 확장됨`);
+            } else {
+              toast(`${getNodeDisp(hit)}에 추가로 펼칠 연결이 없습니다. (더블클릭 → 스토리)`);
+            }
+          }
+          return;
+        }
+        // Single click on 솜방망이 capsule -> jump directly to story view
+        const { x, y } = getCanvasCoords(sc, e);
+        const activeCks = getSingleActiveCks();
+        for (let i = activeCks.length - 1; i >= 0; i--) {
+          const ck = activeCks[i];
+          const pA = singlePositions[ck.a], pM = singlePositions[ck.m], pB = singlePositions[ck.b];
+          if (!pA || !pM || !pB) continue;
+          const hitRadius = i === 0 ? 52 : 36;
+          const d1 = distToSegment(x, y, pA.x, pA.y, pM.x, pM.y);
+          const d2 = distToSegment(x, y, pM.x, pM.y, pB.x, pB.y);
+          if (Math.min(d1, d2) <= hitRadius) {
+            const targetIdx = ckData.findIndex(c => c.id === ck.id);
+            if (targetIdx !== -1) {
+              currentIdx = targetIdx;
+              saveState();
+              switchView("story");
+              renderStory();
+            }
+            return;
           }
         }
       });
