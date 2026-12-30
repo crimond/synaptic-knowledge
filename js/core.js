@@ -1,4 +1,4 @@
-/* 연지 v0.9.6.6 · CORE: 데이터 계약, 중의어 구분, 인증/권한, CRUD, 창고·명예의전당 */
+/* 연지 v0.9.6.7 · CORE: 데이터 계약, 중의어 구분, 상태/권한, CRUD, 뷰 갱신 */
 const LEVEL_LABELS = {
   1: "Lv.1 입문",
   2: "Lv.2 연결자",
@@ -32,4 +32,37 @@ const ENTITY_KINDS = [
 
 function getEntityKindLabel(kind) {
   return ENTITY_KINDS.find(k => k.id === kind)?.label || "개념";
+}
+
+function readLegacyStateRaw() {
+  for (const key of LEGACY_STATE_KEYS) {
+    const raw = localStorage.getItem(key);
+    if (raw) return raw;
+  }
+  return null;
+}
+
+function clearAllStateKeys() {
+  localStorage.removeItem(STORAGE_KEY);
+  for (const key of LEGACY_STATE_KEYS) localStorage.removeItem(key);
+}
+
+function getActiveViewName() {
+  const active = document.querySelector(".view-section.active");
+  return active ? active.id.replace(/^view-/, "") : "quiz";
+}
+
+function renderActiveView() {
+  const view = getActiveViewName();
+  document.getElementById("vaultCount").textContent = vaultIds.size;
+  if (view === "quiz") renderQuiz();
+  else if (view === "story") renderStory();
+  else if (view === "list") renderList();
+  else if (view === "domains") renderDomains();
+  else if (view === "vault") renderVault();
+  else if (view === "hof") renderHof();
+  else if (view === "admin") renderAdminUsers();
+  else if (view === "map") drawSingleMap();
+  else if (view === "global") drawGlobalMap();
+  window.YEONJI_BUS?.emit("view:rendered", { view, count: ckData.length, currentIdx });
 }

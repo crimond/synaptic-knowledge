@@ -1,4 +1,4 @@
-/* 연지 v0.9.6.6 · UI_SHELL / FLAGS & EVENT BUS + STORAGE / DB */
+/* 연지 v0.9.6.7 · UI_SHELL / FLAGS & EVENT BUS + STORAGE / DB */
 window.YEONJI_FLAGS = Object.assign({
   addon_taxonomy_assist: true,
   addon_i18n_labels: true,
@@ -24,7 +24,12 @@ window.YEONJI_BUS = (() => {
   };
 })();
 
-// --- Supabase 연동 설정 (v0.9.6.6 · 1단계 구조 경계 정비) ---
+const YEONJI_VERSION = "0.9.6.7";
+const STORAGE_KEY = "yeonji_ck_state_v0_9_6_7";
+const LEGACY_STATE_KEYS = ["yeonji_ck_state_v0_9_6_5", "yeonji_ck_state_v0_9_6_4"];
+const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6";
+
+// --- Supabase 연동 설정 ---
 // Supabase 대시보드 > Project Settings > API 에서 Project URL과 anon(public) key를 확인해 입력하세요.
 const DEFAULT_SB_URL = "https://kgnhshjipqtmkvyvhzgc.supabase.co";
 const DEFAULT_SB_ANON_KEY = "sb_publishable_IKcPMSDjH02JDx3sQwrK2Q_KyV-fFbu";
@@ -105,7 +110,6 @@ async function syncFromSupabase(showToast = false) {
       sbFetch("ck_comments?select=id,ck_id,author_id,author,author_level,verified,text,created_at&order=created_at.asc")
     ]);
 
-    // 1) nodes 정본 반영
     if (Array.isArray(nodesRows)) {
       const nextRegistry = {};
       for (const r of nodesRows) {
@@ -122,7 +126,6 @@ async function syncFromSupabase(showToast = false) {
       nodeRegistry = nextRegistry;
     }
 
-    // 2) ck_entries 정본 반영
     if (Array.isArray(ckRows)) {
       const commentsByCk = {};
       for (const cm of (commentRows || [])) {
@@ -154,7 +157,6 @@ async function syncFromSupabase(showToast = false) {
       currentIdx = Math.min(Math.max(0, currentIdx), ckData.length - 1);
     }
 
-    // 3) 로그인 사용자의 Vault + Profile 등급/인증 정본 동기화
     const u = getCurrentUser();
     if (u) {
       const vaultRows = await sbFetch(`vault_items?user_key=eq.${encodeURIComponent(u.user_id)}&select=ck_id`);
@@ -306,7 +308,3 @@ async function pushVaultToSupabase(ckId, add) {
     return false;
   }
 }
-
-const STORAGE_KEY = "yeonji_ck_state_v0_9_6_5";
-const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_6_4";
-const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6"; // Compatible with v0.7.6 profiles
