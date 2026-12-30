@@ -1,4 +1,4 @@
-/* 연지 v0.9.6.7 · ADDON: 분류/추천 휴리스틱, 시드 데이터 & 상태/CRUD */
+/* 연지 v0.9.6.8 · ADDON: 분류/추천 휴리스틱, 시드 데이터 & 상태/CRUD */
 let pendingTaxonomy = { a: null, m: null, b: null };
 
 function classifyNodeHeuristic(label, contextText = "") {
@@ -337,7 +337,7 @@ function renderAuthHeader() {
   const adminTab = document.getElementById("adminTabBtn");
   if (addBtn) {
     addBtn.classList.toggle("btn-locked", !u);
-    addBtn.title = u ? "새 CK 등록" : "로그인이 필요합니다";
+    addBtn.title = u ? "새 스토리 등록" : "로그인이 필요합니다";
   }
   if (logoutBtn) logoutBtn.style.display = u ? "inline-flex" : "none";
   if (adminTab) adminTab.style.display = isAdminUser(u) ? "inline-flex" : "none";
@@ -481,7 +481,7 @@ function openAddModal(editId = null) {
   ["disambigA", "disambigM", "disambigB"].forEach(id => { const el = document.getElementById(id); if (el) { el.style.display = "none"; el.innerHTML = ""; } });
   if (editId) {
     const ck = ckData.find(c => c.id === editId); if (!ck) return;
-    document.getElementById("ckModalTitle").textContent = "CK 수정";
+    document.getElementById("ckModalTitle").textContent = "스토리 수정";
     document.getElementById("ckA").value = getNodeDisp(ck.a); document.getElementById("ckM").value = getNodeDisp(ck.m); document.getElementById("ckB").value = getNodeDisp(ck.b);
     document.getElementById("ckHook").value = ck.hook || ""; document.getElementById("ckHint").value = ck.hint || ""; document.getElementById("ckStory").value = ck.story || "";
     for (const role of ["a", "m", "b"]) {
@@ -489,7 +489,7 @@ function openAddModal(editId = null) {
       if (n) { ensureNodeTaxonomy(n); selectedNodeIds[role] = nid; pendingTaxonomy[role] = { role, label: n.labels?.ko?.disp || nid, domains: [...(n.domains || ["인문"])], kind: n.kind || "concept", source: n.group_source || "manual" }; renderDisambigBox(role); }
     }
   } else {
-    document.getElementById("ckModalTitle").textContent = "새 CK 등록";
+    document.getElementById("ckModalTitle").textContent = "새 스토리 등록";
     ["ckA", "ckM", "ckB", "ckHook", "ckHint", "ckStory"].forEach(id => document.getElementById(id).value = "");
   }
   runAiClassificationPreview();
@@ -509,9 +509,9 @@ function resetTaxonomyFilters() {
 
 async function deleteDetachedNode(nodeId) {
   if (!isAdminUser()) { toast("미연결 역 정리는 관리자(Lv.4 이상)만 가능합니다."); return; }
-  if ((getNodeCounts()[nodeId] || 0) > 0) { toast("연결된 CK가 있어 삭제할 수 없습니다."); return; }
+  if ((getNodeCounts()[nodeId] || 0) > 0) { toast("연결된 스토리가 있어 삭제할 수 없습니다."); return; }
   const label = getNodeDisp(nodeId);
-  if (!confirm(`미연결 역 '${label}' (CK 0개)을(를) 정리(삭제)할까요?`)) return;
+  if (!confirm(`미연결 역 '${label}' (스토리 0개)을(를) 정리(삭제)할까요?`)) return;
   delete nodeRegistry[nodeId]; delete nodePositions[nodeId]; delete singlePositions[nodeId];
   saveState(); await sbDeleteNode(nodeId); renderDomains();
   toast(`미연결 역 '${label}'을(를) 정리했습니다.`);
@@ -550,6 +550,13 @@ function cycleSlotDomain(role) {
 
 async function submitCk() {
   const u = getCurrentUser(); if (!u) { toast("로그인이 필요합니다."); return openAuthModal(); }
+  if (editingCkId) {
+    const target = ckData.find(c => c.id === editingCkId);
+    if (target && !canEditCk(target, u)) {
+      toast("작성자 본인 또는 관리자(Lv.4)만 수정할 수 있습니다.");
+      return;
+    }
+  }
   const aName = document.getElementById("ckA").value.trim(), mName = document.getElementById("ckM").value.trim(), bName = document.getElementById("ckB").value.trim();
   if (!aName || !mName || !bName) { toast("출발·환승·도착 역을 모두 입력해 주세요."); return; }
   const a = resolveNodeForRole("a", aName), m = resolveNodeForRole("m", mName), b = resolveNodeForRole("b", bName);
@@ -576,18 +583,18 @@ async function submitCk() {
   const savedCk = ckData[currentIdx];
   const dbOk = savedCk && hasSupabaseConfig() ? await upsertCkToSupabase(savedCk) : true;
   saveState(); closeModal("addModal"); renderActiveView();
-  if (dbOk) toast("CK가 저장되었습니다.");
+  if (dbOk) toast("스토리가 저장되었습니다.");
 }
 
 async function deleteCk(id) {
   const u = getCurrentUser(); if (!u) { toast("로그인이 필요합니다."); return openAuthModal(); }
   const target = ckData.find(c => c.id === id); if (!target || !canEditCk(target, u)) { toast("권한이 없습니다."); return; }
-  if (!confirm("이 CK를 삭제할까요?")) return;
+  if (!confirm("이 스토리를 삭제할까요?")) return;
   ckData = ckData.filter(c => c.id !== id); vaultIds.delete(id);
   currentIdx = Math.max(0, Math.min(currentIdx, ckData.length - 1));
   const dbOk = hasSupabaseConfig() ? await deleteCkFromSupabase(id) : true;
   saveState(); renderActiveView();
-  if (dbOk) toast("CK가 삭제되었습니다.");
+  if (dbOk) toast("스토리가 삭제되었습니다.");
 }
 async function voteCk(id, delta) {
   const ck = ckData.find(c => c.id === id); if (!ck) return;
@@ -622,7 +629,7 @@ function togglePolicy() {
   saveState(); renderHof();
 }
 function resetLocalData() {
-  if (!confirm("로컬 상태(CK·창고·지도배치)를 초기화할까요? 계정 프로필은 유지됩니다.")) return;
+  if (!confirm("로컬 상태(스토리·창고·지도배치)를 초기화할까요? 계정 프로필은 유지됩니다.")) return;
   clearAllStateKeys(); location.reload();
 }
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
@@ -637,4 +644,4 @@ document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
 window.YEONJI_BUS?.on?.("ck:rendered", () => {
   if (!window.YEONJI_FLAGS?.addon_taxonomy_assist) return;
   for (const n of Object.values(nodeRegistry)) ensureNodeTaxonomy(n);
-});
+});    
