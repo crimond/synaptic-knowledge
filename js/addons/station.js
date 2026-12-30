@@ -183,6 +183,11 @@ window.YEONJI_ADDONS.station = (function () {
 
   // 스토리뷰 노드 캡슐에 '역사 ↗' 게이트 칩 자동 부착
   function decorateStoryCapsules() {
+    const panel = document.getElementById("storyPanel");
+    if (!panel) return;
+    const pills = panel.querySelectorAll(".story-node-pill");
+    if (!pills.length) return;
+
     pills.forEach((pill, i) => {
     const next = pill.nextElementSibling;
     if (pill.querySelector(".station-gate-chip") || next?.classList?.contains("station-gate-chip")) {
