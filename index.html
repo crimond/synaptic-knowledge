@@ -3,341 +3,925 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>연지 (Yeonji) · Connecting Knowledge v0.9.6.8</title>
-  <link rel="icon" type="image/svg+xml" href="./icon-192.svg" />
+  <link rel="icon" type="image/svg+xml" href="./icon-512.svg" />
+  <link rel="apple-touch-icon" href="./icon-512.svg" />
+  <title>연지 v0.9.6.6 · Connecting Knowledge</title>
   <style>
     :root {
-      --bg: #0b1020; --panel: #131b33; --panel-2: #192444;
-      --text: #eef2ff; --muted: #9aa7cc; --accent: #60a5fa;
-      --accent-2: #34d399; --danger: #f87171; --warn: #fbbf24;
-      --border: rgba(255,255,255,0.12);
+      --bg: #0b1020;
+      --panel: #131b33;
+      --panel-2: #192342;
+      --text: #eef2ff;
+      --muted: #9fb0d9;
+      --accent: #60a5fa;
+      --accent-2: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --border: rgba(148, 163, 184, 0.24);
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
-    #splashScreen { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(circle at 50% 35%, #1d2f5e 0%, #0b1020 72%); transition: opacity 0.45s ease, visibility 0.45s ease; }
-    #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-    .splash-title { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; }
-    .splash-sub { color: var(--muted); font-size: 0.95rem; }
-    header { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
-    .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .brand-title { font-weight: 800; font-size: 1.15rem; }
-    .brand-logo { flex-shrink: 0; border-radius: 10px; display: block; object-fit: contain; }
-    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
-    .pill.verified { border-color: rgba(52,211,153,0.5); color: #6ee7b7; }
-    .pill.unverified { border-color: rgba(251,191,36,0.5); color: #fde68a; }
-    .pill.level { border-color: rgba(96,165,250,0.5); color: #93c5fd; }
-    .user-pill-btn { padding: 4px 11px; border-radius: 999px; border: 1px solid rgba(96,165,250,0.45); background: var(--panel-2); color: var(--text); cursor: pointer; font-size: 0.84rem; font-weight: 700; }
-    .user-pill-btn:hover { border-color: var(--accent); }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    button, select, input, textarea { font: inherit; color: var(--text); }
-    .btn { padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--panel-2); cursor: pointer; font-size: 0.88rem; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: linear-gradient(180deg, #090d1a 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Splash Screen (restored from v0.6.3 style) */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at 50% 42%, #172554 0%, #090d1a 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splashScreen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo {
+      width: 96px;
+      height: 96px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(96, 165, 250, 0.24), rgba(52, 211, 153, 0.24));
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .splash-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .splash-sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 16, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(96, 165, 250, 0.18);
+      color: #93c5fd;
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      font-weight: 600;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #081124;
+      font-weight: 700;
+      border-color: var(--accent);
+    }
+    .route-bar {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .route-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    button, select, input, textarea { font-family: inherit; }
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
     .btn:hover { border-color: var(--accent); }
-    .btn-primary { background: #2563eb; border-color: #3b82f6; font-weight: 700; }
-    .btn-danger { background: rgba(248,113,113,0.16); border-color: rgba(248,113,113,0.45); color: #fecaca; }
-    .btn-locked { opacity: 0.55; }
-    select.lang-select { padding: 6px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--panel-2); font-size: 0.86rem; }
-
-    /* 5-Tab Navigation + Right '?' Guide Button */
-    .tabs { display: flex; align-items: center; gap: 6px; padding: 10px 18px; overflow-x: auto; border-bottom: 1px solid var(--border); background: rgba(19, 27, 51, 0.6); }
-    .tab-btn { padding: 7px 15px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; white-space: nowrap; font-weight: 700; }
-    .tab-btn.active { color: var(--text); background: var(--panel-2); border-color: var(--accent); }
-    .tab-spacer { flex: 1; min-width: 8px; }
-    .icon-tab-btn { width: 32px; height: 32px; flex-shrink: 0; border-radius: 999px; border: 1px solid var(--border); background: var(--panel-2); color: var(--muted); cursor: pointer; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
-    .icon-tab-btn:hover, .icon-tab-btn.active { color: var(--text); border-color: var(--accent); }
-
-    /* Sub-view Segmented Control */
-    .sub-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 10px; background: rgba(8, 17, 36, 0.65); border: 1px solid var(--border); margin-bottom: 12px; flex-wrap: wrap; }
-    .sub-seg-btn { padding: 5px 12px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; font-size: 0.84rem; font-weight: 600; }
-    .sub-seg-btn.active { background: var(--panel-2); color: var(--text); border-color: rgba(96,165,250,0.45); }
-    .sub-seg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    main { max-width: 1080px; margin: 0 auto; padding: 18px; }
+    .btn-primary {
+      background: var(--accent);
+      color: #071022;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .btn-locked {
+      opacity: 0.48;
+      cursor: not-allowed;
+      filter: grayscale(0.35);
+    }
+    .btn-locked:hover {
+      border-color: var(--border);
+    }
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.16);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .pill.unverified {
+      color: var(--warn);
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+    .pill.verified {
+      color: var(--accent-2);
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+    .pill.level {
+      color: #c4b5fd;
+      background: rgba(167, 139, 250, 0.14);
+      border-color: rgba(167, 139, 250, 0.35);
+    }
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
     .view-section { display: none; }
     .view-section.active { display: block; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
-    .muted { color: var(--muted); font-size: 0.9rem; }
+    .card-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .intro-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(96, 165, 250, 0.16), rgba(52, 211, 153, 0.12));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-banner-card {
+      background: linear-gradient(180deg, rgba(25, 35, 66, 0.92), rgba(15, 23, 42, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 14px;
+    }
+    .quiz-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .quiz-pill-title {
+      font-size: 0.85rem;
+      color: #93c5fd;
+      background: rgba(96, 165, 250, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .flip-scene {
+      perspective: 1100px;
+      margin: 10px auto 14px;
+      max-width: 720px;
+    }
+    .flip-card {
+      position: relative;
+      width: 100%;
+      min-height: 158px;
+      transform-style: preserve-3d;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .flip-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 14px;
+      padding: 22px 18px;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background: rgba(11, 16, 32, 0.88);
+    }
+    .flip-face.back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(37, 99, 235, 0.18));
+      border-color: rgba(52, 211, 153, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .quiz-route-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 26px 12px;
+      cursor: pointer;
+      user-select: none;
+      flex-wrap: wrap;
+    }
+    .quiz-station {
+      min-width: 118px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: rgba(11, 16, 32, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+    .quiz-station.bridge-slot {
+      min-width: 72px;
+      height: 54px;
+      padding: 0 20px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed #60a5fa;
+      background: rgba(96, 165, 250, 0.12);
+      color: #93c5fd;
+      font-size: 1.25rem;
+      white-space: nowrap;
+      width: auto;
+    }
+    .quiz-station.bridge-slot.revealed {
+      border-style: solid;
+      border-color: #34d399;
+      background: rgba(52, 211, 153, 0.22);
+      color: #6ee7b7;
+    }
+    .quiz-dash { color: var(--muted); font-weight: 700; font-size: 1.2rem; }
+    .logo-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(96, 165, 250, 0.28), rgba(52, 211, 153, 0.28));
+      border: 1px solid rgba(148, 163, 184, 0.45);
+    }
+
+    .quiz-card {
+      perspective: 1000px;
+      margin: 12px 0;
+    }
+    .quiz-stage {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+    .node-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 12px;
+      text-align: center;
+    }
+    .node-box.bridge {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: linear-gradient(180deg, rgba(52, 211, 153, 0.08), var(--panel-2));
+    }
+    .node-role { font-size: 0.76rem; color: var(--muted); margin-bottom: 6px; }
+    .node-label { font-size: 1.2rem; font-weight: 800; }
+    .node-sub { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
     .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .quiz-stage { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-    .flip-wrap { width: 100%; max-width: 680px; perspective: 1200px; cursor: pointer; }
-    .flip-card { position: relative; min-height: 250px; transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
-    .flip-card.is-flipped { transform: rotateY(180deg); }
-    .flip-face { position: absolute; inset: 0; backface-visibility: hidden; background: linear-gradient(145deg, #182548, #10182f); border: 1px solid rgba(96,165,250,0.35); border-radius: 16px; padding: 26px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; }
-    .flip-back { transform: rotateY(180deg); }
-    .route-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; font-size: 1.35rem; font-weight: 800; }
-    .node-chip { padding: 8px 14px; border-radius: 12px; background: rgba(96,165,250,0.18); border: 1px solid rgba(96,165,250,0.45); }
-    .node-chip.bridge { background: rgba(52,211,153,0.18); border-color: rgba(52,211,153,0.55); color: #6ee7b7; }
-    .node-chip.revealed { animation: popIn 0.35s ease; }
-    @keyframes popIn { from { transform: scale(0.92); } to { transform: scale(1); } }
-    .story-route-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .story-node-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); font-weight: 700; }
-    .story-node-pill.bridge { border-color: rgba(52,211,153,0.55); color: #6ee7b7; }
-    .wiki-link { color: #93c5fd; text-decoration: none; font-size: 0.78rem; }
-    .story-conclusion-box { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.35); display: flex; gap: 8px; font-weight: 700; }
-    .story-box { margin-top: 12px; white-space: pre-line; font-size: 1rem; }
-    .list-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px; border-bottom: 1px solid var(--border); }
-    .list-main { display: flex; flex-direction: column; gap: 3px; cursor: pointer; min-width: 0; }
-    .list-hook { color: var(--muted); font-size: 0.86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
-    .canvas-layout { display: grid; grid-template-columns: 1fr 260px; gap: 14px; align-items: start; }
-    canvas.map-canvas { width: 100%; height: auto; background: #081124; border: 1px solid var(--border); border-radius: 12px; touch-action: none; }
-    @media (max-width: 820px) { .canvas-layout { grid-template-columns: 1fr; } }
-    .modal-backdrop { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(5, 8, 18, 0.78); }
+    .list-row {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .list-main {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .list-hook {
+      color: var(--muted);
+      font-size: 0.84rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+
+    .story-route-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .story-node-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .story-node-pill.bridge {
+      border-color: rgba(52, 211, 153, 0.65);
+      background: rgba(16, 185, 129, 0.16);
+      color: #a7f3d0;
+    }
+    .wiki-link {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #93c5fd;
+      text-decoration: none;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(96, 165, 250, 0.16);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      transition: all 0.15s ease;
+    }
+    .wiki-link:hover {
+      background: rgba(96, 165, 250, 0.32);
+      color: #ffffff;
+    }
+    .story-conclusion-box {
+      margin: 14px 0 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(96, 165, 250, 0.18), rgba(167, 139, 250, 0.18));
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      border-left: 4px solid var(--warn);
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: #fefce8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .story-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      line-height: 1.6;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    canvas {
+      width: 100%;
+      height: 430px;
+      background: radial-gradient(circle at 50% 45%, #142244 0%, #080e1d 100%);
+      border: 1.5px solid rgba(96, 165, 250, 0.48);
+      box-shadow: inset 0 0 28px rgba(96, 165, 250, 0.08);
+      border-radius: 14px;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas:active { cursor: grabbing; }
+
+    .map-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) 240px;
+      gap: 14px;
+      align-items: start;
+    }
+    .map-side {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .map-side h4 { margin: 0 0 8px; font-size: 0.94rem; }
+    .map-hover-card {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(11, 16, 32, 0.72);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+    }
+    @media (max-width: 900px) {
+      .map-split { grid-template-columns: 1fr; }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.74);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
     .modal-backdrop.open { display: flex; }
-    .modal-card { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
-    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
-    .field input, .field textarea { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); }
-    .disambig-box { display: none; margin-top: 6px; padding: 10px; border-radius: 9px; background: var(--panel-2); border: 1px solid var(--border); }
-    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
-    .guide-item { padding: 14px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border); }
-    #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px); z-index: 10000; padding: 10px 16px; border-radius: 10px; background: #1e293b; border: 1px solid var(--accent); opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      z-index: 80;
+      display: none;
+    }
+    .toast.show { display: block; }
+    @media (max-width: 720px) {
+      .quiz-stage { grid-template-columns: 1fr; }
+      .list-main { flex-direction: column; align-items: flex-start; gap: 3px; }
+      .list-hook { white-space: normal; }
+    }
   </style>
 </head>
 <body>
+  <!-- Splash Screen (v0.6.3 style restored) -->
   <div id="splashScreen" onclick="dismissSplash()">
-    <img src="./icon-192.svg" alt="연지 로고" class="brand-logo" width="96" height="96" />
-    <div class="splash-title">연지 <span class="pill level">v0.9.6.8</span></div>
+    <div class="splash-logo logo-mark" style="width:96px; height:96px;">
+      <img src="./icon-512.svg" alt="연지 로고" width="76" height="76" style="width:76px;height:76px;border-radius:18px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;76&quot; height=&quot;76&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
+    </div>
+    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.6.6</span></div>
     <div class="splash-sub">Connecting Knowledge · 지식을 잇는 환승역</div>
-    <button class="btn btn-primary" type="button" onclick="event.stopPropagation(); dismissSplash();">시작하기</button>
+    <button class="btn btn-primary" style="margin-top:8px;" onclick="dismissSplash()">시작하기</button>
   </div>
 
   <header>
-    <div class="brand-row">
-      <img src="./icon-192.svg" alt="연지 로고" class="brand-logo" width="36" height="36" />
-      <span class="brand-title">연지</span>
-      <span class="pill level">v0.9.6.8</span>
-      <span id="sbStatusBadge" class="pill unverified" style="display:none;">DB: 확인중...</span>
-      <button id="authBtn" class="user-pill-btn" type="button" onclick="openAuthModal()">계정 등록/로그인</button>
-      <span id="sessionLevelBadge" class="pill level" style="display:none;"></span>
-      <span id="sessionUserBadge" class="pill" style="display:none;"></span>
+    <div class="top-row">
+      <div class="brand">
+<img src="./icon-512.svg" alt="연지 로고" width="28" height="28" style="width:28px;height:28px;border-radius:7px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
+        <canvas id="headerLogoCanvas" width="26" height="26" style="display:none;"></canvas>
+        <span>연지</span>
+        <span class="badge">v0.9.6.6</span>
+      </div>
+      <nav id="navTabs">
+        <button class="tab-btn active" data-view="quiz">퀴즈</button>
+        <button class="tab-btn" data-view="story">스토리</button>
+        <button class="tab-btn" data-view="map">지도</button>
+        <button class="tab-btn" data-view="global">전체지도</button>
+        <button class="tab-btn" data-view="list">리스트</button>
+        <button class="tab-btn" data-view="domains">역 목록</button>
+        <button class="tab-btn" data-view="vault">내 창고 (<span id="vaultCount">0</span>)</button>
+        <button class="tab-btn" data-view="hof">명예의 전당</button>
+        <button class="tab-btn" data-view="guide">소개</button>
+        <button class="tab-btn" data-view="admin" id="adminTabBtn" style="display:none;">관리자</button>
+      </nav>
     </div>
-    <div class="header-actions">
-      <select id="langSelect" class="lang-select" aria-label="언어 선택">
-        <option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option>
-      </select>
-      <button id="addCkBtn" class="btn btn-primary" type="button" onclick="openAddModal()">+ 새 스토리</button>
-      <button id="logoutHeaderBtn" class="btn" type="button" style="display:none;" onclick="logoutUser()">로그아웃</button>
-      <button class="btn" type="button" onclick="syncFromSupabase(true)">동기화</button>
+    <div class="route-bar">
+      <div class="route-controls">
+        <select id="langSelect" title="표시 언어">
+          <option value="ko">KO</option>
+          <option value="en">EN</option>
+          <option value="ja">JA</option>
+        </select>
+        <button class="btn" id="authBtn" onclick="openAuthModal()">✉️ 계정 등록/로그인</button>
+        <button class="btn" id="logoutHeaderBtn" onclick="logoutUser()" style="display:none;">로그아웃</button>
+        <span id="sessionLevelBadge" class="pill level" style="display:none;">Lv.1 입문</span>
+        <span id="sessionUserBadge" class="pill unverified" style="display:none;">미인증</span>
+      </div>
+      <div class="route-controls">
+        <button class="btn btn-primary" id="addCkBtn" onclick="openAddModal()">+ CK 등록</button>
+        <span id="sbStatusBadge" class="pill unverified" title="Supabase 연결 상태">DB: 로컬모드</span>
+        <button class="btn" onclick="syncFromSupabase()" title="Supabase에서 최신 데이터 불러오기">DB 동기화</button>
+        <button class="btn" onclick="exportDataJson()" title="이메일 등 개인정보를 제외한 공유용 data.json 다운로드">JSON 저장</button>
+        <button class="btn" id="policyToggle" onclick="togglePolicy()">초기: 무조건 지급</button>
+        <button class="btn btn-danger" onclick="resetLocalData()">초기화</button>
+      </div>
     </div>
   </header>
 
-  <nav id="navTabs" class="tabs" aria-label="주요 메뉴">
-    <button class="tab-btn active" data-view="quiz">퀴즈</button>
-    <button class="tab-btn" data-view="story">스토리</button>
-    <button class="tab-btn" data-view="map">지도</button>
-    <button class="tab-btn" data-view="domains">역</button>
-    <button class="tab-btn" data-view="vault">창고 (<span id="vaultCount">0</span>)</button>
-    <span class="tab-spacer"></span>
-    <button id="adminTabBtn" class="tab-btn" data-view="admin" style="display:none; padding:5px 10px; font-size:0.82rem;">관리자</button>
-    <button class="icon-tab-btn" type="button" data-view="guide" title="서비스 소개" aria-label="서비스 소개">?</button>
-  </nav>
-
   <main>
-    <section id="view-quiz" class="view-section active">
-      <div class="card quiz-stage">
-        <div class="row-actions" style="width:100%; justify-content:space-between;">
-          <span id="introText" class="muted">카드를 클릭하면 환승역과 한 줄 결말이 공개됩니다</span>
-          <span id="quizCounter" class="pill">0 / 0</span>
+    <section class="view-section active" id="view-quiz">
+      <div class="quiz-banner-card">
+        <div class="quiz-top-meta">
+          <span class="quiz-pill-title">▣ 오늘의 노선 퀴즈카드 · 클릭해서 플립</span>
+          <span class="muted" id="quizCounter">0 / 0</span>
         </div>
-        <div class="flip-wrap" onclick="flipQuizBridge()">
-          <div id="quizFlipCard" class="flip-card">
-            <div class="flip-face">
-              <div class="route-line"><span id="quizA" class="node-chip">-</span><span>—</span><span id="quizM" class="node-chip bridge">?</span><span>—</span><span id="quizB" class="node-chip">-</span></div>
-              <div class="muted">클릭하여 환승역 확인</div>
+        <div class="flip-scene">
+          <div class="flip-card" id="quizFlipCard" onclick="flipQuizBridge()" title="클릭하면 카드가 뒤집힙니다">
+            <div class="flip-face front">
+              <div class="quiz-route-stage" style="padding:10px 4px;">
+                <div class="quiz-station" id="quizA">-</div>
+                <span class="quiz-dash">—</span>
+                <div class="quiz-station bridge-slot" id="quizM">?</div>
+                <span class="quiz-dash">—</span>
+                <div class="quiz-station" id="quizB">-</div>
+              </div>
+              <div style="text-align:center; margin-top:6px;">
+                <span class="muted" id="introText">카드를 클릭하면 환승역이 공개됩니다</span>
+              </div>
             </div>
-            <div class="flip-face flip-back"><div id="quizBackRoute" class="route-line">-</div><div id="quizBackHook" style="font-weight:700; text-align:center;">-</div></div>
+            <div class="flip-face back">
+              <div style="font-size:0.84rem; color:#6ee7b7; font-weight:700;">★ 환승역 공개 완료</div>
+              <div id="quizBackRoute" style="font-size:1.35rem; font-weight:800;">-</div>
+              <div id="quizBackHook" class="muted" style="text-align:center;"></div>
+              <button class="btn btn-primary" style="margin-top:6px;" onclick="event.stopPropagation(); switchView('story'); renderStory();">스토리뷰로 이동 →</button>
+            </div>
           </div>
         </div>
-        <div id="quizHintBox" class="card" style="display:none; width:100%; max-width:680px; margin:0;"></div>
-        <div class="row-actions">
-          <button class="btn" type="button" onclick="prevCk()">◀ 이전</button>
-          <button class="btn" type="button" onclick="toggleHint()">힌트</button>
-          <button class="btn" type="button" onclick="revealBridge()">스토리 보기</button>
-          <button class="btn" type="button" onclick="nextCk()">다음 ▶</button>
+        <div id="quizHintBox" class="story-box muted" style="display:none; margin-bottom:12px;"></div>
+        <div class="row-actions" style="justify-content:center;">
+          <button class="btn" onclick="prevCk()">← 이전</button>
+          <button class="btn" onclick="toggleHint()">💡 힌트 보기</button>
+          <button class="btn btn-primary" onclick="flipQuizBridge()">카드 뒤집기</button>
+          <button class="btn" onclick="switchView('story'); renderStory();">스토리 보기 →</button>
+          <button class="btn" onclick="nextCk()">다음 →</button>
         </div>
       </div>
     </section>
 
-    <section id="view-story" class="view-section">
-      <div class="sub-seg" role="tablist" aria-label="스토리 보기 방식">
-        <button class="sub-seg-btn active" type="button" data-subview="story" onclick="switchView('story')">단일 스토리</button>
-        <button class="sub-seg-btn" type="button" data-subview="list" onclick="switchView('list')">리스트</button>
-      </div>
-      <div id="storyPanel" class="card"></div>
-      <div class="card">
+    <section class="view-section" id="view-story">
+      <div class="card-panel" id="storyPanel"></div>
+      <div class="card-panel">
         <h3 style="margin-top:0;">댓글</h3>
-        <div id="commentList" style="margin-bottom:12px;"></div>
-        <div class="row-actions">
-          <input id="commentInput" type="text" placeholder="한 줄 감상이나 보충을 남겨보세요" style="flex:1; padding:8px 10px; border-radius:9px; border:1px solid var(--border); background:var(--bg);" />
-          <button class="btn btn-primary" type="button" onclick="addComment()">등록</button>
+        <div id="commentList"></div>
+        <div class="row-actions" style="margin-top:10px;">
+          <input id="commentInput" type="text" placeholder="이 연결지식에 대한 생각을 남겨보세요" style="flex:1;" />
+          <button class="btn btn-primary" onclick="addComment()">등록</button>
         </div>
       </div>
     </section>
 
-    <section id="view-list" class="view-section">
-      <div class="sub-seg" role="tablist" aria-label="스토리 보기 방식">
-        <button class="sub-seg-btn" type="button" data-subview="story" onclick="switchView('story')">단일 스토리</button>
-        <button class="sub-seg-btn active" type="button" data-subview="list" onclick="switchView('list')">리스트</button>
+    <section class="view-section" id="view-map">
+      <div class="card-panel">
+        <div class="row-actions" style="justify-content: space-between; margin-bottom:10px;">
+          <div class="row-actions">
+            <button class="btn" onclick="collapseSingleMap()">단일 구간 초기화</button>
+            <button class="btn" onclick="unpinSingleNodes()">핀 고정 해제</button>
+            <button class="btn" onclick="switchView('global')">전체 지도뷰 →</button>
+          </div>
+          <div class="row-actions">
+            <button class="btn" onclick="prevCk(); resetSingleExpansion(); drawSingleMap();">← 이전</button>
+            <button class="btn" onclick="nextCk(); resetSingleExpansion(); drawSingleMap();">다음 →</button>
+          </div>
+        </div>
+        <div class="map-split">
+          <canvas id="singleCanvas" width="760" height="440"></canvas>
+          <aside class="map-side">
+            <h4>◎ 단일 연결 지도뷰</h4>
+            <div class="muted">
+              • 노드 드래그: 겹친 캡슐을 떼어내며 위치 고정(핀 📌)<br />
+              • 노드/환승역(+N) 클릭: 연결 CK 솜방망이 확장<br />
+              • 솜방망이 캡슐 클릭: 스토리뷰로 이동<br />
+              • 노드 더블클릭: 스토리뷰 이동
+            </div>
+            <div class="map-hover-card" id="singleHoverInfo">
+              <strong>선택 예정 CK</strong><br />
+              <span class="muted">마우스를 노드나 캡슐 위에 올려보세요.</span>
+            </div>
+          </aside>
+        </div>
       </div>
-      <div class="card">
-        <div class="row-actions" style="justify-content:space-between; margin-bottom:10px;">
-          <strong id="listFilterLabel">스토리 리스트</strong>
-          <div class="row-actions"><button class="btn" type="button" onclick="setListSort('popular')">인기순</button><button class="btn" type="button" onclick="setListSort('default')">기본순</button><button class="btn" type="button" onclick="clearDomainFilter()">필터 해제</button></div>
+    </section>
+
+    <section class="view-section" id="view-global">
+      <div class="card-panel">
+        <div class="row-actions" style="justify-content: space-between; margin-bottom:10px;">
+          <div class="row-actions">
+            <button class="btn" onclick="toggleCapsules()">솜방망이 ON/OFF</button>
+            <button class="btn" onclick="unpinGlobalNodes()">핀 고정 해제</button>
+            <button class="btn" onclick="resetGlobalLayout()">배치 초기화</button>
+          </div>
+          <span class="muted" id="globalStats"></span>
+        </div>
+        <div class="map-split">
+          <canvas id="globalCanvas" width="760" height="440"></canvas>
+          <aside class="map-side">
+            <h4>🌐 전체 지도뷰</h4>
+            <div class="muted">
+              • 노드 드래그: 위치 이동 및 핀 고정<br />
+              • 노드 더블클릭: 핀 고정/해제<br />
+              • 솜방망이 캡슐 클릭: 해당 CK 스토리뷰 이동
+            </div>
+            <div class="map-hover-card" id="globalHoverInfo">
+              <strong>호버 정보</strong><br />
+              <span class="muted">마우스를 노드나 캡슐 위에 올려보세요.</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="view-section" id="view-list">
+      <div class="card-panel">
+        <div class="row-actions" style="justify-content: space-between; margin-bottom:10px;">
+          <strong id="listFilterLabel">CK 리스트</strong>
+          <div class="row-actions">
+            <button class="btn" onclick="clearDomainFilter()">필터 해제</button>
+            <button class="btn" onclick="setListSort('popular')">인기순</button>
+            <button class="btn" onclick="setListSort('recent')">최신순</button>
+          </div>
         </div>
         <div id="ckListContainer"></div>
       </div>
     </section>
 
-    <section id="view-map" class="view-section">
-      <div class="sub-seg" role="tablist" aria-label="지도 보기 방식">
-        <button class="sub-seg-btn active" type="button" data-subview="map" onclick="switchView('map')">단일 지도</button>
-        <button class="sub-seg-btn" type="button" data-subview="global" onclick="switchView('global')">전체 지도</button>
-        <button class="sub-seg-btn" type="button" disabled title="추후 지원 예정">미니 노선도 (예정)</button>
-      </div>
-      <div class="card">
-        <div class="row-actions" style="justify-content:space-between; margin-bottom:12px;">
-          <strong>단일 구간 솜방망이 지도</strong>
-          <div class="row-actions"><button class="btn" type="button" onclick="collapseSingleMap()">구간 초기화</button><button class="btn" type="button" onclick="unpinSingleNodes()">핀 해제</button><button class="btn" type="button" onclick="openCurrentStory()">스토리 열기</button></div>
-        </div>
-        <div class="canvas-layout"><canvas id="singleCanvas" class="map-canvas" width="760" height="440"></canvas><div id="singleHoverInfo" class="card" style="margin:0;"></div></div>
-      </div>
-    </section>
-
-    <section id="view-global" class="view-section">
-      <div class="sub-seg" role="tablist" aria-label="지도 보기 방식">
-        <button class="sub-seg-btn" type="button" data-subview="map" onclick="switchView('map')">단일 지도</button>
-        <button class="sub-seg-btn active" type="button" data-subview="global" onclick="switchView('global')">전체 지도</button>
-        <button class="sub-seg-btn" type="button" disabled title="추후 지원 예정">미니 노선도 (예정)</button>
-      </div>
-      <div class="card">
-        <div class="row-actions" style="justify-content:space-between; margin-bottom:12px;">
-          <div><strong>전체 네트워크 지도</strong><span id="globalStats" class="muted" style="margin-left:8px;"></span></div>
-          <div class="row-actions"><button class="btn" type="button" onclick="toggleCapsules()">솜방망이 토글</button><button class="btn" type="button" onclick="unpinGlobalNodes()">핀 해제</button><button class="btn" type="button" onclick="resetGlobalLayout()">배치 재정렬</button></div>
-        </div>
-        <div class="canvas-layout"><canvas id="globalCanvas" class="map-canvas" width="760" height="440"></canvas><div id="globalHoverInfo" class="card" style="margin:0;"><strong>호버 정보</strong><br /><span class="muted">마우스를 노드나 캡슐 위에 올려보세요.</span></div></div>
-      </div>
-    </section>
-
-    <section id="view-domains" class="view-section">
-      <div class="sub-seg" role="tablist" aria-label="역 보기 방식">
-        <button class="sub-seg-btn active" type="button" data-subview="domains" onclick="switchView('domains')">리스트</button>
-        <button class="sub-seg-btn" type="button" disabled title="추후 지원 예정">스테이션 (예정)</button>
-      </div>
-      <div class="card">
-        <div class="row-actions" style="justify-content:space-between; margin-bottom:10px;">
-          <strong>역(노드) 목록</strong>
+    <section class="view-section" id="view-domains">
+      <div class="card-panel">
+        <div class="row-actions" style="justify-content: space-between; margin-bottom:10px;">
+          <strong>역 목록 (2층 그룹핑 · 지식 허브)</strong>
           <div class="row-actions">
-            <select id="nodeConnFilter" class="lang-select" onchange="setNodeConnFilter(this.value)"><option value="connected">연결됨</option><option value="all">전체</option><option value="detached">미연결 (CK 0개)</option></select>
-            <select id="domainBookFilter" class="lang-select" onchange="setBookDomainFilter(this.value)"><option value="">분야 전체</option><option value="예술">예술</option><option value="스포츠">스포츠</option><option value="문학">문학</option><option value="인문">인문</option><option value="종교">종교</option><option value="역사">역사</option><option value="경제/경영">경제/경영</option><option value="자기계발">자기계발</option><option value="취미">취미</option><option value="과학">과학</option><option value="IT">IT</option><option value="기타">기타</option></select>
-            <select id="domainKindFilter" class="lang-select" onchange="setEntityKindFilter(this.value)"><option value="">성격 전체</option><option value="person">인물</option><option value="year">연도·숫자</option><option value="emotion">감정</option><option value="place">장소</option><option value="tech">기술·사물</option><option value="concept">개념</option><option value="brand">브랜드</option><option value="other">기타</option></select>
-            <button class="btn" type="button" onclick="setDomainSort('count')">연결순</button><button class="btn" type="button" onclick="setDomainSort('name')">가나다순</button><button class="btn" type="button" onclick="resetTaxonomyFilters()">초기화</button>
+            <button class="btn" onclick="resetTaxonomyFilters()">필터 초기화</button>
+            <button class="btn" onclick="setDomainSort('count')">🔗 CK 연결순</button>
+            <button class="btn" onclick="setDomainSort('name')">🔤 이름순</button>
           </div>
         </div>
-        <div id="domainFilterSummary" class="muted" style="margin-bottom:8px;"></div>
+        <div class="row-actions" style="margin-bottom:10px;">
+          <select id="domainBookFilter" onchange="setBookDomainFilter(this.value)" title="1층 서적분류 필터">
+            <option value="">1층 서적분류: 전체(10종)</option>
+            <option value="예술">예술</option>
+            <option value="스포츠">스포츠</option>
+            <option value="문학">문학</option>
+            <option value="인문">인문</option>
+            <option value="종교">종교</option>
+            <option value="역사">역사</option>
+            <option value="경제/경영">경제/경영</option>
+            <option value="자기계발">자기계발</option>
+            <option value="취미">취미</option>
+            <option value="과학">과학</option>
+            <option value="IT">IT</option>
+            <option value="기타">기타</option>
+          </select>
+          <select id="domainKindFilter" onchange="setEntityKindFilter(this.value)" title="2층 개체 성격 필터">
+            <option value="">2층 개체 성격: 전체</option>
+            <option value="person">인물</option>
+            <option value="year">연도·숫자</option>
+            <option value="emotion">감정</option>
+            <option value="place">장소</option>
+            <option value="tech">기술·사물</option>
+            <option value="concept">개념</option>
+            <option value="brand">브랜드</option>
+            <option value="other">기타</option>
+          </select>
+          <select id="nodeConnFilter" onchange="setNodeConnFilter(this.value)" title="연결 상태 필터">
+            <option value="connected" selected>연결됨 (CK ≥ 1)</option>
+            <option value="detached">미연결 (CK 0개)</option>
+            <option value="all">전체 역</option>
+          </select>
+          <span class="muted" id="domainFilterSummary"></span>
+        </div>
         <div id="domainListContainer"></div>
       </div>
     </section>
 
-    <section id="view-vault" class="view-section">
-      <div class="sub-seg" role="tablist" aria-label="창고 보기 방식">
-        <button class="sub-seg-btn active" type="button" data-subview="vault" onclick="switchView('vault')">보관 스토리</button>
-        <button class="sub-seg-btn" type="button" data-subview="hof" onclick="switchView('hof')">명예의 전당</button>
+    <section class="view-section" id="view-vault">
+      <div class="card-panel">
+        <strong>내 창고 (보관함)</strong>
+        <div id="vaultListContainer" style="margin-top:10px;"></div>
       </div>
-      <div class="card"><h3 style="margin-top:0;">내 창고</h3><div id="vaultListContainer"></div></div>
     </section>
 
-    <section id="view-hof" class="view-section">
-      <div class="sub-seg" role="tablist" aria-label="창고 보기 방식">
-        <button class="sub-seg-btn" type="button" data-subview="vault" onclick="switchView('vault')">보관 스토리</button>
-        <button class="sub-seg-btn active" type="button" data-subview="hof" onclick="switchView('hof')">명예의 전당</button>
+    <section class="view-section" id="view-hof">
+      <div class="card-panel">
+        <strong>명예의 전당 (보상점수 순)</strong>
+        <table style="margin-top:10px;">
+          <thead>
+            <tr><th>순위</th><th>닉네임</th><th>레벨</th><th>인증 상태</th><th>등록 CK</th><th>보상점수</th></tr>
+          </thead>
+          <tbody id="hofBody"></tbody>
+        </table>
       </div>
-      <div class="card">
+    </section>
+
+    <section class="view-section" id="view-admin">
+      <div class="card-panel">
         <div class="row-actions" style="justify-content:space-between; margin-bottom:10px;">
-          <strong>명예의 전당</strong>
-          <div class="row-actions"><button id="policyToggle" class="btn" type="button" onclick="togglePolicy()">초기: 무조건 지급</button><button class="btn" type="button" onclick="exportDataJson()">data.json 내보내기</button><button class="btn btn-danger" type="button" onclick="resetLocalData()">로컬 초기화</button></div>
+          <div>
+            <strong>🛡️ 관리자 사용자 현황</strong>
+            <div class="muted" style="margin-top:2px;">Lv.4 이상 관리자 전용 · 전체 이메일이 표시되며 등급 승격은 DB/운영자 정책으로 관리됩니다.</div>
+          </div>
+          <span class="pill level" id="adminUserCount">0명</span>
         </div>
-        <table><thead><tr><th>순위</th><th>작성자</th><th>레벨</th><th>인증</th><th>스토리 수</th><th>점수</th></tr></thead><tbody id="hofBody"></tbody></table>
+        <table style="margin-top:10px;">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>사용자 이름</th>
+              <th>등급</th>
+              <th>인증</th>
+              <th>이메일</th>
+              <th>등록 CK</th>
+              <th>보상포인트</th>
+              <th>등록일자</th>
+            </tr>
+          </thead>
+          <tbody id="adminUsersBody"></tbody>
+        </table>
       </div>
     </section>
 
-    <section id="view-guide" class="view-section">
-      <div class="card">
-        <div class="row-actions" style="gap:14px; align-items:center;">
-          <img src="./icon-192.svg" alt="연지 로고" class="brand-logo" width="72" height="72" />
-          <div>
-            <h2 style="margin:0;">연지 (Yeonji) · Connecting Knowledge</h2>
-            <div class="muted">출발역(A) — 환승역(★M) — 도착역(B)으로 지식을 잇는 환승역 노트 · v0.9.6.8</div>
+    <section class="view-section" id="view-guide">
+      <div class="card-panel" style="display:flex; flex-direction:column; gap:14px;">
+        <div style="display:grid; grid-template-columns: 156px minmax(0, 1fr); gap:14px; align-items:stretch;">
+          <div class="story-box" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center;">
+            <div class="logo-mark" style="width:84px; height:84px;">
+              <img src="./icon-512.svg" alt="연지 로고" width="68" height="68" style="width:68px;height:68px;border-radius:16px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;68&quot; height=&quot;68&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
+            </div>
+            <strong style="font-size:0.95rem;">연지 로고</strong>
+            <span class="muted" style="font-size:0.74rem;">A — ★M — B</span>
+          </div>
+          <div class="story-box" style="display:flex; flex-direction:column; justify-content:center;">
+            <strong>왜 ‘연지’인가요?</strong><br />
+            <strong>연지</strong>는 <strong>연결지식(Connecting Knowledge, CK)</strong>의 줄임말입니다.
+            단편적인 정보 암기 대신 <strong>A — ★ M — B</strong> (출발 역 — 환승 역 — 도착 역)의 삼자 연결을
+            <strong>솜방망이(캡슐 영역)</strong>로 묶어 지식의 맥락을 잇습니다.
           </div>
         </div>
-        <div class="guide-grid">
-          <div class="guide-item"><strong>1. 퀴즈 &amp; 스토리</strong><div class="muted" style="margin-top:4px;">퀴즈 카드로 호기심을 열고, 스토리·리스트에서 한 줄 결말과 맥락, 댓글을 나눕니다.</div></div>
-          <div class="guide-item"><strong>2. 솜방망이 지도</strong><div class="muted" style="margin-top:4px;">단일 지도와 전체 지도에서 노드를 끌어다 놓고 연결 구조를 탐색합니다.</div></div>
-          <div class="guide-item"><strong>3. 역 &amp; 창고</strong><div class="muted" style="margin-top:4px;">서적 분야·개체 성격으로 역을 찾고, 관심 스토리와 명예의 전당을 확인합니다.</div></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="view-admin" class="view-section">
-      <div class="card">
-        <div class="row-actions" style="justify-content:space-between; margin-bottom:10px;"><strong>관리자 · 사용자 현황</strong><span id="adminUserCount" class="pill">0명</span></div>
-        <table><thead><tr><th>#</th><th>닉네임</th><th>레벨</th><th>인증</th><th>이메일</th><th>스토리</th><th>점수</th><th>가입일</th></tr></thead><tbody id="adminUsersBody"></tbody></table>
+        <table>
+          <thead>
+            <tr><th>메뉴</th><th>설명</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>퀴즈</td><td>출발 역(A)과 도착 역(B)을 잇는 환승 역(★ M)을 떠올리고 힌트 토글 후 스토리로 이동합니다.</td></tr>
+            <tr><td>스토리</td><td>연결 배경, 좋아요/별로 투표, 댓글, 창고 담기, 수정·삭제를 지원합니다.</td></tr>
+            <tr><td>지도 / 전체지도</td><td><strong>솜방망이 캡슐</strong>, 노드 드래그·핀 고정, 캡슐 클릭 → 스토리 이동을 지원합니다.</td></tr>
+            <tr><td>리스트 / 역 목록</td><td>인기순·최신순 정렬과 특정 역(노드) 기준 필터링을 제공합니다.</td></tr>
+            <tr><td>계정 등록</td><td>이메일(비공개) + 닉네임 + 레벨을 등록해 CK·댓글·창고·보상점수를 연결합니다.</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
   </main>
 
-  <div id="addModal" class="modal-backdrop">
-    <div class="modal-card">
-      <h3 id="ckModalTitle" style="margin-top:0;">새 스토리 등록</h3>
-      <div class="field"><label>출발역 (A)</label><input id="ckA" type="text" oninput="onCkNodeInput('a')" /><div id="disambigA" class="disambig-box"></div></div>
-      <div class="field"><label>환승역 (★ M)</label><input id="ckM" type="text" oninput="onCkNodeInput('m')" /><div id="disambigM" class="disambig-box"></div></div>
-      <div class="field"><label>도착역 (B)</label><input id="ckB" type="text" oninput="onCkNodeInput('b')" /><div id="disambigB" class="disambig-box"></div></div>
-      <div class="field"><label>한 줄 결말</label><input id="ckHook" type="text" oninput="runAiClassificationPreview()" /></div>
-      <div class="field"><label>힌트</label><input id="ckHint" type="text" /></div>
-      <div class="field"><label>스토리</label><textarea id="ckStory" rows="4" oninput="runAiClassificationPreview()"></textarea></div>
-      <div class="card" style="padding:10px; margin-bottom:12px;"><div class="muted" style="margin-bottom:6px;">분류 미리보기</div><div id="aiClassifyChips" class="muted"></div></div>
-      <div class="row-actions" style="justify-content:flex-end;"><button class="btn" type="button" onclick="closeModal('addModal')">취소</button><button class="btn btn-primary" type="button" onclick="submitCk()">저장</button></div>
+  <!-- Auth Modal: Email + Nickname + Level -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <h3 style="margin-top:0;">사용자 등록 / 로그인 (이메일 · 닉네임)</h3>
+      <p class="muted" style="margin-top:0;">
+        현재 버전은 이메일 확인(인증 메일) 없이 등록됩니다(<code>verified: false</code>).
+        이메일은 비공개로 브라우저 프로필 저장소에만 보관되며 공유용 <code>data.json</code>에서 제외됩니다.
+      </p>
+      <div class="field">
+        <label for="authEmail">이메일 (비공개)</label>
+        <input id="authEmail" type="email" placeholder="name@example.com" />
+      </div>
+      <div class="field">
+        <label for="authNick">닉네임 (공개 표시, 2~16자)</label>
+        <input id="authNick" type="text" maxlength="16" placeholder="예: 리키아빠" />
+      </div>
+
+      <div id="authError" style="color:var(--danger); font-size:0.82rem; margin-bottom:10px;"></div>
+      <div class="row-actions" style="justify-content:flex-end;">
+        <button class="btn" onclick="closeModal('authModal')">닫기</button>
+        <button class="btn btn-primary" onclick="saveAccount()">저장 및 로그인</button>
+      </div>
     </div>
   </div>
 
-  <div id="authModal" class="modal-backdrop">
-    <div class="modal-card">
-      <h3 style="margin-top:0;">계정 등록 / 로그인</h3>
-      <div class="field"><label>이메일</label><input id="authEmail" type="email" placeholder="you@example.com" /></div>
-      <div class="field"><label>닉네임 (2~16자)</label><input id="authNick" type="text" placeholder="닉네임" /></div>
-      <div id="authError" class="muted" style="color:var(--danger); margin-bottom:10px;"></div>
-      <div class="row-actions" style="justify-content:flex-end;"><button class="btn" type="button" onclick="closeModal('authModal')">닫기</button><button class="btn btn-primary" type="button" onclick="saveAccount()">연결하기</button></div>
+  <!-- CK Create / Edit Modal -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <h3 id="ckModalTitle" style="margin-top:0;">새 CK 등록</h3>
+      <div class="field">
+        <label for="ckA">출발 역 (A)</label>
+        <input id="ckA" name="yeonji_node_a" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="예: 인천" oninput="onCkNodeInput('a')" onfocus="onCkNodeInput('a')" />
+        <div id="disambigA" class="story-box" style="display:none; margin-top:6px; padding:8px 10px; font-size:0.82rem;"></div>
+      </div>
+      <div class="field">
+        <label for="ckM">환승 역 (★ M)</label>
+        <input id="ckM" name="yeonji_node_m" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="예: 인하대" oninput="onCkNodeInput('m')" onfocus="onCkNodeInput('m')" />
+        <div id="disambigM" class="story-box" style="display:none; margin-top:6px; padding:8px 10px; font-size:0.82rem;"></div>
+      </div>
+      <div class="field">
+        <label for="ckB">도착 역 (B)</label>
+        <input id="ckB" name="yeonji_node_b" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="예: 하와이" oninput="onCkNodeInput('b')" onfocus="onCkNodeInput('b')" />
+        <div id="disambigB" class="story-box" style="display:none; margin-top:6px; padding:8px 10px; font-size:0.82rem;"></div>
+      </div>
+      <div class="field">
+        <label for="ckHook">한 줄 훅</label>
+        <input id="ckHook" name="yeonji_ck_hook" type="text" autocomplete="off" placeholder="예: 이주 동포의 성금으로 세운 대학" />
+      </div>
+      <div class="field">
+        <label for="ckHint">힌트</label>
+        <input id="ckHint" name="yeonji_ck_hint" type="text" autocomplete="off" placeholder="예: 사탕수수 농장" />
+      </div>
+      <div class="field">
+        <label for="ckStory">스토리</label>
+        <textarea id="ckStory" rows="3"></textarea>
+      </div>
+      <div class="row-actions" style="position:sticky; bottom:-18px; background:var(--panel); padding:10px 0 4px; border-top:1px solid var(--border); justify-content:flex-end; z-index:2;">
+        <button class="btn" onclick="closeModal('addModal')">취소</button>
+        <button class="btn btn-primary" onclick="submitCk()">저장</button>
+      </div>
     </div>
   </div>
 
-  <div id="toast"></div>
+  <div class="toast" id="toast"></div>
 
-  <script src="./js/vault.js?v=0.9.6.8"></script>
-  <script src="./js/core.js?v=0.9.6.8"></script>
-  <script src="./js/addons/taxonomy.js?v=0.9.6.8"></script>
-  <script src="./js/addons/station.js?v=0.9.6.8"></script>
-  <script src="./js/addons/media.js?v=0.9.6.8"></script>
-  <script src="./js/addons/translate.js?v=0.9.6.8"></script>
-  <script src="./js/map.js?v=0.9.6.8"></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const nav = document.getElementById("navTabs");
-      if (!nav || nav.dataset.guideBound) return;
-      nav.dataset.guideBound = "1";
-      nav.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-view]");
-        if (!btn) return;
-        const view = btn.getAttribute("data-view");
-        if (typeof window.switchView === "function") {
-          window.switchView(view);
-          return;
-        }
-        document.querySelectorAll(".view-section").forEach(sec => {
-          sec.classList.toggle("active", sec.id === `view-${view}`);
-        });
-        if (typeof window.renderActiveView === "function") window.renderActiveView();
-      });
-    });
-  </script>
+  <script src="./js/vault.js"></script>
+  <script src="./js/addons/taxonomy.js"></script>
+  <script src="./js/addons/station.js"></script>
+  <script src="./js/addons/media.js"></script>
+  <script src="./js/addons/translate.js"></script>
+  <script src="./js/core.js"></script>
+  <script src="./js/map.js"></script>
 </body>
 </html>
