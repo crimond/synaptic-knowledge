@@ -231,6 +231,10 @@ function loadState() {
 }
 
 function saveState() {
+  const ver =
+    (typeof YEONJI_VERSION !== "undefined" && YEONJI_VERSION) ||
+    window.YEONJI_VERSION ||
+    "0.9.6.9";  
   localStorage.setItem(STORAGE_KEY, JSON.stringify({
     version: YEONJI_VERSION,
     ckData, nodeRegistry, currentLang, currentIdx, rewardPolicy,
