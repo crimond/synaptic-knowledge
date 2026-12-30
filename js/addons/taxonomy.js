@@ -916,4 +916,152 @@ async function submitCk() {
   if (editingCkId) {
     const target = ckData.find(c => c.id === editingCkId);
     if (target && !canEditCk(target, u)) {
-      toast("작성자 본인 또는 관리자(Lv.4)만 수정할 수
+      toast("작성자 본인 또는 관리자(Lv.4)만 수정할 수 있습니다.");
+      return;
+    }
+  }
+  const aName = document.getElementById("ckA").value.trim();
+  const mName = document.getElementById("ckM").value.trim();
+  const bName = document.getElementById("ckB").value.trim();
+  if (!aName || !mName || !bName) { toast("출발·환승·도착 역을 모두 입력해 주세요."); return; }
+  const a = resolveNodeForRole("a", aName);
+  const m = resolveNodeForRole("m", mName);
+  const b = resolveNodeForRole("b", bName);
+  if (!a || !m || !b) {
+    toast("중의어 후보가 여러 개입니다. 각 역의 후보를 선택하거나 새 의미로 추가해 주세요.");
+    renderDisambigBox("a"); renderDisambigBox("m"); renderDisambigBox("b");
+    return;
+  }
+  for (const [role, nodeId] of [["a", a], ["m", m], ["b", b]]) {
+    const pt = pendingTaxonomy[role];
+    if (pt && nodeRegistry[nodeId]) {
+      nodeRegistry[nodeId].domains = pt.domains?.length ? pt.domains : classifyNodeHeuristic(pt.label, story).domains;
+      nodeRegistry[nodeId].kind = pt.kind || classifyNodeHeuristic(pt.label, story).kind;
+      nodeRegistry[nodeId].group_source = pt.source || "ai";
+    }
+  }
+  const hook = document.getElementById("ckHook").value.trim() || `${getNodeDisp(a)}—${getNodeDisp(m)}—${getNodeDisp(b)}`;
+  const hint = document.getElementById("ckHint").value.trim();
+  const story = document.getElementById("ckStory").value.trim();
+
+  let prevNodeIds = [];
+  if (editingCkId) {
+    const prevCk = ckData.find(c => c.id === editingCkId);
+    if (prevCk) prevNodeIds = [prevCk.a, prevCk.m, prevCk.b].filter(Boolean);
+    const idx = ckData.findIndex(c => c.id === editingCkId);
+    if (idx !== -1) { ckData[idx] = { ...ckData[idx], a, m, b, hook, hint, story }; currentIdx = idx; }
+  } else {
+    ckData.push({ id: "ck_" + Date.now().toString(36), a, m, b, hook, hint, story, author_id: u ? u.user_id : null, author: u ? u.nickname : "익명", author_level: u ? (u.level || 1) : 1, likes: 0, dislikes: 0, comments: [] });
+    currentIdx = ckData.length - 1;
+  }
+  editingCkId = null;
+  ensureGlobalPositions();
+  const savedCk = ckData[currentIdx];
+  let dbOk = true;
+  if (savedCk && hasSupabaseConfig()) {
+    dbOk = await upsertCkToSupabase(savedCk);
+  }
+  saveState();
+  closeModal("addModal");
+  renderAll();
+  if (!dbOk) return;
+  const countsAfter = getNodeCounts();
+  const detachedAfter = Array.from(new Set(prevNodeIds.filter(id => id && ![a, m, b].includes(id) && (countsAfter[id] || 0) === 0)));
+  if (detachedAfter.length) {
+    const names = detachedAfter.map(id => getNodeDisp(id)).join(", ");
+    toast(`CK가 저장되었습니다. 연결이 끊긴 역(${names})은 '역 목록 > 미연결 (CK 0개)'에서 관리할 수 있어요.`);
+  } else {
+    toast("CK가 저장되었습니다.");
+  }
+}
+
+async function deleteCk(id) {
+  const u = getCurrentUser();
+  if (!u) { toast("로그인이 필요합니다."); openAuthModal(); return; }
+  const target = ckData.find(c => c.id === id);
+  if (target && !canEditCk(target, u)) {
+    toast("작성자 본인 또는 관리자(Lv.4)만 삭제할 수 있습니다.");
+    return;
+  }
+  if (!confirm("이 CK를 삭제할까요?")) return;
+  const prevNodeIds = [target.a, target.m, target.b].filter(Boolean);
+  ckData = ckData.filter(c => c.id !== id);
+  vaultIds.delete(id);
+  currentIdx = Math.max(0, Math.min(currentIdx, ckData.length - 1));
+  const dbOk = hasSupabaseConfig() ? await deleteCkFromSupabase(id) : true;
+  saveState(); renderAll();
+  if (!dbOk) return;
+  const countsAfter = getNodeCounts();
+  const detachedAfter = Array.from(new Set(prevNodeIds.filter(nid => nid && (countsAfter[nid] || 0) === 0)));
+  if (detachedAfter.length) {
+    const names = detachedAfter.map(nid => getNodeDisp(nid)).join(", ");
+    toast(`CK가 삭제되었습니다. 미연결 역(${names})은 '역 목록 > 미연결 (CK 0개)'에서 정리할 수 있어요.`);
+  } else {
+    toast("CK가 삭제되었습니다.");
+  }
+}
+async function voteCk(id, delta) {
+  const ck = ckData.find(c => c.id === id); if (!ck) return;
+  if (delta > 0) ck.likes = (ck.likes || 0) + 1; else ck.dislikes = (ck.dislikes || 0) + 1;
+  saveState(); if (hasSupabaseConfig()) await upsertCkToSupabase(ck); renderAll();
+}
+async function toggleVault(id) {
+  const added = !vaultIds.has(id);
+  if (added) vaultIds.add(id); else vaultIds.delete(id);
+  saveState(); if (hasSupabaseConfig()) await pushVaultToSupabase(id, added); renderAll();
+}
+async function addComment() {
+  const ck = ckData[currentIdx]; if (!ck) return;
+  const u = getCurrentUser();
+  const input = document.getElementById("commentInput");
+  const text = input.value.trim(); if (!text) return;
+  ck.comments = ck.comments || [];
+  ck.comments.push({ author_id: u ? u.user_id : null, author: u ? u.nickname : "방문자", author_level: u ? (u.level || 1) : 1, verified: u ? u.verified : false, text, created_at: new Date().toISOString() });
+  const lastComment = ck.comments[ck.comments.length - 1];
+  input.value = ""; saveState(); if (lastComment && hasSupabaseConfig()) await pushCommentToSupabase(ck.id, lastComment); renderStory();
+}
+
+function exportDataJson() {
+  const payload = {
+    version: "0.9.6.5",
+    exported_at: new Date().toISOString(),
+    privacy_note: "Excludes private user emails and profile maps.",
+    nodeRegistry,
+    ckData: ckData.map(({ id, a, m, b, hook, hint, story, author, author_level, likes, dislikes, comments }) => ({
+      id, a, m, b, hook, hint, story, author, author_level: author_level || 1, likes, dislikes, comments
+    }))
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = "data.json";
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  toast("💾 개인정보를 제외한 data.json이 다운로드되었습니다.");
+}
+
+function togglePolicy() {
+  rewardPolicy = rewardPolicy === "unconditional" ? "verified" : "unconditional";
+  document.getElementById("policyToggle").textContent = rewardPolicy === "unconditional" ? "초기: 무조건 지급" : "검증: (좋아요-별로)>3";
+  saveState(); renderHof();
+}
+function resetLocalData() {
+  if (!confirm("로컬 상태(CK·창고·지도배치)를 초기화할까요? 계정 프로필은 유지됩니다.")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(LEGACY_STATE_KEY);
+  location.reload();
+}
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+  }
+});
+document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+  backdrop.addEventListener("click", e => {
+    if (e.target === backdrop) backdrop.classList.remove("open");
+  });
+});
+
+window.YEONJI_BUS?.on?.('ck:rendered', (meta) => {
+  if (!window.YEONJI_FLAGS?.addon_taxonomy_assist) return;
+});
