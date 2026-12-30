@@ -1,253 +1,372 @@
-/* 연지 v0.9.6.9 · ADDON: 역 확장(스테이션뷰) 현관 & 기본 역사 패널 */
-window.YEONJI_FLAGS = window.YEONJI_FLAGS || {};
-if (typeof window.YEONJI_FLAGS.addon_station_ui === "undefined") {
-  window.YEONJI_FLAGS.addon_station_ui = true; // 기본 ON (문제 시 false로 즉시 롤백)
-}
+/* js/addons/station.js — v0.9.6.9 역사(스테이션) 현관 애드온 */
+(function () {
+  "use strict";
 
-window.YEONJI_ADDONS = window.YEONJI_ADDONS || {};
-window.YEONJI_ADDONS.station = (function () {
-  function enabled() {
-    return Boolean(window.YEONJI_FLAGS?.addon_station_ui);
+  const STYLE_ID = "yeonji-station-gate-style";
+  const CHIP_CLASS = "station-gate-chip";
+  const OVERLAY_ID = "yeonji-station-modal-overlay";
+
+  let observer = null;
+  let rafId = 0;
+
+  function isEnabled() {
+    const flags = window.YEONJI_FLAGS;
+    if (!flags || typeof flags.addon_station_ui === "undefined") return true;
+    return Boolean(flags.addon_station_ui);
   }
 
-  // 특정 노드 ID에 연결된 스토리(노선) 수 계산
-  function getConnectedStories(nodeId) {
-    const list = Array.isArray(window.ckData) ? window.ckData : [];
-    const seen = new Set();
-    const out = [];
-    for (const ck of list) {
-      if (!ck || !ck.id || seen.has(ck.id)) continue;
-      if (ck.a === nodeId || ck.m === nodeId || ck.b === nodeId) {
-        seen.add(ck.id);
-        out.push(ck);
-      }
-    }
-    return out;
-  }
-
-  // 노선 수 기반 간단한 혼잡도 라벨
-  function getBusyBadge(count) {
-    if (count >= 4) return { label: "HOT", cls: "station-busy-hot" };
-    if (count >= 2) return { label: "보통", cls: "station-busy-mid" };
-    return { label: "한산", cls: "station-busy-low" };
-  }
-
-  // 스타일 1회 주입
   function ensureStyles() {
-    if (document.getElementById("yeonji-station-style")) return;
+    if (document.getElementById(STYLE_ID)) return;
     const style = document.createElement("style");
-    style.id = "yeonji-station-style";
+    style.id = STYLE_ID;
     style.textContent = `
-      .station-gate-chip {
+      .${CHIP_CLASS} {
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        margin-left: 6px;
+        margin: 0 6px 0 4px;
         padding: 2px 8px;
         border-radius: 999px;
         border: 1px solid rgba(148, 163, 184, 0.35);
-        background: rgba(30, 41, 59, 0.65);
+        background: rgba(30, 41, 59, 0.85);
         color: #e2e8f0;
-        font-size: 0.72rem;
+        font-size: 11px;
         line-height: 1.4;
         cursor: pointer;
         vertical-align: middle;
         transition: border-color 0.15s ease, background 0.15s ease;
       }
-      .station-gate-chip:hover {
-        border-color: rgba(96, 165, 250, 0.8);
-        background: rgba(37, 99, 235, 0.25);
+      .${CHIP_CLASS}:hover {
+        border-color: #60a5fa;
+        background: rgba(59, 130, 246, 0.22);
       }
-      .station-gate-chip.is-hub {
-        border-color: rgba(251, 191, 36, 0.55);
+      .${CHIP_CLASS}.is-hub {
+        border-color: rgba(250, 204, 21, 0.75);
+        color: #fef08a;
       }
       .station-gate-count {
-        opacity: 0.8;
-        font-variant-numeric: tabular-nums;
+        opacity: 0.85;
+        font-weight: 600;
       }
-      #stationOverlay {
+      #${OVERLAY_ID} {
         position: fixed;
         inset: 0;
-        z-index: 1200;
-        background: rgba(2, 6, 23, 0.72);
-        display: flex;
+        z-index: 9999;
+        display: none;
         align-items: center;
         justify-content: center;
-        padding: 16px;
+        background: rgba(2, 6, 23, 0.72);
+        backdrop-filter: blur(4px);
       }
-      #stationOverlay .station-modal {
-        width: min(640px, 100%);
-        max-height: 82vh;
-        overflow-y: auto;
-        background: var(--surface, #0f172a);
-        border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
-        border-radius: 16px;
-        padding: 18px;
-        color: var(--text, #f8fafc);
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      #${OVERLAY_ID}.is-open {
+        display: flex;
       }
-      .station-busy-hot { color: #fbbf24; font-weight: 600; }
-      .station-busy-mid { color: #93c5fd; }
-      .station-busy-low { color: #94a3b8; }
+      .station-modal-card {
+        width: min(520px, calc(100vw - 32px));
+        max-height: 80vh;
+        overflow: auto;
+        border-radius: 14px;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        background: #0f172a;
+        color: #f8fafc;
+        padding: 18px 20px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      }
+      .station-modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .station-modal-close {
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        background: transparent;
+        color: #e2e8f0;
+        border-radius: 8px;
+        padding: 4px 10px;
+        cursor: pointer;
+      }
       .station-route-row {
         display: flex;
-        justify-content: space-between;
         align-items: center;
+        justify-content: space-between;
         gap: 10px;
+        width: 100%;
+        text-align: left;
         padding: 10px 12px;
-        border: 1px solid rgba(148, 163, 184, 0.18);
-        border-radius: 10px;
         margin-top: 8px;
-        background: rgba(15, 23, 42, 0.5);
+        border-radius: 10px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        background: rgba(30, 41, 59, 0.65);
+        color: #f1f5f9;
         cursor: pointer;
       }
       .station-route-row:hover {
-        border-color: rgba(96, 165, 250, 0.55);
+        border-color: #60a5fa;
       }
+      .station-congestion {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-weight: 600;
+      }
+      .station-congestion.is-hot { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+      .station-congestion.is-mid { background: rgba(234, 179, 8, 0.22); color: #fde047; }
+      .station-congestion.is-low { background: rgba(34, 197, 94, 0.2); color: #86efac; }
     `;
     document.head.appendChild(style);
   }
 
-  // 역사(스테이션) 진입 모달 열기
-  function open(nodeId) {
-    if (!enabled() || !nodeId) return;
-    ensureStyles();
+  function getStories() {
+    if (Array.isArray(window.ckData)) return window.ckData;
+    try {
+      if (typeof ckData !== "undefined" && Array.isArray(ckData)) return ckData;
+    } catch (_) {}
+    return [];
+  }
 
-    const old = document.getElementById("stationOverlay");
-    if (old) old.remove();
+  function getCurrentStory() {
+    const stories = getStories();
+    if (!stories.length) return null;
+    let idx = 0;
+    try {
+      if (typeof currentIdx === "number" && currentIdx >= 0) idx = currentIdx;
+    } catch (_) {}
+    return stories[idx % stories.length] || null;
+  }
 
-    const disp = typeof window.getNodeDisp === "function" ? window.getNodeDisp(nodeId) : nodeId;
-    const routes = getConnectedStories(nodeId);
-    const busy = getBusyBadge(routes.length);
+  function getNodeLabel(nodeId, fallbackText) {
+    const reg = window.nodeRegistry;
+    const entry = reg && reg[nodeId];
+    if (entry && typeof entry === "object") {
+      return entry.label || entry.name || entry.title || fallbackText || nodeId;
+    }
+    if (typeof entry === "string") return entry;
+    return fallbackText || nodeId;
+  }
 
-    const overlay = document.createElement("div");
-    overlay.id = "stationOverlay";
-    overlay.addEventListener("click", (e) => {
-      if (e.target === overlay) overlay.remove();
-    });
+  function normalizeLabel(text) {
+    return String(text || "")
+      .replace(/\[W\]/gi, "")
+      .replace(/^★\s*/, "")
+      .trim();
+  }
 
-    const rowsHtml = routes.length
-      ? routes
-          .map((ck) => {
-            const idx = window.ckData.findIndex((x) => x.id === ck.id);
-            const a = typeof window.getNodeDisp === "function" ? window.getNodeDisp(ck.a) : ck.a;
-            const m = typeof window.getNodeDisp === "function" ? window.getNodeDisp(ck.m) : ck.m;
-            const b = typeof window.getNodeDisp === "function" ? window.getNodeDisp(ck.b) : ck.b;
-            return `
-              <div class="station-route-row" data-ck-idx="${idx}">
-                <div>
-                  <div style="font-weight:600; font-size:0.92rem;">${a} — ★ ${m} — ${b}</div>
-                  <div style="font-size:0.8rem; opacity:0.78; margin-top:2px;">${ck.hook || ""}</div>
-                </div>
-                <span class="btn" style="padding:4px 10px; font-size:0.78rem;">이동</span>
-              </div>
-            `;
-          })
-          .join("")
-      : `<div class="muted" style="margin-top:10px;">연결된 노선(스토리)이 아직 없습니다.</div>`;
+  function getConnectedStories(nodeId) {
+    if (!nodeId) return [];
+    return getStories().filter(
+      (s) => s && (s.a === nodeId || s.m === nodeId || s.b === nodeId)
+    );
+  }
 
+  function getCongestion(count) {
+    if (count >= 4) return { label: "HOT", cls: "is-hot" };
+    if (count >= 2) return { label: "보통", cls: "is-mid" };
+    return { label: "한산", cls: "is-low" };
+  }
+
+  function ensureModal() {
+    let overlay = document.getElementById(OVERLAY_ID);
+    if (overlay) return overlay;
+
+    overlay = document.createElement("div");
+    overlay.id = OVERLAY_ID;
     overlay.innerHTML = `
-      <div class="station-modal" role="dialog" aria-modal="true" aria-label="${disp} 역사">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+      <div class="station-modal-card" role="dialog" aria-modal="true">
+        <div class="station-modal-head">
           <div>
-            <div style="font-size:0.78rem; opacity:0.72;">연지 역사 · Station Gate</div>
-            <h3 style="margin:4px 0 0; font-size:1.25rem;">${disp}</h3>
-            <div style="font-size:0.82rem; margin-top:4px;">
-              연결 노선 <strong>${routes.length}개</strong> ·
-              혼잡도 <span class="${busy.cls}">${busy.label}</span>
-            </div>
+            <strong id="stationModalTitle">역사 대기실</strong>
+            <div id="stationModalSub" style="font-size:12px; opacity:0.75;"></div>
           </div>
-          <button class="btn" type="button" id="stationCloseBtn">닫기</button>
+          <button type="button" class="station-modal-close" id="stationModalClose">닫기</button>
         </div>
-        <div style="margin-top:14px; border-top:1px solid rgba(148,163,184,0.2); padding-top:12px;">
-          <div style="font-size:0.86rem; font-weight:600; margin-bottom:4px;">승강장 연결 노선</div>
-          ${rowsHtml}
-        </div>
+        <div id="stationModalBody"></div>
       </div>
     `;
-
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeModal();
+    });
+    overlay.querySelector("#stationModalClose")?.addEventListener("click", closeModal);
     document.body.appendChild(overlay);
-    overlay.querySelector("#stationCloseBtn")?.addEventListener("click", () => overlay.remove());
-    overlay.querySelectorAll(".station-route-row").forEach((row) => {
-      row.addEventListener("click", () => {
-        const idx = Number(row.getAttribute("data-ck-idx"));
-        overlay.remove();
-        if (!Number.isNaN(idx) && idx >= 0) {
-          window.currentIdx = idx;
-          if (typeof window.switchView === "function") window.switchView("story");
-          if (typeof window.renderStory === "function") window.renderStory();
-        }
+    return overlay;
+  }
+
+  function closeModal() {
+    const overlay = document.getElementById(OVERLAY_ID);
+    if (overlay) overlay.classList.remove("is-open");
+  }
+
+  function openStationModal(nodeId, fallbackLabel) {
+    if (!isEnabled()) return;
+    ensureStyles();
+    const overlay = ensureModal();
+    const routes = getConnectedStories(nodeId);
+    const title = getNodeLabel(nodeId, fallbackLabel);
+    const cong = getCongestion(routes.length);
+
+    const titleEl = overlay.querySelector("#stationModalTitle");
+    const subEl = overlay.querySelector("#stationModalSub");
+    const bodyEl = overlay.querySelector("#stationModalBody");
+
+    if (titleEl) titleEl.textContent = `${title} 역사`;
+    if (subEl) subEl.textContent = `연결 노선 ${routes.length}개 · 혼잡도 ${cong.label}`;
+
+    if (!bodyEl) return;
+    if (!routes.length) {
+      bodyEl.innerHTML = `<div style="opacity:0.75; padding:12px 0;">이 역과 연결된 노선이 아직 없습니다.</div>`;
+    } else {
+      bodyEl.innerHTML = "";
+      routes.forEach((story, i) => {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "station-route-row";
+        const routeName = `${getNodeLabel(story.a, story.a)} — ★ ${getNodeLabel(story.m, story.m)} — ${getNodeLabel(story.b, story.b)}`;
+        row.innerHTML = `
+          <span><strong>노선 ${i + 1}.</strong> ${routeName}</span>
+          <span class="station-congestion ${cong.cls}">${cong.label}</span>
+        `;
+        row.addEventListener("click", () => {
+          closeModal();
+          const stories = getStories();
+          const targetIdx = stories.findIndex((item) => item.id === story.id);
+          if (targetIdx >= 0 && typeof window.openStoryByIndex === "function") {
+            window.openStoryByIndex(targetIdx);
+          } else if (targetIdx >= 0 && typeof window.selectStory === "function") {
+            window.selectStory(targetIdx);
+          } else if (typeof window.switchView === "function") {
+            if (typeof currentIdx !== "undefined") {
+              try { currentIdx = targetIdx; } catch (_) {}
+            }
+            window.switchView("story");
+          }
+        });
+        bodyEl.appendChild(row);
       });
+    }
+
+    overlay.classList.add("is-open");
+  }
+
+  function resolveNodeIds(pills) {
+    const story = getCurrentStory();
+    const storyIds = story ? [story.a, story.m, story.b].filter(Boolean) : [];
+    const customIds = Array.isArray(window.__stationNodeIds) ? window.__stationNodeIds : [];
+
+    return pills.map((pill, i) => {
+      const attrId = pill.dataset.nodeId || pill.getAttribute("data-node-id");
+      if (attrId) return attrId;
+      if (customIds[i]) return customIds[i];
+      if (storyIds[i]) return storyIds[i];
+
+      const label = normalizeLabel(pill.textContent);
+      const reg = window.nodeRegistry;
+      if (reg && typeof reg === "object" && label) {
+        const hit = Object.entries(reg).find(([, v]) => {
+          const vLabel = typeof v === "string" ? v : v?.label || v?.name || "";
+          return normalizeLabel(vLabel) === label;
+        });
+        if (hit) return hit[0];
+      }
+      return label || null;
     });
   }
 
-  // 스토리뷰 노드 캡슐에 '역사 ↗' 게이트 칩 자동 부착
   function decorateStoryCapsules() {
+    if (!isEnabled()) return;
+    ensureStyles();
+
     const panel = document.getElementById("storyPanel");
     if (!panel) return;
-    const pills = panel.querySelectorAll(".story-node-pill");
+
+    const pills = Array.from(panel.querySelectorAll(".story-node-pill"));
     if (!pills.length) return;
 
+    const nodeIds = resolveNodeIds(pills);
+
     pills.forEach((pill, i) => {
-    const next = pill.nextElementSibling;
-    if (pill.querySelector(".station-gate-chip") || next?.classList?.contains("station-gate-chip")) {
-      return;
-    }
+      const next = pill.nextElementSibling;
+      if (
+        pill.querySelector(`.${CHIP_CLASS}`) ||
+        (next && next.classList && next.classList.contains(CHIP_CLASS))
+      ) {
+        return;
+      }
 
-    const nodeId =
-      nodeIds[i] ||
-      pill.dataset.nodeId ||
-      pill.getAttribute("data-node-id") ||
-      null;
-    if (!nodeId) return;
+      const nodeId = nodeIds[i];
+      if (!nodeId) return;
 
-    const count = typeof getConnectedStories === "function"
-      ? getConnectedStories(nodeId).length
-      : 0;
+      const label = normalizeLabel(pill.textContent);
+      const count = getConnectedStories(nodeId).length;
 
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "station-gate-chip" + (count >= 2 ? " is-hub" : "");
-    btn.title = `역사 입장 (연결 노선 ${count}개)`;
-    btn.innerHTML = `역사 ↗ <span class="station-gate-count">${count}선</span>`;
-    btn.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      open(nodeId);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = CHIP_CLASS + (count >= 2 ? " is-hub" : "");
+      btn.dataset.stationGate = "1";
+      btn.dataset.nodeId = nodeId;
+      btn.title = `역사 입장 (연결 노선 ${count}개)`;
+      btn.innerHTML = `역사 ↗ <span class="station-gate-count">${count}선</span>`;
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openStationModal(nodeId, label);
+      });
+
+      pill.insertAdjacentElement("afterend", btn);
     });
-
-    // 인라인 캡슐 안쪽 클리핑을 피하려면 캡슐 옆에 붙이는 쪽이 안전합니다.
-    pill.insertAdjacentElement("afterend", btn);
-  });
   }
 
-  // 스토리뷰 렌더 후 자동 부착(ck:rendered 이벤트 + renderStory 래핑)
+  function scheduleDecorate() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(() => {
+      rafId = 0;
+      try {
+        decorateStoryCapsules();
+      } catch (err) {
+        console.warn("[station] decorate failed:", err);
+      }
+    });
+  }
+
+  function bindHooks() {
+    const bus = window.YEONJI_BUS;
+    if (bus && typeof bus.on === "function") {
+      bus.on("ck:rendered", scheduleDecorate);
+      bus.on("story:rendered", scheduleDecorate);
+    }
+
+    const panel = document.getElementById("storyPanel");
+    if (panel && !observer) {
+      observer = new MutationObserver((mutations) => {
+        const onlyChipMutated = mutations.every((m) =>
+          Array.from(m.addedNodes).every(
+            (n) => n.nodeType === 1 && n.classList && n.classList.contains(CHIP_CLASS)
+          )
+        );
+        if (!onlyChipMutated) scheduleDecorate();
+      });
+      observer.observe(panel, { childList: true, subtree: true });
+    }
+  }
+
   function init() {
-    if (window.YEONJI_BUS?.on) {
-      window.YEONJI_BUS.on("ck:rendered", decorateStoryCapsules);
-    }
-    if (typeof window.renderStory === "function" && !window.renderStory.__stationWrapped) {
-      const orig = window.renderStory;
-      const wrapped = function (...args) {
-        const res = orig.apply(this, args);
-        try {
-          decorateStoryCapsules();
-        } catch (err) {
-          console.warn("[station] decorate failed:", err);
-        }
-        return res;
-      };
-      wrapped.__stationWrapped = true;
-      window.renderStory = wrapped;
-    }
-    decorateStoryCapsules();
+    ensureStyles();
+    bindHooks();
+    scheduleDecorate();
   }
+
+  window.YEONJI_ADDONS = window.YEONJI_ADDONS || {};
+  window.YEONJI_ADDONS.station = {
+    enabled: isEnabled,
+    init,
+    decorateStoryCapsules,
+    open: openStationModal,
+    close: closeModal,
+  };
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
+    document.addEventListener("DOMContentLoaded", init, { once: true });
   } else {
     init();
   }
-
-  return { enabled, open, decorateStoryCapsules };
 })();
