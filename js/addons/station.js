@@ -916,4 +916,15 @@ async function submitCk() {
   if (editingCkId) {
     const target = ckData.find(c => c.id === editingCkId);
     if (target && !canEditCk(target, u)) {
-      toast("작성자 본인 또는 관리자(Lv.4)만 수정할 수
+      toast("작성자 본인 또는 관리자(Lv.4)만 수정할 수 있습니다.");
+      return;
+    }
+  }
+  if (typeof window.submitCk === "function" && window.submitCk !== submitCk) {
+    return window.submitCk();
+  }
+  editingCkId = null;
+  closeModal("addModal");
+  renderActiveView();
+  toast("스토리가 저장되었습니다.");
+}
