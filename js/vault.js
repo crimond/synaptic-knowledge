@@ -3,7 +3,7 @@ window.YEONJI_FLAGS = Object.assign({
   addon_taxonomy_assist: true,
   addon_i18n_labels: true,
   addon_media_embeds: false,
-  addon_station_ui: false
+  addon_station_ui: true
 }, window.YEONJI_FLAGS || {});
 
 window.YEONJI_BUS = (() => {
