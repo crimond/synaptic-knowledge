@@ -38,6 +38,27 @@ const SUPABASE_CONFIG = {
 };
 let supabaseConnected = false;
 
+function loadProfiles() {
+  try {
+    const raw = localStorage.getItem("yeonji_profiles_v1");
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(parsed)) {
+      window.profiles = parsed;
+      return parsed;
+    }
+    if (parsed && typeof parsed === "object") {
+      window.profiles = parsed;
+      return parsed;
+    }
+  } catch (err) {
+    console.warn("[vault] loadProfiles fallback:", err);
+  }
+  if (typeof window.profiles === "undefined") {
+    window.profiles = [];
+  }
+  return window.profiles;
+}
+
 function hasSupabaseConfig() {
   return Boolean(
     SUPABASE_CONFIG.url &&
