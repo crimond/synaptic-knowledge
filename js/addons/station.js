@@ -183,32 +183,37 @@ window.YEONJI_ADDONS.station = (function () {
 
   // 스토리뷰 노드 캡슐에 '역사 ↗' 게이트 칩 자동 부착
   function decorateStoryCapsules() {
-    if (!enabled()) return;
-    const panel = document.getElementById("storyPanel");
-    const ck = Array.isArray(window.ckData) ? window.ckData[window.currentIdx] : null;
-    if (!panel || !ck) return;
-
-    ensureStyles();
-    const pills = panel.querySelectorAll(".story-node-pill");
-    const nodeIds = [ck.a, ck.m, ck.b];
-
     pills.forEach((pill, i) => {
-      if (pill.querySelector(".station-gate-chip")) return;
-      const nodeId = nodeIds[i];
-      if (!nodeId) return;
+    const next = pill.nextElementSibling;
+    if (pill.querySelector(".station-gate-chip") || next?.classList?.contains("station-gate-chip")) {
+      return;
+    }
 
-      const count = getConnectedStories(nodeId).length;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "station-gate-chip" + (count >= 2 ? " is-hub" : "");
-      btn.title = `역사 입장 (연결 노선 ${count}개)`;
-      btn.innerHTML = `역사 ↗ <span class="station-gate-count">${count}선</span>`;
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        open(nodeId);
-      });
-      pill.appendChild(btn);
+    const nodeId =
+      nodeIds[i] ||
+      pill.dataset.nodeId ||
+      pill.getAttribute("data-node-id") ||
+      null;
+    if (!nodeId) return;
+
+    const count = typeof getConnectedStories === "function"
+      ? getConnectedStories(nodeId).length
+      : 0;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "station-gate-chip" + (count >= 2 ? " is-hub" : "");
+    btn.title = `역사 입장 (연결 노선 ${count}개)`;
+    btn.innerHTML = `역사 ↗ <span class="station-gate-count">${count}선</span>`;
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      open(nodeId);
     });
+
+    // 인라인 캡슐 안쪽 클리핑을 피하려면 캡슐 옆에 붙이는 쪽이 안전합니다.
+    pill.insertAdjacentElement("afterend", btn);
+  });
   }
 
   // 스토리뷰 렌더 후 자동 부착(ck:rendered 이벤트 + renderStory 래핑)
