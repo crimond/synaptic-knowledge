@@ -1006,20 +1006,10 @@ document.getElementById("langSelect").addEventListener("change", e => {
 });
 
 (async function initApp() {
-  loadProfiles();
-  if (!hasSupabaseConfig()) {
-    await loadExternalData();
-  }
-  loadState();
-  ensureGlobalPositions();
-  setupCanvasInteractions();
-  document.getElementById("langSelect").value = currentLang;
-  renderBrandLogos();
-  renderAuthHeader();
-  renderAll();
-  setSupabaseStatus(false, hasSupabaseConfig() ? "DB: 연결중..." : "DB: 로컬모드(미설정)");
-  if (hasSupabaseConfig()) {
-    await syncFromSupabase(false);
-  }
-  setTimeout(dismissSplash, 1400);
+if (typeof window.loadProfiles === "function") window.loadProfiles();
+if (!hasSupabaseConfig()) {
+  await loadExternalData();
+}
+if (typeof window.loadState === "function") 
+  window.loadState();
 })();
