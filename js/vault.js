@@ -25,7 +25,6 @@ window.YEONJI_BUS = window.YEONJI_BUS || (() => {
 })();
 
 // --- Supabase 연동 설정 ---
-// Supabase 대시보드 > Project Settings > API 에서 Project URL과 anon(public) key를 확인해 입력하세요.
 const DEFAULT_SB_URL = "https://kgnhshjipqtmkvyvhzgc.supabase.co";
 const DEFAULT_SB_ANON_KEY = "sb_publishable_IKcPMSDjH02JDx3sQwrK2Q_KyV-fFbu";
 const SUPABASE_CONFIG = {
@@ -37,6 +36,11 @@ let supabaseConnected = false;
 const STORAGE_KEY = "yeonji_ck_state_v0_9_6_5";
 const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_6_4";
 const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6";
+const LEGACY_VAULT_STATE_KEYS = [
+  "yeonji_ck_state_v0_9_6_3",
+  "yeonji_ck_state_v0_9_6_2",
+  "yeonji_ck_state_v0_9_6_1"
+];
 
 function hasSupabaseConfig() {
   return Boolean(
@@ -86,9 +90,7 @@ function loadProfiles() {
   } catch (err) {
     console.warn("[vault] loadProfiles fallback:", err);
   }
-  if (typeof window.profiles === "undefined") {
-    window.profiles = {};
-  }
+  if (typeof window.profiles === "undefined") window.profiles = {};
   return window.profiles;
 }
 
@@ -102,51 +104,78 @@ function saveProfiles() {
   }
 }
 
-function setVaultIdsEverywhere(ids) {
-  const cleanIds = [...new Set((Array.isArray(ids) ? ids : []).filter(Boolean))];
-  const nextSet = new Set(cleanIds);
-
-  window.vaultIds = cleanIds;
-  window.vaultIdSet = nextSet;
+function getCkArray() {
+  if (Array.isArray(window.ckData) && window.ckData.length) return window.ckData;
   try {
-    if (typeof vaultIds !== "undefined") vaultIds = nextSet;
+    if (typeof ckData !== "undefined" && Array.isArray(ckData) && ckData.length) {
+      window.ckData = ckData;
+      return ckData;
+    }
   } catch (_) {}
 
-  return cleanIds;
-}
-
-function getVaultIdsEverywhere() {
-  const sources = [
-    typeof vaultIds !== "undefined" ? vaultIds : null,
-    window.vaultIdSet,
-    window.vaultIds
-  ];
-
-  for (const src of sources) {
-    if (!src) continue;
-    if (src instanceof Set && src.size) return [...src];
-    if (Array.isArray(src) && src.length) return [...new Set(src.filter(Boolean))];
+  const merged = new Map();
+  for (const key of [STORAGE_KEY, LEGACY_STATE_KEY, ...LEGACY_VAULT_STATE_KEYS]) {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || "null");
+      for (const item of parsed?.ckData || []) {
+        if (item?.id) merged.set(item.id, item);
+      }
+    } catch (_) {}
   }
-  return [];
+  const list = Array.from(merged.values());
+  if (list.length) {
+    window.ckData = list;
+    try { if (typeof ckData !== "undefined") ckData = list; } catch (_) {}
+  }
+  return list;
 }
 
-function syncVaultTabBadge(count) {
-  const safeCount = Math.max(0, Number(count) || 0);
-  const targets = [
-    document.querySelector('[data-tab="vault"]'),
-    ...Array.from(document.querySelectorAll("button, [role='tab']")).filter((el) =>
-      /^창고\s*\(/.test((el.textContent || "").trim())
-    )
-  ].filter(Boolean);
+function applyVaultSet(ids) {
+  const clean = [...new Set((Array.isArray(ids) ? [...ids] : Array.from(ids || [])).filter(Boolean))];
+  const set = new Set(clean);
+  window.vaultIdSet = set;
+  window.vaultIds = clean;
+  try {
+    if (typeof vaultIds !== "undefined") {
+      if (vaultIds instanceof Set) {
+        vaultIds.clear();
+        clean.forEach((id) => vaultIds.add(id));
+      } else {
+        vaultIds = set;
+      }
+    }
+  } catch (_) {}
+  return set;
+}
 
-  for (const el of new Set(targets)) {
-    const textNode = Array.from(el.childNodes).find(
+function getVaultSet() {
+  try {
+    if (typeof vaultIds !== "undefined" && vaultIds instanceof Set && vaultIds.size) {
+      return vaultIds;
+    }
+  } catch (_) {}
+  if (window.vaultIdSet instanceof Set && window.vaultIdSet.size) {
+    return applyVaultSet(window.vaultIdSet);
+  }
+  if (Array.isArray(window.vaultIds) && window.vaultIds.length) {
+    return applyVaultSet(window.vaultIds);
+  }
+  return new Set();
+}
+
+function syncVaultBadge(count) {
+  const safe = Math.max(0, Number(count) || 0);
+  const buttons = Array.from(document.querySelectorAll("button, [role='tab']")).filter((el) =>
+    /^창고\s*\(/.test((el.textContent || "").trim())
+  );
+  for (const btn of buttons) {
+    const textNode = Array.from(btn.childNodes).find(
       (n) => n.nodeType === Node.TEXT_NODE && /창고\s*\(/.test(n.textContent || "")
     );
     if (textNode) {
-      textNode.textContent = textNode.textContent.replace(/창고\s*\(\d+\)/, `창고 (${safeCount})`);
-    } else if (/^창고\s*\(/.test((el.textContent || "").trim())) {
-      el.textContent = `창고 (${safeCount})`;
+      textNode.textContent = textNode.textContent.replace(/창고\s*\(\d+\)/, `창고 (${safe})`);
+    } else {
+      btn.textContent = `창고 (${safe})`;
     }
   }
 }
@@ -159,18 +188,9 @@ async function syncProfileFromSupabase(userId) {
     );
     if (Array.isArray(rows) && rows.length > 0) {
       const r = rows[0];
-      const rawProfiles = loadProfiles() || {};
-      const container =
-        rawProfiles.profiles && typeof rawProfiles.profiles === "object"
-          ? rawProfiles.profiles
-          : rawProfiles;
-
-      const existing = container[userId] || {
-        user_id: userId,
-        email: "",
-        created_at: new Date().toISOString()
-      };
-
+      const map = loadProfiles() || {};
+      const container = map.profiles && typeof map.profiles === "object" ? map.profiles : map;
+      const existing = container[userId] || { user_id: userId, email: "", created_at: new Date().toISOString() };
       container[userId] = {
         ...existing,
         nickname: r.nickname || existing.nickname || "사용자",
@@ -178,7 +198,6 @@ async function syncProfileFromSupabase(userId) {
         verified: typeof r.verified === "boolean" ? r.verified : Boolean(existing.verified),
         updated_at: r.updated_at || new Date().toISOString()
       };
-
       window.profiles = container;
       try { if (typeof profiles !== "undefined") profiles = container; } catch (_) {}
       saveProfiles();
@@ -261,8 +280,8 @@ async function syncFromSupabase(showToast = false) {
     if (u) {
       const vaultRows = await sbFetch(`vault_items?user_key=eq.${encodeURIComponent(u.user_id)}&select=ck_id`);
       if (Array.isArray(vaultRows)) {
-        const syncedIds = setVaultIdsEverywhere(vaultRows.map((v) => v.ck_id));
-        syncVaultTabBadge(syncedIds.length);
+        const syncedSet = applyVaultSet(vaultRows.map(v => v.ck_id));
+        syncVaultBadge(syncedSet.size);
       }
       await syncProfileFromSupabase(u.user_id);
     }
@@ -271,7 +290,7 @@ async function syncFromSupabase(showToast = false) {
     setSupabaseStatus(true, "DB: Supabase 연결됨");
     if (typeof renderAuthHeader === "function") renderAuthHeader();
     if (typeof renderAll === "function") renderAll();
-    if (typeof window.renderVault === "function") window.renderVault();
+    renderVault();
     window.YEONJI_BUS.emit("ck:rendered");
     if (showToast && typeof toast === "function") {
       toast("Supabase에서 최신 데이터를 동기화했습니다.");
@@ -416,135 +435,3 @@ async function pushVaultToSupabase(ckId, add) {
     return false;
   }
 }
-
-/* 창고(Vault) 스코프 통일 + 유령 ID 정리 + 배지 카운트 동기화 */
-(function () {
-  "use strict";
-
-  const LEGACY_STATE_KEYS = [
-    "yeonji_ck_state_v0_9_6_3",
-    "yeonji_ck_state_v0_9_6_2",
-    "yeonji_ck_state_v0_9_6_1"
-  ];
-
-  function loadCkDataFallback() {
-    if (Array.isArray(window.ckData) && window.ckData.length) return window.ckData;
-    try {
-      if (typeof ckData !== "undefined" && Array.isArray(ckData) && ckData.length) {
-        window.ckData = ckData;
-        return ckData;
-      }
-    } catch (_) {}
-
-    const merged = new Map();
-    for (const key of LEGACY_STATE_KEYS) {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(key) || "null");
-        for (const item of parsed?.ckData || []) {
-          if (item?.id) merged.set(item.id, item);
-        }
-      } catch (_) {}
-    }
-
-    const list = Array.from(merged.values());
-    if (list.length) {
-      window.ckData = list;
-      try { if (typeof ckData !== "undefined") ckData = list; } catch (_) {}
-    }
-    return list;
-  }
-
-  function getActiveProfileRecord() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || "null");
-      const profilesMap = raw?.profiles;
-      if (!profilesMap || typeof profilesMap !== "object") return { raw, profile: null, key: null };
-
-      const activeId =
-        window.currentUserId ||
-        window.currentProfile?.user_id ||
-        localStorage.getItem("yeonji_active_user_id") ||
-        Object.keys(profilesMap)[0];
-
-      return { raw, profile: profilesMap[activeId] || null, key: activeId || null };
-    } catch (_) {
-      return { raw: null, profile: null, key: null };
-    }
-  }
-
-  function extractVaultIds(profile) {
-    if (!profile || typeof profile !== "object") return [];
-    const candidates = [profile.vaultIds, profile.vault, profile.savedIds, profile.bookmarks];
-    const found = candidates.find((v) => Array.isArray(v));
-    return Array.isArray(found) ? [...new Set(found.filter(Boolean))] : [];
-  }
-
-  function persistCleanedVaultIds(raw, key, profile, validIds) {
-    if (!raw || !key || !profile) return;
-    if (Array.isArray(profile.vaultIds)) profile.vaultIds = validIds;
-    if (Array.isArray(profile.vault)) profile.vault = validIds;
-    if (Array.isArray(profile.savedIds)) profile.savedIds = validIds;
-    if (Array.isArray(profile.bookmarks)) profile.bookmarks = validIds;
-    raw.profiles[key] = profile;
-    try {
-      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(raw));
-    } catch (_) {}
-  }
-
-  const origRenderVault = typeof window.renderVault === "function" ? window.renderVault : null;
-
-  window.renderVault = function renderVault() {
-    const data = loadCkDataFallback();
-    const validIdSet = new Set(data.map((item) => item.id));
-
-    const { raw, profile, key } = getActiveProfileRecord();
-    const rawVaultIds = extractVaultIds(profile);
-    const activeFromState = getVaultIdsEverywhere();
-    const mergedIds = [...new Set([...activeFromState, ...rawVaultIds])];
-    const cleanedVaultIds = mergedIds.filter((id) => validIdSet.has(id));
-
-    if (rawVaultIds.length && cleanedVaultIds.length !== rawVaultIds.length) {
-      persistCleanedVaultIds(raw, key, profile, cleanedVaultIds);
-    }
-
-    if (cleanedVaultIds.length) {
-      setVaultIdsEverywhere(cleanedVaultIds);
-    }
-
-    if (origRenderVault) {
-      try {
-        if (typeof ckData !== "undefined" && (!Array.isArray(ckData) || !ckData.length)) {
-          ckData = data;
-        }
-      } catch (_) {}
-      origRenderVault();
-    }
-
-    const container = document.getElementById("vaultListContainer");
-    const matchedItems = cleanedVaultIds.length
-      ? data.filter((ck) => cleanedVaultIds.includes(ck.id))
-      : data.filter((ck) => Boolean(ck.saved || ck.inVault));
-
-    if (container && (!container.children.length || container.textContent.includes("창고에 담긴 CK가 없습니다"))) {
-      if (!matchedItems.length) {
-        container.innerHTML = `<div class="muted">창고에 담긴 CK가 없습니다.</div>`;
-      } else {
-        container.innerHTML = matchedItems
-          .map(
-            (ck) => `
-          <div class="card" style="margin-bottom:10px;">
-            <strong>${ck.a || ""} — ★ ${ck.m || ""} — ${ck.b || ""}</strong>
-            <div class="muted" style="margin-top:4px;">${ck.hook || ""}</div>
-          </div>`
-          )
-          .join("");
-      }
-    }
-
-    syncVaultTabBadge(matchedItems.length);
-  };
-
-  window.YEONJI_VAULT_SYNC = {
-    restoreAndClean: () => window.renderVault()
-  };
-})();

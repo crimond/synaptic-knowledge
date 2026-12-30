@@ -3,6 +3,24 @@
 let mapAnimFrame = null;
 let mapAnimActive = false;
 
+function renderVault() {
+  const items = ckData.filter(c => vaultIds.has(c.id));
+  document.getElementById("vaultListContainer").innerHTML = items.length
+    ? items.map(ck => {
+        const idx = ckData.findIndex(x => x.id === ck.id);
+        return `<div class="list-row">
+          <div class="list-main" onclick="currentIdx=${idx}; switchView('story'); renderStory();">
+            <strong>${getNodeDisp(ck.a)} — ★ ${getNodeDisp(ck.m)} — ${getNodeDisp(ck.b)}</strong>
+            <span class="list-hook">${ck.hook || ""}</span>
+          </div>
+          <button class="btn" onclick="toggleVault('${ck.id}')">제거</button>
+        </div>`;
+      }).join("")
+    : `<div class="muted">창고에 담긴 CK가 없습니다.</div>`;
+
+  if (typeof syncVaultBadge === "function") syncVaultBadge(items.length);
+}
+
 function startMapPhysics() {
   if (mapAnimActive) return;
   mapAnimActive = true;
