@@ -31,7 +31,7 @@ const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6";
 
 // --- Supabase 연동 설정 ---
 const DEFAULT_SB_URL = "https://kgnhshjipqtmkvyvhzgc.supabase.co";
-const DEFAULT_SB_ANON_KEY = "여기에_Supabase_anon_또는_publishable_키";
+const DEFAULT_SB_ANON_KEY = "sb_publishable_IKcPMSDjH02JDx3sQwrK2Q_KyV-fFbu";
 const SUPABASE_CONFIG = {
   url: window.YEONJI_SUPABASE_URL || localStorage.getItem("yeonji_sb_url") || DEFAULT_SB_URL,
   anonKey: window.YEONJI_SUPABASE_ANON_KEY || localStorage.getItem("yeonji_sb_anon_key") || DEFAULT_SB_ANON_KEY
