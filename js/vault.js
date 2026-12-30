@@ -1,4 +1,4 @@
-/* 연지 v0.9.6.7 · UI_SHELL / FLAGS & EVENT BUS + STORAGE / DB */
+/* 연지 v0.9.6.8 · UI_SHELL / FLAGS & EVENT BUS + STORAGE / DB */
 window.YEONJI_FLAGS = Object.assign({
   addon_taxonomy_assist: true,
   addon_i18n_labels: true,
@@ -24,15 +24,14 @@ window.YEONJI_BUS = (() => {
   };
 })();
 
-const YEONJI_VERSION = "0.9.6.7";
-const STORAGE_KEY = "yeonji_ck_state_v0_9_6_7";
-const LEGACY_STATE_KEYS = ["yeonji_ck_state_v0_9_6_5", "yeonji_ck_state_v0_9_6_4"];
+const YEONJI_VERSION = "0.9.6.8";
+const STORAGE_KEY = "yeonji_ck_state_v0_9_6_8";
+const LEGACY_STATE_KEYS = ["yeonji_ck_state_v0_9_6_7", "yeonji_ck_state_v0_9_6_5", "yeonji_ck_state_v0_9_6_4"];
 const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6";
 
 // --- Supabase 연동 설정 ---
-// Supabase 대시보드 > Project Settings > API 에서 Project URL과 anon(public) key를 확인해 입력하세요.
 const DEFAULT_SB_URL = "https://kgnhshjipqtmkvyvhzgc.supabase.co";
-const DEFAULT_SB_ANON_KEY = "sb_publishable_IKcPMSDjH02JDx3sQwrK2Q_KyV-fFbu";
+const DEFAULT_SB_ANON_KEY = "여기에_Supabase_anon_또는_publishable_키";
 const SUPABASE_CONFIG = {
   url: window.YEONJI_SUPABASE_URL || localStorage.getItem("yeonji_sb_url") || DEFAULT_SB_URL,
   anonKey: window.YEONJI_SUPABASE_ANON_KEY || localStorage.getItem("yeonji_sb_anon_key") || DEFAULT_SB_ANON_KEY

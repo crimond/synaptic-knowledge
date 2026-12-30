@@ -1,4 +1,4 @@
-/* 연지 v0.9.6.7 · CORE: 데이터 계약, 중의어 구분, 상태/권한, CRUD, 뷰 갱신 */
+/* 연지 v0.9.6.8 · CORE: 데이터 계약, 중의어 구분, 상태/권한, CRUD, 뷰/탭 동기화 */
 const LEVEL_LABELS = {
   1: "Lv.1 입문",
   2: "Lv.2 연결자",
@@ -30,6 +30,19 @@ const ENTITY_KINDS = [
   { id: "other", label: "기타" }
 ];
 
+const VIEW_TO_TAB_GROUP = {
+  quiz: "quiz",
+  story: "story",
+  list: "story",
+  map: "map",
+  global: "map",
+  domains: "domains",
+  vault: "vault",
+  hof: "vault",
+  guide: "guide",
+  admin: "admin"
+};
+
 function getEntityKindLabel(kind) {
   return ENTITY_KINDS.find(k => k.id === kind)?.label || "개념";
 }
@@ -52,9 +65,22 @@ function getActiveViewName() {
   return active ? active.id.replace(/^view-/, "") : "quiz";
 }
 
+function syncNavActiveState(view) {
+  const group = VIEW_TO_TAB_GROUP[view] || view;
+  document.querySelectorAll("#navTabs .tab-btn, #navTabs .icon-tab-btn").forEach(btn => {
+    const target = btn.getAttribute("data-view");
+    btn.classList.toggle("active", target === group || target === view);
+  });
+  document.querySelectorAll(".sub-seg-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-subview") === view);
+  });
+}
+
 function renderActiveView() {
   const view = getActiveViewName();
-  document.getElementById("vaultCount").textContent = vaultIds.size;
+  syncNavActiveState(view);
+  const vc = document.getElementById("vaultCount");
+  if (vc) vc.textContent = vaultIds.size;
   if (view === "quiz") renderQuiz();
   else if (view === "story") renderStory();
   else if (view === "list") renderList();
