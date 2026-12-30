@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="./icon-512.svg" />
   <link rel="apple-touch-icon" href="./icon-512.svg" />
-  <title>연지 v0.9.6.4 · Connecting Knowledge</title>
+  <title>연지 v0.9.6.5 · Connecting Knowledge</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -549,7 +549,7 @@
     <div class="splash-logo logo-mark" style="width:96px; height:96px;">
       <img src="./icon-512.svg" alt="연지 로고" width="76" height="76" style="width:76px;height:76px;border-radius:18px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;76&quot; height=&quot;76&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
     </div>
-    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.6.4</span></div>
+    <div class="splash-title">연지 <span class="badge" style="vertical-align:middle;">v0.9.6.5</span></div>
     <div class="splash-sub">Connecting Knowledge · 지식을 잇는 환승역</div>
     <button class="btn btn-primary" style="margin-top:8px;" onclick="dismissSplash()">시작하기</button>
   </div>
@@ -560,7 +560,7 @@
 <img src="./icon-512.svg" alt="연지 로고" width="28" height="28" style="width:28px;height:28px;border-radius:7px;display:block;flex-shrink:0;object-fit:cover;" onerror="this.outerHTML='<svg width=&quot;28&quot; height=&quot;28&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><rect width=&quot;64&quot; height=&quot;64&quot; rx=&quot;16&quot; fill=&quot;#0b1020&quot;/><line x1=&quot;17&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><line x1=&quot;47&quot; y1=&quot;42&quot; x2=&quot;32&quot; y2=&quot;23&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot; stroke-linecap=&quot;round&quot;/><circle cx=&quot;17&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#38bdf8&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;47&quot; cy=&quot;43&quot; r=&quot;8.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#a78bfa&quot; stroke-width=&quot;4.5&quot;/><circle cx=&quot;32&quot; cy=&quot;21&quot; r=&quot;10.5&quot; fill=&quot;#0b1020&quot; stroke=&quot;#60a5fa&quot; stroke-width=&quot;5&quot;/></svg>'" />
         <canvas id="headerLogoCanvas" width="26" height="26" style="display:none;"></canvas>
         <span>연지</span>
-        <span class="badge">v0.9.6.4</span>
+        <span class="badge">v0.9.6.5</span>
       </div>
       <nav id="navTabs">
         <button class="tab-btn active" data-view="quiz">퀴즈</button>
@@ -918,10 +918,42 @@
 
   <script>
 
-    // --- Supabase 연동 설정 (v0.9.6.4 · 중의어/수정 UI 분야·성격 드롭다운 항상 노출) ---
+    /* ============================================================================
+ * [SECTION: UI_SHELL / FLAGS & EVENT BUS] — 1단계 경계 표지 (v0.9.6.5)
+ * 원칙: 코어는 애드온의 존재를 모르고, 애드온은 이벤트·플래그 경계만 구독합니다.
+ * ============================================================================ */
+    window.YEONJI_FLAGS = Object.assign({
+      addon_taxonomy_assist: true,
+      addon_i18n_labels: true,
+      addon_media_embeds: false,
+      addon_station_ui: false
+    }, window.YEONJI_FLAGS || {});
+
+    window.YEONJI_BUS = (() => {
+      const listeners = new Map();
+      return {
+        on(event, fn) {
+          if (!listeners.has(event)) listeners.set(event, new Set());
+          listeners.get(event).add(fn);
+          return () => listeners.get(event)?.delete(fn);
+        },
+        emit(event, payload) {
+          const set = listeners.get(event);
+          if (!set) return;
+          for (const fn of set) {
+            try { fn(payload); } catch (e) { console.warn("[YEONJI_BUS]", event, e); }
+          }
+        }
+      };
+    })();
+
+    /* ============================================================================
+     * [SECTION: STORAGE / DB] — Supabase 연동 및 로컬 저장 규약
+     * ============================================================================ */
+    // --- Supabase 연동 설정 (v0.9.6.5 · 1단계 구조 경계 정비) ---
     // Supabase 대시보드 > Project Settings > API 에서 Project URL과 anon(public) key를 확인해 입력하세요.
     const DEFAULT_SB_URL = "https://kgnhshjipqtmkvyvhzgc.supabase.co";
-    const DEFAULT_SB_ANON_KEY = "sb_publishable_IKcPMSDjH02JDx3sQwrK2Q_KyV-fFbu";
+    const DEFAULT_SB_ANON_KEY = "여기에_Supabase_anon_또는_publishable_키";
     const SUPABASE_CONFIG = {
       url: window.YEONJI_SUPABASE_URL || localStorage.getItem("yeonji_sb_url") || DEFAULT_SB_URL,
       anonKey: window.YEONJI_SUPABASE_ANON_KEY || localStorage.getItem("yeonji_sb_anon_key") || DEFAULT_SB_ANON_KEY
@@ -1201,10 +1233,13 @@
       }
     }
 
-    const STORAGE_KEY = "yeonji_ck_state_v0_9_6_4";
-    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_6_3";
+    const STORAGE_KEY = "yeonji_ck_state_v0_9_6_5";
+    const LEGACY_STATE_KEY = "yeonji_ck_state_v0_9_6_4";
     const PROFILE_STORAGE_KEY = "yeonji_profiles_v0_7_6"; // Compatible with v0.7.6 profiles
 
+    /* ============================================================================
+     * [SECTION: CORE] — 데이터 계약, 중의어 구분, 인증/권한, CRUD, 창고·명예의전당
+     * ============================================================================ */
     const LEVEL_LABELS = {
       1: "Lv.1 입문",
       2: "Lv.2 연결자",
@@ -1241,6 +1276,10 @@
       return ENTITY_KINDS.find(k => k.id === kind)?.label || "개념";
     }
 
+    /* ============================================================================
+     * [SECTION: ADDONS] — 분류/추천 휴리스틱, 다국어/위키 보조, 관리자/진단 뷰
+     * (2단계에서 addons/*.js로 분리할 후보 영역)
+     * ============================================================================ */
     function classifyNodeHeuristic(label, contextText = "") {
       const text = `${label || ""} ${contextText || ""}`.toLowerCase();
       const raw = (label || "").trim();
@@ -1568,7 +1607,7 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        version: "0.9.6.4",
+        version: "0.9.6.5",
         ckData,
         nodeRegistry,
         currentLang,
@@ -2268,7 +2307,7 @@
 
     function exportDataJson() {
       const payload = {
-        version: "0.9.6.4",
+        version: "0.9.6.5",
         exported_at: new Date().toISOString(),
         privacy_note: "Excludes private user emails and profile maps.",
         nodeRegistry,
@@ -2308,7 +2347,9 @@
     });
 
 
-    /* --- 솜방망이(Capsule) Map Engine --- */
+    /* ============================================================================
+     * [SECTION: CORE / MAP] — 솜방망이(Capsule) 지도 및 물리 엔진
+     * ============================================================================ */
 
     // --- Gentle Physics / Wobble Settling Engine ---
     let mapAnimFrame = null;
@@ -3295,6 +3336,7 @@
       renderVault();
       renderHof();
       renderAdminUsers();
+      window.YEONJI_BUS?.emit("ck:rendered", { count: ckData.length, currentIdx });
     }
 
     function toast(msg) {
